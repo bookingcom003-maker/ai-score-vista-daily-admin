@@ -15,6 +15,9 @@ const emptyForm = () => ({
   home_team: '',
   away_team: '',
   kickoff_time: '',
+  market_type: 'Match Result',
+  prediction_selection: '',
+  analysis: '',
   predicted_home_score: '',
   predicted_away_score: '',
   home_form: ['', '', '', '', ''],
@@ -140,7 +143,7 @@ function App() {
       setNewPassword('')
       setConfirmPassword('')
       setRecoveryMode(false)
-      setMessage('Your password has been updated successfully. You can now use it for future logins.')
+      setMessage('Your password has been updated successfully.')
     }
 
     setBusy(false)
@@ -185,6 +188,11 @@ function App() {
     e.preventDefault()
     setMessage('')
 
+    if (!form.market_type.trim() || !form.prediction_selection.trim()) {
+      setMessage('Enter the prediction market and selection.')
+      return
+    }
+
     if (
       form.home_form.some(result => !result) ||
       form.away_form.some(result => !result)
@@ -193,11 +201,19 @@ function App() {
       return
     }
 
+    const isCorrectScore =
+      form.market_type.trim().toLowerCase() === 'correct score'
+
     if (
-      Number(form.predicted_home_score) < 0 ||
-      Number(form.predicted_away_score) < 0
+      isCorrectScore &&
+      (
+        form.predicted_home_score === '' ||
+        form.predicted_away_score === '' ||
+        Number(form.predicted_home_score) < 0 ||
+        Number(form.predicted_away_score) < 0
+      )
     ) {
-      setMessage('Predicted scores cannot be negative.')
+      setMessage('Enter both predicted scores for Correct Score.')
       return
     }
 
@@ -210,8 +226,15 @@ function App() {
       home_team: form.home_team,
       away_team: form.away_team,
       kickoff_time: form.kickoff_time || null,
-      predicted_home_score: Number(form.predicted_home_score),
-      predicted_away_score: Number(form.predicted_away_score),
+      market_type: form.market_type.trim(),
+      prediction_selection: form.prediction_selection.trim(),
+      analysis: form.analysis.trim() || null,
+      predicted_home_score: isCorrectScore
+        ? Number(form.predicted_home_score)
+        : null,
+      predicted_away_score: isCorrectScore
+        ? Number(form.predicted_away_score)
+        : null,
       home_form: form.home_form,
       away_form: form.away_form,
       status: 'PENDING'
@@ -245,23 +268,32 @@ function App() {
       'status-' + match.id
     )?.value
 
-    if (homeScore === '' || awayScore === '' || homeScore == null || awayScore == null) {
-      setMessage('Enter both final scores first.')
+    const oneScoreEntered =
+      (homeScore !== '' && homeScore != null) !==
+      (awayScore !== '' && awayScore != null)
+
+    if (oneScoreEntered) {
+      setMessage('Enter both final scores, or leave both blank.')
       return
     }
 
     setBusy(true)
 
+    const hasFinalScore =
+      homeScore !== '' && homeScore != null &&
+      awayScore !== '' && awayScore != null
+
     const { error } = await supabase
       .from('daily_predictions')
       .update({
-        final_home_score: Number(homeScore),
-        final_away_score: Number(awayScore),
+        final_home_score: hasFinalScore ? Number(homeScore) : null,
+        final_away_score: hasFinalScore ? Number(awayScore) : null,
         status
       })
       .eq('id', match.id)
 
-    setMessage(error ? error.message : 'Match result updated!')
+    setMessage(error ? 'Update failed: ' + error.message : 'Prediction result updated!')
+
     if (!error) await loadPredictions()
 
     setBusy(false)
@@ -271,7 +303,6 @@ function App() {
     return <div className="loading">Loading AI SCORE VISTA...</div>
   }
 
-  // Password recovery screen
   if (recoveryMode) {
     return (
       <main className="login-page">
@@ -360,6 +391,9 @@ function App() {
     )
   }
 
+  const isCorrectScore =
+    form.market_type.trim().toLowerCase() === 'correct score'
+
   return (
     <main className="dashboard">
       <header className="topbar">
@@ -372,7 +406,7 @@ function App() {
 
       <section className="welcome">
         <h2>Welcome, Administrator</h2>
-        <p>Manage daily predictions, H2H performance and match results.</p>
+        <p>Manage football markets, daily predictions, H2H performance and results.</p>
       </section>
 
       {message && <div className="message">{message}</div>}
@@ -385,53 +419,142 @@ function App() {
           <div className="form-grid">
             <div>
               <label>Match date</label>
-              <input type="date" value={form.match_date}
-                onChange={e => changeField('match_date', e.target.value)} required />
+              <input
+                type="date"
+                value={form.match_date}
+                onChange={e => changeField('match_date', e.target.value)}
+                required
+              />
             </div>
+
             <div>
               <label>Match number</label>
-              <select value={form.match_number}
-                onChange={e => changeField('match_number', e.target.value)}>
+              <select
+                value={form.match_number}
+                onChange={e => changeField('match_number', e.target.value)}
+              >
                 <option value="1">Match 1</option>
                 <option value="2">Match 2</option>
                 <option value="3">Match 3</option>
               </select>
             </div>
+
             <div>
               <label>League</label>
-              <input value={form.league}
+              <input
+                value={form.league}
                 onChange={e => changeField('league', e.target.value)}
-                placeholder="e.g. Premier League" required />
+                placeholder="e.g. Premier League"
+                required
+              />
             </div>
+
             <div>
               <label>Kickoff time</label>
-              <input type="time" value={form.kickoff_time}
-                onChange={e => changeField('kickoff_time', e.target.value)} />
+              <input
+                type="time"
+                value={form.kickoff_time}
+                onChange={e => changeField('kickoff_time', e.target.value)}
+              />
             </div>
+
             <div>
               <label>Home team</label>
-              <input value={form.home_team}
+              <input
+                value={form.home_team}
                 onChange={e => changeField('home_team', e.target.value)}
-                placeholder="Home team" required />
+                placeholder="Home team"
+                required
+              />
             </div>
+
             <div>
               <label>Away team</label>
-              <input value={form.away_team}
+              <input
+                value={form.away_team}
                 onChange={e => changeField('away_team', e.target.value)}
-                placeholder="Away team" required />
+                placeholder="Away team"
+                required
+              />
             </div>
+          </div>
+
+          <h3>Prediction Market</h3>
+
+          <div className="form-grid">
             <div>
-              <label>Predicted home score</label>
-              <input type="number" min="0" value={form.predicted_home_score}
-                onChange={e => changeField('predicted_home_score', e.target.value)}
-                required />
+              <label>Market type</label>
+              <input
+                value={form.market_type}
+                onChange={e => changeField('market_type', e.target.value)}
+                placeholder="e.g. Both Teams to Score"
+                list="market-suggestions"
+                required
+              />
+
+              <datalist id="market-suggestions">
+                <option value="Match Result" />
+                <option value="Double Chance" />
+                <option value="Over/Under Goals" />
+                <option value="Both Teams to Score" />
+                <option value="Correct Score" />
+                <option value="Half-Time Result" />
+                <option value="Half-Time/Full-Time" />
+                <option value="Total Goals" />
+                <option value="Corners" />
+                <option value="Cards" />
+                <option value="Team Goals" />
+              </datalist>
             </div>
+
             <div>
-              <label>Predicted away score</label>
-              <input type="number" min="0" value={form.predicted_away_score}
-                onChange={e => changeField('predicted_away_score', e.target.value)}
-                required />
+              <label>Prediction selection</label>
+              <input
+                value={form.prediction_selection}
+                onChange={e => changeField('prediction_selection', e.target.value)}
+                placeholder="e.g. Over 2.5, Yes, Home Win"
+                required
+              />
             </div>
+          </div>
+
+          {isCorrectScore && (
+            <>
+              <h3>Correct Score Prediction</h3>
+              <div className="form-grid">
+                <div>
+                  <label>Predicted home score</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.predicted_home_score}
+                    onChange={e => changeField('predicted_home_score', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>Predicted away score</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.predicted_away_score}
+                    onChange={e => changeField('predicted_away_score', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          <div>
+            <label>Optional match analysis</label>
+            <textarea
+              value={form.analysis}
+              onChange={e => changeField('analysis', e.target.value)}
+              placeholder="Enter your analysis or reason for this prediction..."
+              rows="3"
+            />
           </div>
 
           <h3>Home Team – Last 5 Results</h3>
@@ -439,9 +562,11 @@ function App() {
             {form.home_form.map((result, index) => (
               <div key={index}>
                 <label>Match {index + 1}</label>
-                <select value={result}
+                <select
+                  value={result}
                   onChange={e => changeFormResult('home_form', index, e.target.value)}
-                  required>
+                  required
+                >
                   <option value="" disabled>Select result</option>
                   <option value="W">W – Win</option>
                   <option value="L">L – Lost</option>
@@ -456,9 +581,11 @@ function App() {
             {form.away_form.map((result, index) => (
               <div key={index}>
                 <label>Match {index + 1}</label>
-                <select value={result}
+                <select
+                  value={result}
                   onChange={e => changeFormResult('away_form', index, e.target.value)}
-                  required>
+                  required
+                >
                   <option value="" disabled>Select result</option>
                   <option value="W">W – Win</option>
                   <option value="L">L – Lost</option>
@@ -493,9 +620,17 @@ function App() {
             </div>
 
             <h3>{match.home_team} vs {match.away_team}</h3>
+
             <p className="score">
-              Prediction: {match.predicted_home_score} - {match.predicted_away_score}
+              Market: {match.market_type || 'Correct Score'}
             </p>
+
+            <p className="score">
+              Selection: {match.prediction_selection ||
+                `${match.predicted_home_score} - ${match.predicted_away_score}`}
+            </p>
+
+            {match.analysis && <p>{match.analysis}</p>}
 
             <div className="history-forms">
               <div>
@@ -506,6 +641,7 @@ function App() {
                   ))}
                 </div>
               </div>
+
               <div>
                 <small>{match.away_team}</small>
                 <div className="result-row">
@@ -520,22 +656,34 @@ function App() {
               Status: <strong className={'status ' + match.status}>
                 {match.status}
               </strong>
+
               {match.final_home_score !== null &&
                 match.final_home_score !== undefined &&
                 <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
             </p>
 
             <div className="result-editor">
-              <input id={'home-' + match.id} type="number" min="0"
-                placeholder="Final home score" />
-              <input id={'away-' + match.id} type="number" min="0"
-                placeholder="Final away score" />
+              <input
+                id={'home-' + match.id}
+                type="number"
+                min="0"
+                placeholder="Final home score (optional)"
+              />
+
+              <input
+                id={'away-' + match.id}
+                type="number"
+                min="0"
+                placeholder="Final away score (optional)"
+              />
+
               <select id={'status-' + match.id} defaultValue={match.status}>
                 <option value="PENDING">PENDING</option>
                 <option value="WON">WON</option>
                 <option value="LOST">LOST</option>
                 <option value="VOID">VOID</option>
               </select>
+
               <button onClick={() => updateResult(match)} disabled={busy}>
                 Update Result
               </button>

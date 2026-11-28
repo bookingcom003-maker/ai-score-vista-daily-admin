@@ -17,13 +17,16 @@ const emptyForm = () => ({
   kickoff_time: '',
   predicted_home_score: '',
   predicted_away_score: '',
-  home_form: ['W', 'W', 'D', 'L', 'W'],
-  away_form: ['L', 'D', 'W', 'W', 'L']
+  home_form: ['', '', '', '', ''],
+  away_form: ['', '', '', '', '']
 })
 
 function App() {
   const [session, setSession] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [recoveryMode, setRecoveryMode] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [email, setEmail] = useState('booking.com003@gmail.com')
   const [password, setPassword] = useState('')
   const [form, setForm] = useState(emptyForm())
@@ -59,25 +62,42 @@ function App() {
   }
 
   useEffect(() => {
+    let mounted = true
+
     supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return
       setSession(data.session)
       if (data.session) verifyAdmin(data.session)
       setLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      async (_event, newSession) => {
+      (event, newSession) => {
+        if (!mounted) return
+
         setSession(newSession)
-        setIsAdmin(false)
-        if (newSession) {
-          setTimeout(() => verifyAdmin(newSession), 0)
-        } else {
+
+        if (event === 'PASSWORD_RECOVERY') {
+          setRecoveryMode(true)
+          setMessage('Enter and confirm your new password below.')
+        }
+
+        if (!newSession) {
+          setIsAdmin(false)
           setPredictions([])
+          setRecoveryMode(false)
+        } else {
+          setTimeout(() => {
+            if (mounted) verifyAdmin(newSession)
+          }, 0)
         }
       }
     )
 
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      mounted = false
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
   async function login(e) {
@@ -94,11 +114,44 @@ function App() {
     setBusy(false)
   }
 
+  async function resetPassword(e) {
+    e.preventDefault()
+    setMessage('')
+
+    if (newPassword.length < 8) {
+      setMessage('Your password must contain at least 8 characters.')
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage('The two passwords do not match.')
+      return
+    }
+
+    setBusy(true)
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    })
+
+    if (error) {
+      setMessage('Password update failed: ' + error.message)
+    } else {
+      setNewPassword('')
+      setConfirmPassword('')
+      setRecoveryMode(false)
+      setMessage('Your password has been updated successfully. You can now use it for future logins.')
+    }
+
+    setBusy(false)
+  }
+
   async function logout() {
     await supabase.auth.signOut()
     setSession(null)
     setIsAdmin(false)
     setPredictions([])
+    setRecoveryMode(false)
   }
 
   async function loadPredictions() {
@@ -130,8 +183,25 @@ function App() {
 
   async function postPrediction(e) {
     e.preventDefault()
-    setBusy(true)
     setMessage('')
+
+    if (
+      form.home_form.some(result => !result) ||
+      form.away_form.some(result => !result)
+    ) {
+      setMessage('Please select all five results for both teams.')
+      return
+    }
+
+    if (
+      Number(form.predicted_home_score) < 0 ||
+      Number(form.predicted_away_score) < 0
+    ) {
+      setMessage('Predicted scores cannot be negative.')
+      return
+    }
+
+    setBusy(true)
 
     const payload = {
       match_date: form.match_date,
@@ -175,7 +245,7 @@ function App() {
       'status-' + match.id
     )?.value
 
-    if (homeScore === '' || awayScore === '') {
+    if (homeScore === '' || awayScore === '' || homeScore == null || awayScore == null) {
       setMessage('Enter both final scores first.')
       return
     }
@@ -199,6 +269,47 @@ function App() {
 
   if (loading) {
     return <div className="loading">Loading AI SCORE VISTA...</div>
+  }
+
+  // Password recovery screen
+  if (recoveryMode) {
+    return (
+      <main className="login-page">
+        <div className="login-card">
+          <div className="brand-icon">⚽</div>
+          <h1>AI SCORE VISTA</h1>
+          <p>SET YOUR NEW PASSWORD</p>
+
+          <form onSubmit={resetPassword}>
+            <label>New Password</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={e => setNewPassword(e.target.value)}
+              placeholder="Enter new password"
+              minLength="8"
+              required
+            />
+
+            <label>Confirm New Password</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Confirm new password"
+              minLength="8"
+              required
+            />
+
+            <button disabled={busy}>
+              {busy ? 'Updating password...' : 'UPDATE PASSWORD'}
+            </button>
+          </form>
+
+          {message && <p className="message">{message}</p>}
+        </div>
+      </main>
+    )
   }
 
   if (!session) {
@@ -329,7 +440,9 @@ function App() {
               <div key={index}>
                 <label>Match {index + 1}</label>
                 <select value={result}
-                  onChange={e => changeFormResult('home_form', index, e.target.value)}>
+                  onChange={e => changeFormResult('home_form', index, e.target.value)}
+                  required>
+                  <option value="" disabled>Select result</option>
                   <option value="W">W – Win</option>
                   <option value="L">L – Lost</option>
                   <option value="D">D – Draw</option>
@@ -344,7 +457,9 @@ function App() {
               <div key={index}>
                 <label>Match {index + 1}</label>
                 <select value={result}
-                  onChange={e => changeFormResult('away_form', index, e.target.value)}>
+                  onChange={e => changeFormResult('away_form', index, e.target.value)}
+                  required>
+                  <option value="" disabled>Select result</option>
                   <option value="W">W – Win</option>
                   <option value="L">L – Lost</option>
                   <option value="D">D – Draw</option>

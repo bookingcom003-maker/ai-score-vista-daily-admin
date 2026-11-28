@@ -1,0 +1,317 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #07130f;
+  color: #f1f5f2;
+  font-family: Arial, sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.login-card {
+  background: #10221a;
+  border: 1px solid #244533;
+  border-radius: 18px;
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.brand-icon {
+  font-size: 48px;
+}
+
+.login-card h1,
+.topbar h1 {
+  color: #42d77b;
+  letter-spacing: 1px;
+}
+
+.login-card form {
+  display: grid;
+  text-align: left;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+label {
+  color: #b8c9be;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  background: #0a1912;
+  color: white;
+  border: 1px solid #31523e;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+
+button {
+  border: 0;
+  background: #20a65a;
+  color: white;
+  padding: 13px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.dashboard {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #244533;
+  padding-bottom: 18px;
+}
+
+.topbar h1 {
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+.topbar p, .hint {
+  color: #91a99a;
+  font-size: 13px;
+}
+
+.logout, .refresh {
+  background: #244533;
+}
+
+.welcome {
+  padding: 22px 0;
+}
+
+.welcome h2 {
+  margin-bottom: 5px;
+}
+
+.welcome p {
+  color: #9db3a4;
+  font-size: 14px;
+}
+
+.panel {
+  background: #10221a;
+  border: 1px solid #244533;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin-top: 25px;
+  color: #42d77b;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.form-grid > div {
+  display: grid;
+  gap: 7px;
+}
+
+.submit-button {
+  width: 100%;
+  margin-top: 25px;
+  background: #20a65a;
+  padding: 16px;
+}
+
+.message {
+  background: #183d2a;
+  color: #7df0a5;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.match-card {
+  background: #0a1912;
+  border: 1px solid #31523e;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.match-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #9db3a4;
+  font-size: 12px;
+}
+
+.match-card h3 {
+  color: white;
+  font-size: 18px;
+  margin: 18px 0 8px;
+}
+
+.score {
+  color: #42d77b;
+  font-weight: bold;
+}
+
+.history-forms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.history-forms small {
+  display: block;
+  color: #9db3a4;
+  margin-bottom: 9px;
+}
+
+.result-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.result {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  color: white;
+  font-weight: bold;
+}
+
+.result.W {
+  background: #16834a;
+}
+
+.result.L {
+  background: #c43d42;
+}
+
+.result.D {
+  background: #c59b20;
+}
+
+.status-line {
+  font-size: 13px;
+  color: #a9b9ae;
+}
+
+.status.PENDING {
+  color: #e4bd43;
+}
+
+.status.WON {
+  color: #42d77b;
+}
+
+.status.LOST {
+  color: #ff6666;
+}
+
+.status.VOID {
+  color: #aab5af;
+}
+
+.result-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.result-editor button {
+  grid-column: 1 / -1;
+}
+
+.loading {
+  text-align: center;
+  padding: 80px 15px;
+  color: #42d77b;
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .form-grid,
+  .history-forms {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar h1 {
+    font-size: 17px;
+  }
+
+  .match-heading {
+    flex-direction: column;
+  }
+
+  .login-card {
+    padding: 23px;
+  }
+}

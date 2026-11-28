@@ -41,8 +41,17 @@ const emptyPremiumForm = () => ({
   kickoff_time: '',
   prediction_type: 'CORRECT_SCORE',
   prediction_selection: '',
-  analysis: ''
+  analysis: '',
+  home_form: ['', '', '', '', ''],
+  away_form: ['', '', '', '', '']
 })
+
+// Opposite H2H results from the other team's perspective.
+const oppositeResult = {
+  W: 'L',
+  L: 'W',
+  D: 'D'
+}
 
 function App() {
   const [session, setSession] = useState(null)
@@ -387,6 +396,18 @@ function App() {
     }))
   }
 
+  function changePremiumFormResult(team, index, value) {
+    setPremiumForm(previous => {
+      const updated = [...previous[team]]
+      updated[index] = value
+
+      return {
+        ...previous,
+        [team]: updated
+      }
+    })
+  }
+
   async function postPremiumPrediction(e) {
     e.preventDefault()
     setMessage('')
@@ -412,6 +433,12 @@ function App() {
       return
     }
 
+    if (premiumForm.home_team.trim().toLowerCase() ===
+        premiumForm.away_team.trim().toLowerCase()) {
+      setMessage('Home team and away team cannot be the same.')
+      return
+    }
+
     if (!selection) {
       setMessage('Enter the predicted correct score.')
       return
@@ -422,6 +449,30 @@ function App() {
       !/^\d+-\d+$/.test(selection)
     ) {
       setMessage('Correct Score must be entered like 2-1 or 1-0.')
+      return
+    }
+
+    // Require all five H2H results for both teams.
+
+    if (
+      premiumForm.home_form.some(result => !result) ||
+      premiumForm.away_form.some(result => !result)
+    ) {
+      setMessage('Please select all five H2H results for both teams.')
+      return
+    }
+
+    // Verify that both teams' results match each other.
+
+    const h2hMatches = premiumForm.home_form.every(
+      (result, index) =>
+        oppositeResult[result] === premiumForm.away_form[index]
+    )
+
+    if (!h2hMatches) {
+      setMessage(
+        'The H2H results do not correspond. A home-team win must be an away-team loss, a home-team loss must be an away-team win, and draws must match.'
+      )
       return
     }
 
@@ -437,6 +488,8 @@ function App() {
       prediction_type: premiumForm.prediction_type,
       prediction_selection: selection,
       analysis: premiumForm.analysis.trim() || null,
+      home_form: premiumForm.home_form,
+      away_form: premiumForm.away_form,
       status: 'PENDING'
     }
 
@@ -1093,6 +1146,77 @@ function App() {
                 </div>
               )}
 
+              {/* PREMIUM HEAD-TO-HEAD FORM */}
+
+              <h3>Head-to-Head Record – Last 5 Meetings</h3>
+
+              <p className="hint">
+                Enter the five most recent previous meetings between these
+                two teams. Match 1 is the most recent and Match 5 is the oldest.
+              </p>
+
+              <h3>
+                {premiumForm.home_team.trim() || 'Home Team'} – H2H Results
+              </h3>
+
+              <div className="form-grid">
+                {premiumForm.home_form.map((result, index) => (
+                  <div key={'premium-home-h2h-' + index}>
+                    <label>Previous Meeting {index + 1}</label>
+                    <select
+                      value={result}
+                      onChange={e =>
+                        changePremiumFormResult(
+                          'home_form',
+                          index,
+                          e.target.value
+                        )
+                      }
+                      required
+                    >
+                      <option value="" disabled>Select result</option>
+                      <option value="W">W – Win</option>
+                      <option value="L">L – Loss</option>
+                      <option value="D">D – Draw</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+
+              <h3>
+                {premiumForm.away_team.trim() || 'Away Team'} – H2H Results
+              </h3>
+
+              <div className="form-grid">
+                {premiumForm.away_form.map((result, index) => (
+                  <div key={'premium-away-h2h-' + index}>
+                    <label>Previous Meeting {index + 1}</label>
+                    <select
+                      value={result}
+                      onChange={e =>
+                        changePremiumFormResult(
+                          'away_form',
+                          index,
+                          e.target.value
+                        )
+                      }
+                      required
+                    >
+                      <option value="" disabled>Select result</option>
+                      <option value="W">W – Win</option>
+                      <option value="L">L – Loss</option>
+                      <option value="D">D – Draw</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+
+              <p className="hint">
+                Important: The results must correspond to the same five
+                meetings. For example, if the home team won a meeting,
+                the away team must have lost that meeting.
+              </p>
+
               <div>
                 <label>Optional match analysis</label>
 
@@ -1164,6 +1288,36 @@ function App() {
                 )}
 
                 {match.analysis && <p>{match.analysis}</p>}
+
+                {/* DISPLAY PREMIUM H2H RECORD */}
+
+                <div className="history-forms">
+                  <div>
+                    <small>
+                      {match.home_team} – Previous H2H
+                    </small>
+                    <div className="result-row">
+                      {(match.home_form || []).map((r, i) => (
+                        <span className={'result ' + r} key={'home-' + i}>
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <small>
+                      {match.away_team} – Previous H2H
+                    </small>
+                    <div className="result-row">
+                      {(match.away_form || []).map((r, i) => (
+                        <span className={'result ' + r} key={'away-' + i}>
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
                 <p className="status-line">
                   Status: <strong className={'status ' + match.status}>

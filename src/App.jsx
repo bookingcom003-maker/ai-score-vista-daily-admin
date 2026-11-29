@@ -211,29 +211,37 @@ function App() {
   useEffect(() => {
     let mounted = true
 
-    async function initialise() {
-      const { data, error } = await supabase.auth.getSession()
+async function initialise() {
+  try {
+    const { data, error } = await supabase.auth.getSession()
 
-      if (!mounted) return
+    if (!mounted) return
 
-      if (error) {
-        setMessage('Session error: ' + error.message)
-      }
-
-      const currentSession = data?.session || null
-      setSession(currentSession)
-
-      if (currentSession?.user) {
-        await Promise.all([
-          loadProfile(currentSession.user.id),
-          checkAdminRoles(currentSession)
-        ])
-      }
-
-      if (mounted) setLoading(false)
+    if (error) {
+      setMessage('Session error: ' + error.message)
     }
 
-    initialise()
+    const currentSession = data?.session || null
+    setSession(currentSession)
+
+    if (currentSession?.user) {
+      await Promise.all([
+        loadProfile(currentSession.user.id),
+        checkAdminRoles(currentSession)
+      ])
+    }
+  } catch (error) {
+    console.error('AI SCORE VISTA initialization error:', error)
+    setMessage(
+      'Initialization error: ' +
+      (error?.message || String(error))
+    )
+  } finally {
+    if (mounted) setLoading(false)
+  }
+}
+
+initialise()
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, newSession) => {

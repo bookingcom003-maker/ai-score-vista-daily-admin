@@ -1,4 +1,4 @@
-JSX
+
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import './style.css'
@@ -966,7 +966,7 @@ initialise()
 
     setBusy(false)
   }
-JSX
+  
   // --------------------------------------------------
   // PREMIUM MEMBERSHIP APPLICATIONS
   // --------------------------------------------------

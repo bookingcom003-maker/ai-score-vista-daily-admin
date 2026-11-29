@@ -123,3 +123,65 @@
     letter-spacing: 1.5px;
   }
 }
+
+/* AI SCORE VISTA — DARK GREEN MAIN MENU */
+
+body {
+  background: #04130e !important;
+  color: #f4f8f5;
+}
+
+.dashboard {
+  background: #04130e !important;
+  color: #f4f8f5;
+}
+
+.topbar {
+  background: #09251a !important;
+  border: 1px solid rgba(212, 173, 85, 0.35);
+}
+
+.admin-navigation,
+.public-navigation {
+  background: #09251a !important;
+  border: 1px solid rgba(212, 173, 85, 0.25);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.public-navigation button {
+  background: #123b2b !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+}
+
+.public-navigation button:hover,
+.public-navigation button.active {
+  background: linear-gradient(135deg, #d5ad55, #a77b31) !important;
+  color: #07130f !important;
+  border-color: #f0d28a;
+}
+
+.welcome {
+  background:
+    radial-gradient(circle at 85% 50%, rgba(20, 125, 75, 0.35), transparent 40%),
+    linear-gradient(120deg, #061b13, #10442e 65%, #061b13) !important;
+}
+
+.panel,
+.match-card {
+  background: #0a2419 !important;
+  color: #f4f8f5;
+  border-color: rgba(212, 173, 85, 0.2);
+}
+
+.panel h2,
+.match-card h3 {
+  color: #f0d28a;
+}
+
+.panel p,
+.match-card p {
+  color: #d4e2d9;
+}

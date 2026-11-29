@@ -1386,7 +1386,7 @@ initialise()
               VIEW PREMIUM ANALYSIS
             </button>
           </section>
-        </>
+        </div>
       )}
 
       {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}

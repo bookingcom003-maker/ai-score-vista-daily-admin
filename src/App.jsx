@@ -1340,56 +1340,56 @@ initialise()
 
       {/* HOME */}
 
-      {activePage === 'home' && (
+{activePage === 'home' && (
   <div className="home-page">
-          </div>
-)}
-          <section className="panel">
-            <h2>Welcome to AI SCORE VISTA</h2>
-            <p>
-              Your destination for football match analysis, daily insights,
-              Correct Score analysis and Match Draw (X) predictions.
-            </p>
-            <p>
-              Explore Daily Analysis, review settled Premium History records,
-              or apply for Premium membership to access current Premium
-              Analysis.
-            </p>
 
-            <button
-              className="submit-button"
-              onClick={() => openPage('daily')}
-            >
-              VIEW DAILY ANALYSIS
-            </button>
-          </section>
+    <section className="panel">
+      <h2>Welcome to AI SCORE VISTA</h2>
+      <p>
+        Your destination for football match analysis, daily insights,
+        Correct Score analysis and Match Draw (X) predictions.
+      </p>
+      <p>
+        Explore Daily Analysis, review settled Premium History records,
+        or apply for Premium membership to access current Premium
+        Analysis.
+      </p>
 
-          <section className="panel">
-            <h2>Premium Membership</h2>
+      <button
+        className="submit-button"
+        onClick={() => openPage('daily')}
+      >
+        VIEW DAILY ANALYSIS
+      </button>
+    </section>
 
-            {isPremiumMember ? (
-              <p>
-                Your Premium membership is currently active. Visit Premium
-                Analysis to view available premium predictions.
-              </p>
-            ) : (
-              <p>
-                Create an account, verify your email address and submit a
-                membership application to request Premium access.
-              </p>
-            )}
+    <section className="panel">
+      <h2>Premium Membership</h2>
 
-            <button
-              className="submit-button"
-              onClick={() => openPage('premium')}
-            >
-              VIEW PREMIUM ANALYSIS
-            </button>
-          </section>
-        </div>
+      {isPremiumMember ? (
+        <p>
+          Your Premium membership is currently active. Visit Premium
+          Analysis to view available premium predictions.
+        </p>
+      ) : (
+        <p>
+          Create an account, verify your email address and submit a
+          membership application to request Premium access.
+        </p>
       )}
 
-      {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
+      <button
+        className="submit-button"
+        onClick={() => openPage('premium')}
+      >
+        VIEW PREMIUM ANALYSIS
+      </button>
+    </section>
+
+  </div>
+)}
+
+{/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
       {activePage === 'daily' && (
         <>

@@ -1239,93 +1239,98 @@ initialise()
   return (
     <main className="dashboard">
 
-      <header className="topbar">
-        <div>
-          <h1>AI SCORE VISTA</h1>
-          <p>FOOTBALL ANALYSIS AND INSIGHTS</p>
-        </div>
+      
+<header className="topbar">
+  <div className="brand-area">
+    <div className="brand-icon">SV</div>
+    <div>
+      <h1>AI SCORE VISTA</h1>
+      <p>SMARTER FOOTBALL INSIGHTS</p>
+    </div>
+  </div>
+</header>
 
-        {session ? (
-          <button className="logout" onClick={logout} disabled={busy}>
-            Sign Out
-          </button>
-        ) : (
-          <button
-            className="logout"
-            onClick={() => {
-              setAuthMode('login')
-              setActivePage('account')
-            }}
-          >
-            Sign In
-          </button>
-        )}
-      </header>
+<section className="welcome">
+  <div className="welcome-content">
+    <span className="welcome-label">
+      INTELLIGENT FOOTBALL ANALYSIS
+    </span>
+    <h2>See the Game Beyond the Score.</h2>
+    <p>
+      Explore daily match insights, detailed football analysis
+      and exclusive premium content — all in one place.
+    </p>
+    <button
+      className="submit-button"
+      onClick={() => openPage('daily')}
+    >
+      EXPLORE DAILY ANALYSIS
+    </button>
+  </div>
+  <div className="welcome-decoration">
+    <span>AI</span>
+    <span>SCORE</span>
+    <span>VISTA</span>
+  </div>
+</section>
 
-      <section className="welcome">
-        <h2>Welcome to AI SCORE VISTA</h2>
-        <p>
-          Football analysis, match insights and premium prediction content.
-        </p>
-      </section>
+<nav className="admin-navigation public-navigation">
+  <button
+    className={activePage === 'home' ? 'active' : ''}
+    onClick={() => openPage('home')}
+  >
+    HOME
+  </button>
 
-      <nav className="admin-navigation public-navigation">
-        <button
-          className={activePage === 'home' ? 'active' : ''}
-          onClick={() => openPage('home')}
-        >
-          HOME
-        </button>
+  <button
+    className={activePage === 'daily' ? 'active' : ''}
+    onClick={() => openPage('daily')}
+  >
+    DAILY ANALYSIS
+  </button>
 
-        <button
-          className={activePage === 'daily' ? 'active' : ''}
-          onClick={() => openPage('daily')}
-        >
-          DAILY ANALYSIS
-        </button>
+  <button
+    className={activePage === 'premium' ? 'active' : ''}
+    onClick={() => openPage('premium')}
+  >
+    PREMIUM ANALYSIS
+  </button>
 
-        <button
-          className={activePage === 'premium' ? 'active' : ''}
-          onClick={() => openPage('premium')}
-        >
-          PREMIUM ANALYSIS
-        </button>
+  <button
+    className={activePage === 'history' ? 'active' : ''}
+    onClick={() => openPage('history')}
+  >
+    PREMIUM HISTORY
+  </button>
 
-        <button
-          className={activePage === 'history' ? 'active' : ''}
-          onClick={() => openPage('history')}
-        >
-          PREMIUM HISTORY
-        </button>
+  <button
+    className={activePage === 'channel' ? 'active' : ''}
+    onClick={() => openPage('channel')}
+  >
+    CHANNEL INSIGHTS
+  </button>
 
-        <button
-          className={activePage === 'channel' ? 'active' : ''}
-          onClick={() => openPage('channel')}
-        >
-          CHANNEL INSIGHTS
-        </button>
+  <button
+    className={activePage === 'notifications' ? 'active' : ''}
+    onClick={() => openPage('notifications')}
+  >
+    NOTIFICATIONS
+  </button>
 
-        <button
-          className={activePage === 'notifications' ? 'active' : ''}
-          onClick={() => openPage('notifications')}
-        >
-          NOTIFICATIONS
-        </button>
+  <button
+    className={activePage === 'support' ? 'active' : ''}
+    onClick={() => openPage('support')}
+  >
+    CONTACT SUPPORT
+  </button>
 
-        <button
-          className={activePage === 'support' ? 'active' : ''}
-          onClick={() => openPage('support')}
-        >
-          CONTACT SUPPORT
-        </button>
-
-        <button
-          className={activePage === 'about' ? 'active' : ''}
-          onClick={() => openPage('about')}
-        >
-          ABOUT US
-        </button>
-      </nav>
+  <button
+    className={activePage === 'about' ? 'active' : ''}
+    onClick={() => openPage('about')}
+  >
+    ABOUT US
+  </button>
+</nav>
 
       {message && (
         <div className="message">

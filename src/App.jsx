@@ -8,12 +8,21 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key'
 )
 
+// Use Nigeria's local date for date-based prediction displays.
 const today = () => {
-  const date = new Date()
-  const localDate = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60000
-  )
-  return localDate.toISOString().slice(0, 10)
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date())
+
+  const values = {}
+  parts.forEach(part => {
+    values[part.type] = part.value
+  })
+
+  return `${values.year}-${values.month}-${values.day}`
 }
 
 const emptyForm = () => ({
@@ -46,87 +55,174 @@ const emptyPremiumForm = () => ({
   away_form: ['', '', '', '', '']
 })
 
-// Opposite H2H results from the other team's perspective.
 const oppositeResult = {
   W: 'L',
   L: 'W',
   D: 'D'
 }
 
+const settledStatuses = ['WON', 'LOST', 'VOID']
+
 function App() {
   const [session, setSession] = useState(null)
-  const [isAdmin, setIsAdmin] = useState(false)
+  const [profile, setProfile] = useState(null)
 
+  const [isFullAdmin, setIsFullAdmin] = useState(false)
+  const [isDailyAdmin, setIsDailyAdmin] = useState(false)
+  const [adminMode, setAdminMode] = useState(false)
+
+  const [activePage, setActivePage] = useState('home')
+
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  // Authentication and registration
+  const [authMode, setAuthMode] = useState('login')
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [otp, setOtp] = useState('')
+  const [otpEmail, setOtpEmail] = useState('')
+  const [otpMode, setOtpMode] = useState(false)
+
+  // Administrator password recovery
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  const [email, setEmail] = useState('booking.com003@gmail.com')
-  const [password, setPassword] = useState('')
+  // Membership application
+  const [membershipPlan, setMembershipPlan] = useState('WEEKLY')
+  const [membershipMessage, setMembershipMessage] = useState('')
+  const [premiumRequest, setPremiumRequest] = useState(null)
 
-  const [activePage, setActivePage] = useState('daily')
+  // Database records
+  const [predictions, setPredictions] = useState([])
+  const [premiumPredictions, setPremiumPredictions] = useState([])
+  const [premiumRequests, setPremiumRequests] = useState([])
 
+  // Prediction forms
   const [form, setForm] = useState(emptyForm())
   const [premiumForm, setPremiumForm] = useState(emptyPremiumForm())
 
-  const [predictions, setPredictions] = useState([])
-  const [premiumPredictions, setPremiumPredictions] = useState([])
+  // --------------------------------------------------
+  // PROFILE AND ADMIN ACCESS
+  // --------------------------------------------------
 
-  const [loading, setLoading] = useState(true)
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  // ADMIN VERIFICATION
-
-  async function verifyAdmin(userSession) {
-    if (!userSession) {
-      setIsAdmin(false)
-      setPredictions([])
-      setPremiumPredictions([])
+  async function loadProfile(userId) {
+    if (!userId) {
+      setProfile(null)
+      setPremiumRequest(null)
       return
     }
 
-    const { data, error } = await supabase.rpc(
-      'is_daily_analysis_admin'
-    )
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle()
 
     if (error) {
-      setMessage('Admin verification failed: ' + error.message)
-      setIsAdmin(false)
+      setMessage('Could not load your profile: ' + error.message)
       return
     }
 
-    setIsAdmin(data === true)
+    setProfile(data || null)
 
-    if (data === true) {
-      await Promise.all([
-        loadPredictions(),
-        loadPremiumPredictions()
-      ])
-    } else {
-      setMessage('This account does not have administrator access.')
+    const { data: requests, error: requestError } = await supabase
+      .from('premium_requests')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+
+    if (!requestError) {
+      setPremiumRequest(requests?.[0] || null)
     }
   }
 
-  // AUTHENTICATION
+  async function checkAdminRoles(userSession) {
+    if (!userSession) {
+      setIsFullAdmin(false)
+      setIsDailyAdmin(false)
+      setAdminMode(false)
+      return
+    }
+
+    const [fullAdminResult, dailyAdminResult] = await Promise.all([
+      supabase.rpc('is_admin'),
+      supabase.rpc('is_daily_analysis_admin')
+    ])
+
+    if (fullAdminResult.error) {
+      setMessage(
+        'Administrator verification failed: ' +
+        fullAdminResult.error.message
+      )
+    }
+
+    if (dailyAdminResult.error) {
+      setMessage(
+        'Daily Analysis administrator verification failed: ' +
+        dailyAdminResult.error.message
+      )
+    }
+
+    const fullAdmin = fullAdminResult.data === true
+    const dailyAdmin = dailyAdminResult.data === true
+
+    setIsFullAdmin(fullAdmin)
+    setIsDailyAdmin(dailyAdmin)
+
+    if (!fullAdmin && !dailyAdmin) {
+      setAdminMode(false)
+    }
+
+    if (fullAdmin || dailyAdmin) {
+      await loadPredictions()
+    }
+
+    if (fullAdmin) {
+      await Promise.all([
+        loadPremiumPredictions(true),
+        loadPremiumRequests()
+      ])
+    }
+  }
+
+  // --------------------------------------------------
+  // AUTHENTICATION SESSION
+  // --------------------------------------------------
 
   useEffect(() => {
     let mounted = true
 
-    supabase.auth.getSession().then(({ data }) => {
+    async function initialise() {
+      const { data, error } = await supabase.auth.getSession()
+
       if (!mounted) return
 
-      setSession(data.session)
-
-      if (data.session) {
-        verifyAdmin(data.session)
+      if (error) {
+        setMessage('Session error: ' + error.message)
       }
 
-      setLoading(false)
-    })
+      const currentSession = data?.session || null
+      setSession(currentSession)
 
-    const { data: listener } =
-      supabase.auth.onAuthStateChange((event, newSession) => {
+      if (currentSession?.user) {
+        await Promise.all([
+          loadProfile(currentSession.user.id),
+          checkAdminRoles(currentSession)
+        ])
+      }
+
+      if (mounted) setLoading(false)
+    }
+
+    initialise()
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (event, newSession) => {
         if (!mounted) return
 
         setSession(newSession)
@@ -137,16 +233,26 @@ function App() {
         }
 
         if (!newSession) {
-          setIsAdmin(false)
+          setProfile(null)
+          setPremiumRequest(null)
+          setIsFullAdmin(false)
+          setIsDailyAdmin(false)
+          setAdminMode(false)
           setPredictions([])
           setPremiumPredictions([])
+          setPremiumRequests([])
           setRecoveryMode(false)
         } else {
+          // Run database requests after the auth event callback.
           setTimeout(() => {
-            if (mounted) verifyAdmin(newSession)
+            if (!mounted) return
+
+            loadProfile(newSession.user.id)
+            checkAdminRoles(newSession)
           }, 0)
         }
-      })
+      }
+    )
 
     return () => {
       mounted = false
@@ -154,17 +260,151 @@ function App() {
     }
   }, [])
 
-  async function login(e) {
+  // --------------------------------------------------
+  // REGISTRATION WITH EMAIL OTP
+  // --------------------------------------------------
+
+  async function register(e) {
     e.preventDefault()
-    setBusy(true)
     setMessage('')
 
+    if (!fullName.trim()) {
+      setMessage('Please enter your full name.')
+      return
+    }
+
+    if (password.length < 8) {
+      setMessage('Your password must contain at least 8 characters.')
+      return
+    }
+
+    setBusy(true)
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          full_name: fullName.trim()
+        }
+      }
+    })
+
+    if (error) {
+      setMessage('Registration failed: ' + error.message)
+    } else {
+      setOtpEmail(email.trim().toLowerCase())
+      setOtpMode(true)
+      setMessage(
+        'A verification code has been sent to your email. Enter the code to verify your account.'
+      )
+
+      if (data.session) {
+        setMessage(
+          'Your account was created. If email confirmation is enabled, enter the verification code sent to your email.'
+        )
+      }
+    }
+
+    setBusy(false)
+  }
+
+  async function verifyEmailOtp(e) {
+    e.preventDefault()
+    setMessage('')
+
+    if (!otp.trim()) {
+      setMessage('Enter the verification code sent to your email.')
+      return
+    }
+
+    setBusy(true)
+
+    const { error } = await supabase.auth.verifyOtp({
+      email: otpEmail,
+      token: otp.trim(),
+      type: 'signup'
+    })
+
+    if (error) {
+      setMessage('Email verification failed: ' + error.message)
+    } else {
+      setOtpMode(false)
+      setOtp('')
+      setPassword('')
+      setMessage(
+        'Email verified successfully. You can now sign in and apply for Premium membership.'
+      )
+      setAuthMode('login')
+    }
+
+    setBusy(false)
+  }
+
+  async function resendOtp() {
+    setMessage('')
+    setBusy(true)
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: otpEmail
+    })
+
+    setMessage(
+      error
+        ? 'Could not resend verification code: ' + error.message
+        : 'A new verification code has been sent to your email.'
+    )
+
+    setBusy(false)
+  }
+
+  // --------------------------------------------------
+  // SIGN IN AND PASSWORD RECOVERY
+  // --------------------------------------------------
+
+  async function login(e) {
+    e.preventDefault()
+    setMessage('')
+    setBusy(true)
+
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim().toLowerCase(),
       password
     })
 
-    if (error) setMessage(error.message)
+    if (error) {
+      setMessage('Sign in failed: ' + error.message)
+    } else {
+      setPassword('')
+      setMessage('Signed in successfully.')
+    }
+
+    setBusy(false)
+  }
+
+  async function sendPasswordRecovery() {
+    setMessage('')
+
+    if (!email.trim()) {
+      setMessage('Enter your administrator email address first.')
+      return
+    }
+
+    setBusy(true)
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+      {
+        redirectTo: window.location.origin
+      }
+    )
+
+    setMessage(
+      error
+        ? 'Could not send password recovery email: ' + error.message
+        : 'Password recovery email sent. Open the email and follow the recovery link.'
+    )
 
     setBusy(false)
   }
@@ -202,16 +442,27 @@ function App() {
   }
 
   async function logout() {
+    setBusy(true)
     await supabase.auth.signOut()
 
     setSession(null)
-    setIsAdmin(false)
+    setProfile(null)
+    setPremiumRequest(null)
+    setIsFullAdmin(false)
+    setIsDailyAdmin(false)
+    setAdminMode(false)
     setPredictions([])
     setPremiumPredictions([])
-    setRecoveryMode(false)
+    setPremiumRequests([])
+    setActivePage('home')
+    setMessage('You have signed out.')
+
+    setBusy(false)
   }
 
+  // --------------------------------------------------
   // DAILY ANALYSIS DATABASE
+  // --------------------------------------------------
 
   async function loadPredictions() {
     const { data, error } = await supabase
@@ -221,7 +472,7 @@ function App() {
       .order('match_number', { ascending: true })
 
     if (error) {
-      setMessage('Could not load daily predictions: ' + error.message)
+      setMessage('Could not load Daily Analysis: ' + error.message)
       return
     }
 
@@ -253,6 +504,15 @@ function App() {
 
     if (!form.market_type.trim() || !form.prediction_selection.trim()) {
       setMessage('Enter the prediction market and selection.')
+      return
+    }
+
+    if (
+      !form.league.trim() ||
+      !form.home_team.trim() ||
+      !form.away_team.trim()
+    ) {
+      setMessage('Enter the league and both team names.')
       return
     }
 
@@ -308,7 +568,13 @@ function App() {
       .insert(payload)
 
     if (error) {
-      setMessage('Posting failed: ' + error.message)
+      if (error.code === '23505') {
+        setMessage(
+          'This match number has already been used for this date. Choose another match number.'
+        )
+      } else {
+        setMessage('Daily Analysis posting failed: ' + error.message)
+      }
     } else {
       setMessage('Daily Analysis prediction posted successfully!')
       setForm(emptyForm())
@@ -357,7 +623,7 @@ function App() {
 
     setMessage(
       error
-        ? 'Update failed: ' + error.message
+        ? 'Daily Analysis update failed: ' + error.message
         : 'Daily Analysis result updated!'
     )
 
@@ -366,17 +632,28 @@ function App() {
     setBusy(false)
   }
 
-  // PREMIUM HISTORY DATABASE
+  // --------------------------------------------------
+  // PREMIUM PREDICTIONS DATABASE
+  // --------------------------------------------------
 
-  async function loadPremiumPredictions() {
-    const { data, error } = await supabase
+  async function loadPremiumPredictions(forAdmin = false) {
+    let query = supabase
       .from('premium_predictions')
       .select('*')
       .order('match_date', { ascending: false })
       .order('match_number', { ascending: true })
 
+    // Public Premium History only contains settled records.
+    if (!forAdmin) {
+      query = query
+        .in('status', settledStatuses)
+        .lte('match_date', today())
+    }
+
+    const { data, error } = await query
+
     if (error) {
-      setMessage('Could not load Premium History: ' + error.message)
+      setMessage('Could not load Premium predictions: ' + error.message)
       return
     }
 
@@ -412,6 +689,11 @@ function App() {
     e.preventDefault()
     setMessage('')
 
+    if (!isFullAdmin) {
+      setMessage('Only full administrators can post Premium predictions.')
+      return
+    }
+
     const isCorrectScore =
       premiumForm.prediction_type === 'CORRECT_SCORE'
 
@@ -433,26 +715,23 @@ function App() {
       return
     }
 
-    if (premiumForm.home_team.trim().toLowerCase() ===
-        premiumForm.away_team.trim().toLowerCase()) {
+    if (
+      premiumForm.home_team.trim().toLowerCase() ===
+      premiumForm.away_team.trim().toLowerCase()
+    ) {
       setMessage('Home team and away team cannot be the same.')
       return
     }
 
     if (!selection) {
-      setMessage('Enter the predicted correct score.')
+      setMessage('Enter the predicted Correct Score.')
       return
     }
 
-    if (
-      isCorrectScore &&
-      !/^\d+-\d+$/.test(selection)
-    ) {
+    if (isCorrectScore && !/^\d+-\d+$/.test(selection)) {
       setMessage('Correct Score must be entered like 2-1 or 1-0.')
       return
     }
-
-    // Require all five H2H results for both teams.
 
     if (
       premiumForm.home_form.some(result => !result) ||
@@ -461,8 +740,6 @@ function App() {
       setMessage('Please select all five H2H results for both teams.')
       return
     }
-
-    // Verify that both teams' results match each other.
 
     const h2hMatches = premiumForm.home_form.every(
       (result, index) =>
@@ -506,15 +783,20 @@ function App() {
         setMessage('Premium prediction posting failed: ' + error.message)
       }
     } else {
-      setMessage('Premium History prediction posted successfully!')
+      setMessage('Premium Analysis prediction posted successfully!')
       setPremiumForm(emptyPremiumForm())
-      await loadPremiumPredictions()
+      await loadPremiumPredictions(true)
     }
 
     setBusy(false)
   }
 
   async function updatePremiumResult(match) {
+    if (!isFullAdmin) {
+      setMessage('Only full administrators can update Premium results.')
+      return
+    }
+
     const homeScore = document.getElementById(
       'premium-home-' + match.id
     )?.value
@@ -554,15 +836,190 @@ function App() {
     setMessage(
       error
         ? 'Premium result update failed: ' + error.message
-        : 'Premium History result updated!'
+        : 'Premium result updated successfully!'
     )
 
-    if (!error) await loadPremiumPredictions()
+    if (!error) {
+      // The same record powers Premium History.
+      await loadPremiumPredictions(true)
+    }
 
     setBusy(false)
   }
 
-  // LOADING AND LOGIN SCREENS
+  // --------------------------------------------------
+  // PREMIUM MEMBERSHIP APPLICATIONS
+  // --------------------------------------------------
+
+  async function submitPremiumRequest(e) {
+    e.preventDefault()
+    setMessage('')
+    setMembershipMessage('')
+
+    if (!session?.user) {
+      setMessage('Please sign in with your verified email first.')
+      return
+    }
+
+    if (!profile?.full_name) {
+      setMessage(
+        'Your profile name is missing. Please contact support before applying.'
+      )
+      return
+    }
+
+    if (premiumRequest?.status === 'pending') {
+      setMessage('You already have a pending Premium membership application.')
+      return
+    }
+
+    setBusy(true)
+
+    const { error } = await supabase
+      .from('premium_requests')
+      .insert({
+        user_id: session.user.id,
+        full_name: profile.full_name,
+        membership_plan: membershipPlan,
+        status: 'pending',
+        message: `Application for ${membershipPlan} Premium membership`
+      })
+
+    if (error) {
+      setMessage('Application submission failed: ' + error.message)
+    } else {
+      setMembershipMessage('Your application has been submitted.')
+      setMessage(
+        'Your Premium membership application has been submitted successfully. Please wait for administrator approval.'
+      )
+      await loadProfile(session.user.id)
+    }
+
+    setBusy(false)
+  }
+
+  async function loadPremiumRequests() {
+    if (!isFullAdmin) return
+
+    const { data, error } = await supabase
+      .from('premium_requests')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      setMessage('Could not load membership applications: ' + error.message)
+      return
+    }
+
+    setPremiumRequests(data || [])
+  }
+
+  async function reviewPremiumRequest(requestId, decision) {
+    if (!isFullAdmin) {
+      setMessage('Only full administrators can review membership applications.')
+      return
+    }
+
+    let adminNote = ''
+
+    if (decision === 'rejected') {
+      adminNote = window.prompt(
+        'Optional reason for rejecting this application:'
+      ) || ''
+    }
+
+    setBusy(true)
+    setMessage('')
+
+    const { error } = await supabase.rpc('review_premium_request', {
+      p_request_id: requestId,
+      p_decision: decision,
+      p_admin_note: adminNote
+    })
+
+    if (error) {
+      setMessage('Membership review failed: ' + error.message)
+    } else {
+      setMessage(
+        decision === 'approved'
+          ? 'Membership application approved successfully.'
+          : 'Membership application rejected.'
+      )
+
+      await loadPremiumRequests()
+    }
+
+    setBusy(false)
+  }
+
+  // --------------------------------------------------
+  // DISPLAY HELPERS
+  // --------------------------------------------------
+
+  const isCorrectScore =
+    form.market_type.trim().toLowerCase() === 'correct score'
+
+  const isPremiumCorrectScore =
+    premiumForm.prediction_type === 'CORRECT_SCORE'
+
+  const isPremiumMember =
+    profile?.access_status === 'approved' &&
+    profile?.membership_started_at &&
+    profile?.membership_expires_at &&
+    new Date(profile.membership_started_at) <= new Date() &&
+    new Date(profile.membership_expires_at) > new Date()
+
+  const visibleDailyPredictions = predictions.filter(
+    match => match.match_date >= today() ||
+      match.match_date >= getSevenDaysAgo()
+  )
+
+  const publicHistory = premiumPredictions.filter(
+    match =>
+      settledStatuses.includes(match.status) &&
+      match.match_date <= today()
+  )
+
+  function getSevenDaysAgo() {
+    const date = new Date()
+    date.setDate(date.getDate() - 6)
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Lagos',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(date)
+
+    const values = {}
+    parts.forEach(part => {
+      values[part.type] = part.value
+    })
+
+    return `${values.year}-${values.month}-${values.day}`
+  }
+
+  function openPage(page) {
+    setActivePage(page)
+    setMessage('')
+
+    if (page === 'daily') {
+      loadPredictions()
+    }
+
+    if (page === 'history') {
+      loadPremiumPredictions(false)
+    }
+
+    if (page === 'premium' && isFullAdmin) {
+      loadPremiumPredictions(true)
+      loadPremiumRequests()
+    }
+  }
+
+  // --------------------------------------------------
+  // LOADING SCREEN
+  // --------------------------------------------------
 
   if (loading) {
     return (
@@ -571,6 +1028,10 @@ function App() {
       </div>
     )
   }
+
+  // --------------------------------------------------
+  // PASSWORD RECOVERY SCREEN
+  // --------------------------------------------------
 
   if (recoveryMode) {
     return (
@@ -612,61 +1073,57 @@ function App() {
     )
   }
 
-  if (!session) {
+  // --------------------------------------------------
+  // EMAIL OTP VERIFICATION SCREEN
+  // --------------------------------------------------
+
+  if (otpMode) {
     return (
       <main className="login-page">
         <div className="login-card">
           <div className="brand-icon">⚽</div>
           <h1>AI SCORE VISTA</h1>
-          <p>Administrator Dashboard</p>
+          <p>VERIFY YOUR EMAIL ADDRESS</p>
 
-          <form onSubmit={login}>
-            <label>Email address</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-            />
+          <p>
+            Enter the verification code sent to:
+            <strong> {otpEmail}</strong>
+          </p>
 
-            <label>Password</label>
+          <form onSubmit={verifyEmailOtp}>
+            <label>Email verification code</label>
             <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              value={otp}
+              onChange={e => setOtp(e.target.value)}
+              placeholder="Enter verification code"
               required
             />
 
             <button disabled={busy}>
-              {busy ? 'Signing in...' : 'ADMIN SIGN IN'}
+              {busy ? 'Verifying...' : 'VERIFY EMAIL'}
             </button>
           </form>
 
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={resendOtp}
+            disabled={busy}
+          >
+            Resend verification code
+          </button>
+
           {message && <p className="message">{message}</p>}
         </div>
       </main>
     )
   }
 
-  if (!isAdmin) {
-    return (
-      <main className="login-page">
-        <div className="login-card">
-          <h2>Checking administrator access...</h2>
-          {message && <p className="message">{message}</p>}
-          <button onClick={logout}>SIGN OUT</button>
-        </div>
-      </main>
-    )
-  }
-
-  const isCorrectScore =
-    form.market_type.trim().toLowerCase() === 'correct score'
-
-  const isPremiumCorrectScore =
-    premiumForm.prediction_type === 'CORRECT_SCORE'
-
-  // ADMIN DASHBOARD
+  // --------------------------------------------------
+  // PUBLIC APPLICATION
+  // --------------------------------------------------
 
   return (
     <main className="dashboard">
@@ -674,265 +1131,176 @@ function App() {
       <header className="topbar">
         <div>
           <h1>AI SCORE VISTA</h1>
-          <p>ADMINISTRATION PANEL</p>
+          <p>FOOTBALL ANALYSIS AND INSIGHTS</p>
         </div>
 
-        <button className="logout" onClick={logout}>
-          Sign Out
-        </button>
+        {session ? (
+          <button className="logout" onClick={logout} disabled={busy}>
+            Sign Out
+          </button>
+        ) : (
+          <button
+            className="logout"
+            onClick={() => {
+              setAuthMode('login')
+              setActivePage('account')
+            }}
+          >
+            Sign In
+          </button>
+        )}
       </header>
 
       <section className="welcome">
-        <h2>Welcome, Administrator</h2>
-        <p>Manage your Daily Analysis and Premium History.</p>
+        <h2>Welcome to AI SCORE VISTA</h2>
+        <p>
+          Football analysis, match insights and premium prediction content.
+        </p>
       </section>
 
-      <nav className="admin-navigation">
+      <nav className="admin-navigation public-navigation">
+        <button
+          className={activePage === 'home' ? 'active' : ''}
+          onClick={() => openPage('home')}
+        >
+          HOME
+        </button>
+
         <button
           className={activePage === 'daily' ? 'active' : ''}
-          onClick={() => {
-            setActivePage('daily')
-            setMessage('')
-          }}
+          onClick={() => openPage('daily')}
         >
           DAILY ANALYSIS
         </button>
 
         <button
           className={activePage === 'premium' ? 'active' : ''}
-          onClick={() => {
-            setActivePage('premium')
-            setMessage('')
-          }}
+          onClick={() => openPage('premium')}
+        >
+          PREMIUM ANALYSIS
+        </button>
+
+        <button
+          className={activePage === 'history' ? 'active' : ''}
+          onClick={() => openPage('history')}
         >
           PREMIUM HISTORY
         </button>
+
+        <button
+          className={activePage === 'channel' ? 'active' : ''}
+          onClick={() => openPage('channel')}
+        >
+          CHANNEL INSIGHTS
+        </button>
+
+        <button
+          className={activePage === 'notifications' ? 'active' : ''}
+          onClick={() => openPage('notifications')}
+        >
+          NOTIFICATIONS
+        </button>
+
+        <button
+          className={activePage === 'support' ? 'active' : ''}
+          onClick={() => openPage('support')}
+        >
+          CONTACT SUPPORT
+        </button>
+
+        <button
+          className={activePage === 'about' ? 'active' : ''}
+          onClick={() => openPage('about')}
+        >
+          ABOUT US
+        </button>
       </nav>
 
-      {message && <div className="message">{message}</div>}
+      {message && (
+        <div className="message">
+          {message}
+        </div>
+      )}
 
-      {/* DAILY ANALYSIS PAGE */}
+      {/* HOME */}
+
+      {activePage === 'home' && (
+        <>
+          <section className="panel">
+            <h2>Welcome to AI SCORE VISTA</h2>
+            <p>
+              Your destination for football match analysis, daily insights,
+              Correct Score analysis and Match Draw (X) predictions.
+            </p>
+            <p>
+              Explore Daily Analysis, review settled Premium History records,
+              or apply for Premium membership to access current Premium
+              Analysis.
+            </p>
+
+            <button
+              className="submit-button"
+              onClick={() => openPage('daily')}
+            >
+              VIEW DAILY ANALYSIS
+            </button>
+          </section>
+
+          <section className="panel">
+            <h2>Premium Membership</h2>
+
+            {isPremiumMember ? (
+              <p>
+                Your Premium membership is currently active. Visit Premium
+                Analysis to view available premium predictions.
+              </p>
+            ) : (
+              <p>
+                Create an account, verify your email address and submit a
+                membership application to request Premium access.
+              </p>
+            )}
+
+            <button
+              className="submit-button"
+              onClick={() => openPage('premium')}
+            >
+              VIEW PREMIUM ANALYSIS
+            </button>
+          </section>
+        </>
+      )}
+
+      {/* DAILY ANALYSIS - PUBLIC */}
 
       {activePage === 'daily' && (
         <>
           <section className="panel">
-            <h2>Post Daily Prediction</h2>
+            <h2>Daily Analysis</h2>
             <p className="hint">
-              You can post a maximum of three matches per day.
+              Daily football predictions and match analysis. This is the
+              free-predictions section of AI SCORE VISTA.
             </p>
 
-            <form onSubmit={postPrediction} className="prediction-form">
-
-              <div className="form-grid">
-                <div>
-                  <label>Match date</label>
-                  <input
-                    type="date"
-                    value={form.match_date}
-                    onChange={e => changeField('match_date', e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Match number</label>
-                  <select
-                    value={form.match_number}
-                    onChange={e => changeField('match_number', e.target.value)}
-                  >
-                    <option value="1">Match 1</option>
-                    <option value="2">Match 2</option>
-                    <option value="3">Match 3</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label>League</label>
-                  <input
-                    value={form.league}
-                    onChange={e => changeField('league', e.target.value)}
-                    placeholder="e.g. Premier League"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Kickoff time</label>
-                  <input
-                    type="time"
-                    value={form.kickoff_time}
-                    onChange={e => changeField('kickoff_time', e.target.value)}
-                  />
-                </div>
-
-                <div>
-                  <label>Home team</label>
-                  <input
-                    value={form.home_team}
-                    onChange={e => changeField('home_team', e.target.value)}
-                    placeholder="Home team"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Away team</label>
-                  <input
-                    value={form.away_team}
-                    onChange={e => changeField('away_team', e.target.value)}
-                    placeholder="Away team"
-                    required
-                  />
-                </div>
-              </div>
-
-              <h3>Prediction Market</h3>
-
-              <div className="form-grid">
-                <div>
-                  <label>Market type</label>
-                  <input
-                    value={form.market_type}
-                    onChange={e => changeField('market_type', e.target.value)}
-                    placeholder="e.g. Both Teams to Score"
-                    list="market-suggestions"
-                    required
-                  />
-
-                  <datalist id="market-suggestions">
-                    <option value="Match Result" />
-                    <option value="Double Chance" />
-                    <option value="Over/Under Goals" />
-                    <option value="Both Teams to Score" />
-                    <option value="Correct Score" />
-                    <option value="Half-Time Result" />
-                    <option value="Half-Time/Full-Time" />
-                    <option value="Total Goals" />
-                    <option value="Corners" />
-                    <option value="Cards" />
-                    <option value="Team Goals" />
-                  </datalist>
-                </div>
-
-                <div>
-                  <label>Prediction selection</label>
-                  <input
-                    value={form.prediction_selection}
-                    onChange={e => changeField('prediction_selection', e.target.value)}
-                    placeholder="e.g. Over 2.5, Yes, Home Win"
-                    required
-                  />
-                </div>
-              </div>
-
-              {isCorrectScore && (
-                <>
-                  <h3>Correct Score Prediction</h3>
-
-                  <div className="form-grid">
-                    <div>
-                      <label>Predicted home score</label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={form.predicted_home_score}
-                        onChange={e => changeField('predicted_home_score', e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label>Predicted away score</label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={form.predicted_away_score}
-                        onChange={e => changeField('predicted_away_score', e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <div>
-                <label>Optional match analysis</label>
-                <textarea
-                  value={form.analysis}
-                  onChange={e => changeField('analysis', e.target.value)}
-                  placeholder="Enter your analysis..."
-                  rows="3"
-                />
-              </div>
-
-              <h3>Home Team – Last 5 Results</h3>
-
-              <div className="form-grid">
-                {form.home_form.map((result, index) => (
-                  <div key={index}>
-                    <label>Match {index + 1}</label>
-                    <select
-                      value={result}
-                      onChange={e => changeFormResult('home_form', index, e.target.value)}
-                      required
-                    >
-                      <option value="" disabled>Select result</option>
-                      <option value="W">W – Win</option>
-                      <option value="L">L – Lost</option>
-                      <option value="D">D – Draw</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <h3>Away Team – Last 5 Results</h3>
-
-              <div className="form-grid">
-                {form.away_form.map((result, index) => (
-                  <div key={index}>
-                    <label>Match {index + 1}</label>
-                    <select
-                      value={result}
-                      onChange={e => changeFormResult('away_form', index, e.target.value)}
-                      required
-                    >
-                      <option value="" disabled>Select result</option>
-                      <option value="W">W – Win</option>
-                      <option value="L">L – Lost</option>
-                      <option value="D">D – Draw</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <button className="submit-button" disabled={busy}>
-                {busy ? 'Posting...' : 'PUBLISH DAILY PREDICTION'}
-              </button>
-
-            </form>
-          </section>
-
-          <section className="panel">
             <div className="section-heading">
-              <div>
-                <h2>Daily Prediction History</h2>
-                <p className="hint">
-                  Previous daily predictions and results.
-                </p>
-              </div>
+              <p className="hint">
+                Recent daily predictions and their current status.
+              </p>
 
-              <button className="refresh" onClick={loadPredictions}>
+              <button
+                className="refresh"
+                onClick={loadPredictions}
+              >
                 Refresh
               </button>
             </div>
 
-            {predictions.length === 0 && (
-              <p>No daily predictions posted yet.</p>
+            {visibleDailyPredictions.length === 0 && (
+              <p>No Daily Analysis predictions are currently available.</p>
             )}
 
-            {predictions.map(match => (
+            {visibleDailyPredictions.map(match => (
               <article className="match-card" key={match.id}>
-
                 <div className="match-heading">
                   <span>{match.league}</span>
                   <span>
@@ -942,8 +1310,14 @@ function App() {
 
                 <h3>{match.home_team} vs {match.away_team}</h3>
 
+                {match.kickoff_time && (
+                  <p className="hint">
+                    Kickoff: {String(match.kickoff_time).slice(0, 5)}
+                  </p>
+                )}
+
                 <p className="score">
-                  Market: {match.market_type || 'Correct Score'}
+                  Market: {match.market_type || 'Prediction'}
                 </p>
 
                 <p className="score">
@@ -957,8 +1331,10 @@ function App() {
                   <div>
                     <small>{match.home_team}</small>
                     <div className="result-row">
-                      {(match.home_form || []).map((r, i) => (
-                        <span className={'result ' + r} key={i}>{r}</span>
+                      {(match.home_form || []).map((result, index) => (
+                        <span className={'result ' + result} key={index}>
+                          {result}
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -966,15 +1342,18 @@ function App() {
                   <div>
                     <small>{match.away_team}</small>
                     <div className="result-row">
-                      {(match.away_form || []).map((r, i) => (
-                        <span className={'result ' + r} key={i}>{r}</span>
+                      {(match.away_form || []).map((result, index) => (
+                        <span className={'result ' + result} key={index}>
+                          {result}
+                        </span>
                       ))}
                     </div>
                   </div>
                 </div>
 
                 <p className="status-line">
-                  Status: <strong className={'status ' + match.status}>
+                  Status:{' '}
+                  <strong className={'status ' + match.status}>
                     {match.status}
                   </strong>
 
@@ -982,400 +1361,995 @@ function App() {
                     match.final_home_score !== undefined &&
                     <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
                 </p>
-
-                <div className="result-editor">
-                  <input
-                    id={'home-' + match.id}
-                    type="number"
-                    min="0"
-                    placeholder="Final home score"
-                  />
-
-                  <input
-                    id={'away-' + match.id}
-                    type="number"
-                    min="0"
-                    placeholder="Final away score"
-                  />
-
-                  <select id={'status-' + match.id} defaultValue={match.status}>
-                    <option value="PENDING">PENDING</option>
-                    <option value="WON">WON</option>
-                    <option value="LOST">LOST</option>
-                    <option value="VOID">VOID</option>
-                  </select>
-
-                  <button onClick={() => updateResult(match)} disabled={busy}>
-                    Update Result
-                  </button>
-                </div>
-
               </article>
             ))}
           </section>
         </>
       )}
 
-      {/* PREMIUM HISTORY PAGE */}
+      {/* PREMIUM ANALYSIS */}
 
       {activePage === 'premium' && (
         <>
-          <section className="panel">
-            <h2>Premium History Management</h2>
-
-            <p className="hint">
-              Post Correct Score and Match Draw (X) predictions.
-              Maximum of four matches per day.
-            </p>
-
-            <form
-              onSubmit={postPremiumPrediction}
-              className="prediction-form"
-            >
-
-              <div className="form-grid">
-
-                <div>
-                  <label>Match date</label>
-                  <input
-                    type="date"
-                    value={premiumForm.match_date}
-                    onChange={e => changePremiumField('match_date', e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Match number</label>
-                  <select
-                    value={premiumForm.match_number}
-                    onChange={e => changePremiumField('match_number', e.target.value)}
-                  >
-                    <option value="1">Match 1</option>
-                    <option value="2">Match 2</option>
-                    <option value="3">Match 3</option>
-                    <option value="4">Match 4</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label>League</label>
-                  <input
-                    value={premiumForm.league}
-                    onChange={e => changePremiumField('league', e.target.value)}
-                    placeholder="e.g. Premier League"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Kickoff time</label>
-                  <input
-                    type="time"
-                    value={premiumForm.kickoff_time}
-                    onChange={e => changePremiumField('kickoff_time', e.target.value)}
-                  />
-                </div>
-
-                <div>
-                  <label>Home team</label>
-                  <input
-                    value={premiumForm.home_team}
-                    onChange={e => changePremiumField('home_team', e.target.value)}
-                    placeholder="Home team"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label>Away team</label>
-                  <input
-                    value={premiumForm.away_team}
-                    onChange={e => changePremiumField('away_team', e.target.value)}
-                    placeholder="Away team"
-                    required
-                  />
-                </div>
-
-              </div>
-
-              <h3>Premium Prediction Type</h3>
-
-              <div>
-                <label>Choose prediction category</label>
-
-                <select
-                  value={premiumForm.prediction_type}
-                  onChange={e => changePremiumField('prediction_type', e.target.value)}
-                  required
-                >
-                  <option value="CORRECT_SCORE">Correct Score</option>
-                  <option value="MATCH_DRAW">Match Draw (X)</option>
-                </select>
-              </div>
-
-              {isPremiumCorrectScore ? (
-                <div>
-                  <label>Predicted Correct Score</label>
-
-                  <input
-                    value={premiumForm.prediction_selection}
-                    onChange={e => changePremiumField('prediction_selection', e.target.value)}
-                    placeholder="Example: 2-1"
-                    pattern="[0-9]+-[0-9]+"
-                    title="Enter a score like 2-1 or 1-0"
-                    required
-                  />
-
-                  <p className="hint">
-                    Enter the predicted home score and away score,
-                    separated by a hyphen.
-                  </p>
-                </div>
-              ) : (
-                <div>
-                  <label>Prediction Selection</label>
-                  <input
-                    value="X"
-                    readOnly
-                  />
-
-                  <p className="hint">
-                    Match Draw (X) is automatically selected.
-                  </p>
-                </div>
-              )}
-
-              {/* PREMIUM HEAD-TO-HEAD FORM */}
-
-              <h3>Head-to-Head Record – Last 5 Meetings</h3>
-
-              <p className="hint">
-                Enter the five most recent previous meetings between these
-                two teams. Match 1 is the most recent and Match 5 is the oldest.
+          {!session && (
+            <section className="panel">
+              <h2>Premium Analysis</h2>
+              <p>
+                Premium Analysis is reserved for approved Premium members.
+                Sign in or create an account to apply for access.
               </p>
 
-              <h3>
-                {premiumForm.home_team.trim() || 'Home Team'} – H2H Results
-              </h3>
-
-              <div className="form-grid">
-                {premiumForm.home_form.map((result, index) => (
-                  <div key={'premium-home-h2h-' + index}>
-                    <label>Previous Meeting {index + 1}</label>
-                    <select
-                      value={result}
-                      onChange={e =>
-                        changePremiumFormResult(
-                          'home_form',
-                          index,
-                          e.target.value
-                        )
-                      }
-                      required
-                    >
-                      <option value="" disabled>Select result</option>
-                      <option value="W">W – Win</option>
-                      <option value="L">L – Loss</option>
-                      <option value="D">D – Draw</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <h3>
-                {premiumForm.away_team.trim() || 'Away Team'} – H2H Results
-              </h3>
-
-              <div className="form-grid">
-                {premiumForm.away_form.map((result, index) => (
-                  <div key={'premium-away-h2h-' + index}>
-                    <label>Previous Meeting {index + 1}</label>
-                    <select
-                      value={result}
-                      onChange={e =>
-                        changePremiumFormResult(
-                          'away_form',
-                          index,
-                          e.target.value
-                        )
-                      }
-                      required
-                    >
-                      <option value="" disabled>Select result</option>
-                      <option value="W">W – Win</option>
-                      <option value="L">L – Loss</option>
-                      <option value="D">D – Draw</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <p className="hint">
-                Important: The results must correspond to the same five
-                meetings. For example, if the home team won a meeting,
-                the away team must have lost that meeting.
-              </p>
-
-              <div>
-                <label>Optional match analysis</label>
-
-                <textarea
-                  value={premiumForm.analysis}
-                  onChange={e => changePremiumField('analysis', e.target.value)}
-                  placeholder="Enter your match analysis..."
-                  rows="3"
-                />
-              </div>
-
-              <button className="submit-button" disabled={busy}>
-                {busy ? 'Posting...' : 'PUBLISH PREMIUM PREDICTION'}
+              <button
+                className="submit-button"
+                onClick={() => {
+                  setAuthMode('register')
+                  setActivePage('account')
+                }}
+              >
+                CREATE ACCOUNT
               </button>
-
-            </form>
-          </section>
-
-          <section className="panel">
-
-            <div className="section-heading">
-              <div>
-                <h2>Premium History Records</h2>
-                <p className="hint">
-                  Previously posted Premium Correct Score and Match Draw predictions.
-                </p>
-              </div>
 
               <button
                 className="refresh"
-                onClick={loadPremiumPredictions}
+                onClick={() => {
+                  setAuthMode('login')
+                  setActivePage('account')
+                }}
               >
-                Refresh
+                SIGN IN
               </button>
-            </div>
+            </section>
+          )}
 
-            {premiumPredictions.length === 0 && (
-              <p>No Premium History records posted yet.</p>
-            )}
+          {session && !isPremiumMember && !isFullAdmin && (
+            <section className="panel">
+              <h2>Premium Membership Application</h2>
 
-            {premiumPredictions.map(match => (
-              <article className="match-card" key={match.id}>
+              <p>
+                Your email must be verified before you can apply. Premium
+                access is granted only after administrator approval.
+              </p>
 
-                <div className="match-heading">
-                  <span>{match.league || 'Football'}</span>
-                  <span>
-                    {match.match_date} · Match {match.match_number}
-                  </span>
-                </div>
+              <p>
+                Current account status:{' '}
+                <strong>
+                  {profile?.access_status || 'Pending'}
+                </strong>
+              </p>
 
-                <h3>{match.home_team} vs {match.away_team}</h3>
-
-                <p className="score">
-                  Prediction Type:{' '}
-                  {match.prediction_type === 'MATCH_DRAW'
-                    ? 'Match Draw (X)'
-                    : 'Correct Score'}
+              {premiumRequest?.status === 'pending' ? (
+                <p className="message">
+                  Your membership application is awaiting administrator
+                  review. Please wait for an update.
                 </p>
-
-                <p className="score">
-                  Prediction:{' '}
-                  <strong>{match.prediction_selection}</strong>
+              ) : premiumRequest?.status === 'rejected' ? (
+                <p className="message">
+                  Your previous application was rejected.
+                  {premiumRequest.admin_note
+                    ? ' Admin note: ' + premiumRequest.admin_note
+                    : ''}
                 </p>
-
-                {match.kickoff_time && (
-                  <p className="hint">
-                    Kickoff: {String(match.kickoff_time).slice(0, 5)}
-                  </p>
-                )}
-
-                {match.analysis && <p>{match.analysis}</p>}
-
-                {/* DISPLAY PREMIUM H2H RECORD */}
-
-                <div className="history-forms">
-                  <div>
-                    <small>
-                      {match.home_team} – Previous H2H
-                    </small>
-                    <div className="result-row">
-                      {(match.home_form || []).map((r, i) => (
-                        <span className={'result ' + r} key={'home-' + i}>
-                          {r}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <small>
-                      {match.away_team} – Previous H2H
-                    </small>
-                    <div className="result-row">
-                      {(match.away_form || []).map((r, i) => (
-                        <span className={'result ' + r} key={'away-' + i}>
-                          {r}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="status-line">
-                  Status: <strong className={'status ' + match.status}>
-                    {match.status}
-                  </strong>
-
-                  {match.final_home_score !== null &&
-                    match.final_home_score !== undefined &&
-                    <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
-                </p>
-
-                <div className="result-editor">
-
-                  <input
-                    id={'premium-home-' + match.id}
-                    type="number"
-                    min="0"
-                    placeholder="Final home score"
-                    defaultValue={
-                      match.final_home_score ?? ''
-                    }
-                  />
-
-                  <input
-                    id={'premium-away-' + match.id}
-                    type="number"
-                    min="0"
-                    placeholder="Final away score"
-                    defaultValue={
-                      match.final_away_score ?? ''
-                    }
-                  />
+              ) : (
+                <form
+                  onSubmit={submitPremiumRequest}
+                  className="prediction-form"
+                >
+                  <label>Choose your membership plan</label>
 
                   <select
-                    id={'premium-status-' + match.id}
-                    defaultValue={match.status}
+                    value={membershipPlan}
+                    onChange={e => setMembershipPlan(e.target.value)}
                   >
-                    <option value="PENDING">PENDING</option>
-                    <option value="WON">WON</option>
-                    <option value="LOST">LOST</option>
-                    <option value="VOID">VOID</option>
+                    <option value="WEEKLY">Weekly Membership - 7 days</option>
+                    <option value="MONTHLY">Monthly Membership - 1 month</option>
                   </select>
 
-                  <button
-                    onClick={() => updatePremiumResult(match)}
-                    disabled={busy}
-                  >
-                    Update Premium Result
-                  </button>
+                  <p className="hint">
+                    Your application will be reviewed by an administrator.
+                    Submitting an application does not automatically grant
+                    Premium access.
+                  </p>
 
+                  <button className="submit-button" disabled={busy}>
+                    {busy ? 'Submitting...' : 'SUBMIT MEMBERSHIP APPLICATION'}
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
+
+          {session && isPremiumMember && !isFullAdmin && (
+            <section className="panel">
+              <h2>Welcome to Premium Analysis</h2>
+              <p>
+                Your Premium membership is active. This section contains
+                current Correct Score and Match Draw (X) analysis.
+              </p>
+
+              <p>
+                Membership plan: <strong>{profile?.membership_plan}</strong>
+              </p>
+
+              <p>
+                Membership expires:{' '}
+                <strong>
+                  {profile?.membership_expires_at
+                    ? new Date(profile.membership_expires_at).toLocaleDateString()
+                    : 'Not available'}
+                </strong>
+              </p>
+
+              <button
+                className="refresh"
+                onClick={() => loadPremiumPredictions(false)}
+              >
+                Refresh Premium Analysis
+              </button>
+
+              {premiumPredictions
+                .filter(match => match.status === 'PENDING')
+                .map(match => (
+                  <article className="match-card" key={match.id}>
+                    <div className="match-heading">
+                      <span>{match.league}</span>
+                      <span>
+                        {match.match_date} · Match {match.match_number}
+                      </span>
+                    </div>
+
+                    <h3>{match.home_team} vs {match.away_team}</h3>
+
+                    {match.kickoff_time && (
+                      <p className="hint">
+                        Kickoff: {String(match.kickoff_time).slice(0, 5)}
+                      </p>
+                    )}
+
+                    <p className="score">
+                      Prediction Type:{' '}
+                      {match.prediction_type === 'MATCH_DRAW'
+                        ? 'Match Draw (X)'
+                        : 'Correct Score'}
+                    </p>
+
+                    <p className="score">
+                      Prediction:{' '}
+                      <strong>{match.prediction_selection}</strong>
+                    </p>
+
+                    {match.analysis && <p>{match.analysis}</p>}
+
+                    <div className="history-forms">
+                      <div>
+                        <small>{match.home_team} – Previous H2H</small>
+                        <div className="result-row">
+                          {(match.home_form || []).map((result, index) => (
+                            <span className={'result ' + result} key={index}>
+                              {result}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <small>{match.away_team} – Previous H2H</small>
+                        <div className="result-row">
+                          {(match.away_form || []).map((result, index) => (
+                            <span className={'result ' + result} key={index}>
+                              {result}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="status-line">
+                      Status: <strong className="status PENDING">PENDING</strong>
+                    </p>
+                  </article>
+                ))}
+
+              {premiumPredictions.filter(
+                match => match.status === 'PENDING'
+              ).length === 0 && (
+                <p>No current Premium Analysis has been published yet.</p>
+              )}
+            </section>
+          )}
+
+          {/* FULL ADMINISTRATOR PREMIUM MANAGEMENT */}
+
+          {isFullAdmin && (
+            <>
+              <section className="panel">
+                <h2>Premium Analysis Management</h2>
+                <p className="hint">
+                  Post Correct Score and Match Draw (X) predictions here.
+                  Premium History is updated automatically when you settle
+                  these records.
+                </p>
+
+                <form
+                  onSubmit={postPremiumPrediction}
+                  className="prediction-form"
+                >
+                  <div className="form-grid">
+                    <div>
+                      <label>Match date</label>
+                      <input
+                        type="date"
+                        value={premiumForm.match_date}
+                        onChange={e =>
+                          changePremiumField('match_date', e.target.value)
+                        }
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label>Match number</label>
+                      <select
+                        value={premiumForm.match_number}
+                        onChange={e =>
+                          changePremiumField('match_number', e.target.value)
+                        }
+                      >
+                        <option value="1">Match 1</option>
+                        <option value="2">Match 2</option>
+                        <option value="3">Match 3</option>
+                        <option value="4">Match 4</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label>League</label>
+                      <input
+                        value={premiumForm.league}
+                        onChange={e =>
+                          changePremiumField('league', e.target.value)
+                        }
+                        placeholder="e.g. Premier League"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label>Kickoff time</label>
+                      <input
+                        type="time"
+                        value={premiumForm.kickoff_time}
+                        onChange={e =>
+                          changePremiumField('kickoff_time', e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label>Home team</label>
+                      <input
+                        value={premiumForm.home_team}
+                        onChange={e =>
+                          changePremiumField('home_team', e.target.value)
+                        }
+                        placeholder="Home team"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label>Away team</label>
+                      <input
+                        value={premiumForm.away_team}
+                        onChange={e =>
+                          changePremiumField('away_team', e.target.value)
+                        }
+                        placeholder="Away team"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <h3>Premium Prediction Type</h3>
+
+                  <label>Choose prediction category</label>
+                  <select
+                    value={premiumForm.prediction_type}
+                    onChange={e =>
+                      changePremiumField('prediction_type', e.target.value)
+                    }
+                    required
+                  >
+                    <option value="CORRECT_SCORE">Correct Score</option>
+                    <option value="MATCH_DRAW">Match Draw (X)</option>
+                  </select>
+
+                  {isPremiumCorrectScore ? (
+                    <div>
+                      <label>Predicted Correct Score</label>
+                      <input
+                        value={premiumForm.prediction_selection}
+                        onChange={e =>
+                          changePremiumField(
+                            'prediction_selection',
+                            e.target.value
+                          )
+                        }
+                        placeholder="Example: 2-1"
+                        pattern="[0-9]+-[0-9]+"
+                        title="Enter a score like 2-1 or 1-0"
+                        required
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label>Prediction Selection</label>
+                      <input value="X" readOnly />
+                      <p className="hint">
+                        Match Draw (X) is automatically selected.
+                      </p>
+                    </div>
+                  )}
+
+                  <h3>Head-to-Head Record – Last 5 Meetings</h3>
+
+                  <p className="hint">
+                    Match 1 is the most recent meeting and Match 5 is the
+                    oldest. Both teams' results must correspond to the same
+                    five meetings.
+                  </p>
+
+                  <h3>
+                    {premiumForm.home_team.trim() || 'Home Team'} – H2H Results
+                  </h3>
+
+                  <div className="form-grid">
+                    {premiumForm.home_form.map((result, index) => (
+                      <div key={'premium-home-' + index}>
+                        <label>Previous Meeting {index + 1}</label>
+                        <select
+                          value={result}
+                          onChange={e =>
+                            changePremiumFormResult(
+                              'home_form',
+                              index,
+                              e.target.value
+                            )
+                          }
+                          required
+                        >
+                          <option value="" disabled>Select result</option>
+                          <option value="W">W – Win</option>
+                          <option value="L">L – Loss</option>
+                          <option value="D">D – Draw</option>
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+
+                  <h3>
+                    {premiumForm.away_team.trim() || 'Away Team'} – H2H Results
+                  </h3>
+
+                  <div className="form-grid">
+                    {premiumForm.away_form.map((result, index) => (
+                      <div key={'premium-away-' + index}>
+                        <label>Previous Meeting {index + 1}</label>
+                        <select
+                          value={result}
+                          onChange={e =>
+                            changePremiumFormResult(
+                              'away_form',
+                              index,
+                              e.target.value
+                            )
+                          }
+                          required
+                        >
+                          <option value="" disabled>Select result</option>
+                          <option value="W">W – Win</option>
+                          <option value="L">L – Loss</option>
+                          <option value="D">D – Draw</option>
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="hint">
+                    If the home team won a meeting, the away team must have
+                    lost that same meeting. Draws must match.
+                  </p>
+
+                  <label>Optional match analysis</label>
+                  <textarea
+                    value={premiumForm.analysis}
+                    onChange={e =>
+                      changePremiumField('analysis', e.target.value)
+                    }
+                    placeholder="Enter your match analysis..."
+                    rows="3"
+                  />
+
+                  <button className="submit-button" disabled={busy}>
+                    {busy ? 'Posting...' : 'PUBLISH PREMIUM PREDICTION'}
+                  </button>
+                </form>
+              </section>
+
+              <section className="panel">
+                <div className="section-heading">
+                  <div>
+                    <h2>Premium Prediction Management</h2>
+                    <p className="hint">
+                      Manage current predictions and update their results.
+                      Settled records automatically appear in public Premium
+                      History.
+                    </p>
+                  </div>
+
+                  <button
+                    className="refresh"
+                    onClick={() => loadPremiumPredictions(true)}
+                  >
+                    Refresh
+                  </button>
                 </div>
 
-              </article>
-            ))}
+                {premiumPredictions.length === 0 && (
+                  <p>No Premium predictions posted yet.</p>
+                )}
 
-          </section>
+                {premiumPredictions.map(match => (
+                  <article className="match-card" key={match.id}>
+                    <div className="match-heading">
+                      <span>{match.league}</span>
+                      <span>
+                        {match.match_date} · Match {match.match_number}
+                      </span>
+                    </div>
+
+                    <h3>{match.home_team} vs {match.away_team}</h3>
+
+                    <p className="score">
+                      Prediction Type:{' '}
+                      {match.prediction_type === 'MATCH_DRAW'
+                        ? 'Match Draw (X)'
+                        : 'Correct Score'}
+                    </p>
+
+                    <p className="score">
+                      Prediction:{' '}
+                      <strong>{match.prediction_selection}</strong>
+                    </p>
+
+                    {match.analysis && <p>{match.analysis}</p>}
+
+                    <p className="status-line">
+                      Status:{' '}
+                      <strong className={'status ' + match.status}>
+                        {match.status}
+                      </strong>
+
+                      {match.final_home_score !== null &&
+                        match.final_home_score !== undefined &&
+                        <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
+                    </p>
+
+                    <div className="result-editor">
+                      <input
+                        id={'premium-home-' + match.id}
+                        type="number"
+                        min="0"
+                        placeholder="Final home score"
+                        defaultValue={match.final_home_score ?? ''}
+                      />
+
+                      <input
+                        id={'premium-away-' + match.id}
+                        type="number"
+                        min="0"
+                        placeholder="Final away score"
+                        defaultValue={match.final_away_score ?? ''}
+                      />
+
+                      <select
+                        id={'premium-status-' + match.id}
+                        defaultValue={match.status}
+                      >
+                        <option value="PENDING">PENDING</option>
+                        <option value="WON">WON</option>
+                        <option value="LOST">LOST</option>
+                        <option value="VOID">VOID</option>
+                      </select>
+
+                      <button
+                        onClick={() => updatePremiumResult(match)}
+                        disabled={busy}
+                      >
+                        Update Premium Result
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+
+              {/* MEMBERSHIP APPLICATION REVIEW */}
+
+              <section className="panel">
+                <div className="section-heading">
+                  <div>
+                    <h2>Premium Membership Applications</h2>
+                    <p className="hint">
+                      Review applications and approve or reject membership.
+                    </p>
+                  </div>
+
+                  <button
+                    className="refresh"
+                    onClick={loadPremiumRequests}
+                  >
+                    Refresh
+                  </button>
+                </div>
+
+                {premiumRequests.length === 0 && (
+                  <p>No membership applications found.</p>
+                )}
+
+                {premiumRequests.map(request => (
+                  <article className="match-card" key={request.id}>
+                    <h3>{request.full_name || 'Applicant'}</h3>
+
+                    <p>
+                      Plan: <strong>{request.membership_plan}</strong>
+                    </p>
+
+                    <p>
+                      Application date:{' '}
+                      {new Date(request.created_at).toLocaleString()}
+                    </p>
+
+                    <p>
+                      Status:{' '}
+                      <strong>{request.status?.toUpperCase()}</strong>
+                    </p>
+
+                    {request.message && <p>{request.message}</p>}
+
+                    {request.admin_note && (
+                      <p>Admin note: {request.admin_note}</p>
+                    )}
+
+                    {request.status === 'pending' && (
+                      <div className="result-editor">
+                        <button
+                          className="submit-button"
+                          onClick={() =>
+                            reviewPremiumRequest(request.id, 'approved')
+                          }
+                          disabled={busy}
+                        >
+                          APPROVE APPLICATION
+                        </button>
+
+                        <button
+                          className="refresh"
+                          onClick={() =>
+                            reviewPremiumRequest(request.id, 'rejected')
+                          }
+                          disabled={busy}
+                        >
+                          REJECT APPLICATION
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </section>
+            </>
+          )}
         </>
       )}
+
+      {/* PUBLIC PREMIUM HISTORY */}
+
+      {activePage === 'history' && (
+        <section className="panel">
+          <h2>Premium History</h2>
+
+          <p className="hint">
+            Previous settled Premium Correct Score and Match Draw (X)
+            predictions. Only completed records are displayed here.
+          </p>
+
+          <div className="section-heading">
+            <p className="hint">
+              Historical results are available publicly.
+            </p>
+
+            <button
+              className="refresh"
+              onClick={() => loadPremiumPredictions(false)}
+            >
+              Refresh
+            </button>
+          </div>
+
+          {publicHistory.length === 0 && (
+            <p>No settled Premium History records are available yet.</p>
+          )}
+
+          {publicHistory.map(match => (
+            <article className="match-card" key={match.id}>
+              <div className="match-heading">
+                <span>{match.league}</span>
+                <span>
+                  {match.match_date} · Match {match.match_number}
+                </span>
+              </div>
+
+              <h3>{match.home_team} vs {match.away_team}</h3>
+
+              <p className="score">
+                Prediction Type:{' '}
+                {match.prediction_type === 'MATCH_DRAW'
+                  ? 'Match Draw (X)'
+                  : 'Correct Score'}
+              </p>
+
+              <p className="score">
+                Prediction:{' '}
+                <strong>{match.prediction_selection}</strong>
+              </p>
+
+              {match.kickoff_time && (
+                <p className="hint">
+                  Kickoff: {String(match.kickoff_time).slice(0, 5)}
+                </p>
+              )}
+
+              {match.analysis && <p>{match.analysis}</p>}
+
+              <div className="history-forms">
+                <div>
+                  <small>{match.home_team} – Previous H2H</small>
+                  <div className="result-row">
+                    {(match.home_form || []).map((result, index) => (
+                      <span className={'result ' + result} key={index}>
+                        {result}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <small>{match.away_team} – Previous H2H</small>
+                  <div className="result-row">
+                    {(match.away_form || []).map((result, index) => (
+                      <span className={'result ' + result} key={index}>
+                        {result}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <p className="status-line">
+                Status:{' '}
+                <strong className={'status ' + match.status}>
+                  {match.status}
+                </strong>
+
+                {match.final_home_score !== null &&
+                  match.final_home_score !== undefined &&
+                  <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
+              </p>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {/* CHANNEL INSIGHTS */}
+
+      {activePage === 'channel' && (
+        <section className="panel">
+          <h2>Channel Insights</h2>
+          <p>
+            Follow AI SCORE VISTA on Telegram for channel updates, match
+            insights and announcements.
+          </p>
+
+          <a
+            href="https://t.me/AIScorePulse1"
+            target="_blank"
+            rel="noreferrer"
+            className="submit-button"
+          >
+            VISIT OUR TELEGRAM CHANNEL
+          </a>
+        </section>
+      )}
+
+      {/* NOTIFICATIONS */}
+
+      {activePage === 'notifications' && (
+        <section className="panel">
+          <h2>Notifications</h2>
+          <p>
+            Stay informed about new analysis, Premium updates and important
+            announcements.
+          </p>
+          <p className="hint">
+            In-app and Android push notifications will be introduced when
+            the notification service is configured.
+          </p>
+        </section>
+      )}
+
+      {/* CONTACT SUPPORT */}
+
+      {activePage === 'support' && (
+        <section className="panel">
+          <h2>Contact Support</h2>
+          <p>
+            Need help with registration, email verification or Premium
+            membership? Contact the AI SCORE VISTA support team.
+          </p>
+          <p>
+            Please include your registered email address when requesting
+            account assistance.
+          </p>
+        </section>
+      )}
+
+      {/* ABOUT US */}
+
+      {activePage === 'about' && (
+        <section className="panel">
+          <h2>About AI SCORE VISTA</h2>
+          <p>
+            AI SCORE VISTA provides football match analysis, prediction
+            insights and historical prediction results.
+          </p>
+          <p>
+            Our platform provides Daily Analysis for public visitors and
+            additional Premium Analysis for members whose applications have
+            been approved.
+          </p>
+          <p className="hint">
+            Football predictions are analytical opinions, not guaranteed
+            outcomes. Please make responsible decisions.
+          </p>
+        </section>
+      )}
+
+      {/* ACCOUNT: SIGN IN AND REGISTRATION */}
+
+      {activePage === 'account' && (
+        <section className="panel">
+          {session ? (
+            <>
+              <h2>Your Account</h2>
+
+              <p>
+                Signed in as: <strong>{session.user.email}</strong>
+              </p>
+
+              <p>
+                Account status:{' '}
+                <strong>{profile?.access_status || 'Pending'}</strong>
+              </p>
+
+              <p>
+                Membership plan:{' '}
+                <strong>{profile?.membership_plan || 'No active plan'}</strong>
+              </p>
+
+              <button
+                className="refresh"
+                onClick={() => openPage('premium')}
+              >
+                VIEW PREMIUM MEMBERSHIP
+              </button>
+
+              {(isFullAdmin || isDailyAdmin) && (
+                <button
+                  className="submit-button"
+                  onClick={() => {
+                    setAdminMode(true)
+                    setActivePage('admin')
+                    setMessage('Administrator dashboard opened.')
+                  }}
+                >
+                  OPEN ADMINISTRATOR DASHBOARD
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <h2>
+                {authMode === 'register'
+                  ? 'Create Your Account'
+                  : 'Sign In'}
+              </h2>
+
+              <div className="result-editor">
+                <button
+                  className={authMode === 'login' ? 'submit-button' : 'refresh'}
+                  onClick={() => {
+                    setAuthMode('login')
+                    setMessage('')
+                  }}
+                >
+                  SIGN IN
+                </button>
+
+                <button
+                  className={authMode === 'register' ? 'submit-button' : 'refresh'}
+                  onClick={() => {
+                    setAuthMode('register')
+                    setMessage('')
+                  }}
+                >
+                  REGISTER
+                </button>
+              </div>
+
+              {authMode === 'register' ? (
+                <form onSubmit={register} className="prediction-form">
+                  <label>Full name</label>
+                  <input
+                    value={fullName}
+                    onChange={e => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    required
+                  />
+
+                  <label>Email address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    required
+                  />
+
+                  <label>Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="Create a password"
+                    minLength="8"
+                    required
+                  />
+
+                  <p className="hint">
+                    You must verify your email address before applying for
+                    Premium membership.
+                  </p>
+
+                  <button className="submit-button" disabled={busy}>
+                    {busy ? 'Creating account...' : 'CREATE ACCOUNT'}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={login} className="prediction-form">
+                  <label>Email address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    required
+                  />
+
+                  <label>Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    required
+                  />
+
+                  <button className="submit-button" disabled={busy}>
+                    {busy ? 'Signing in...' : 'SIGN IN'}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={sendPasswordRecovery}
+                    disabled={busy}
+                  >
+                    Send password recovery email
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
+      {/* ADMINISTRATOR DASHBOARD */}
+
+      {activePage === 'admin' && (
+        <section className="panel">
+          {(isFullAdmin || isDailyAdmin) ? (
+            <>
+              <div className="section-heading">
+                <div>
+                  <h2>Administrator Dashboard</h2>
+                  <p className="hint">
+                    Manage the sections permitted by your administrator role.
+                  </p>
+                </div>
+
+                <button
+                  className="refresh"
+                  onClick={() => openPage('home')}
+                >
+                  Return to App
+                </button>
+              </div>
+
+              {isDailyAdmin && (
+                <button
+                  className="submit-button"
+                  onClick={() => openPage('daily')}
+                >
+                  MANAGE DAILY ANALYSIS
+                </button>
+              )}
+
+              {isFullAdmin && (
+                <button
+                  className="submit-button"
+                  onClick={() => openPage('premium')}
+                >
+                  MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
+                </button>
+              )}
+            </>
+          ) : (
+            <p>You do not have administrator access.</p>
+          )}
+        </section>
+      )}
+
+      {/* ADMIN ACCESS SHORTCUT */}
+
+      <footer className="panel" style={{ marginTop: '24px' }}>
+        {session && (isFullAdmin || isDailyAdmin) && (
+          <button
+            className="refresh"
+            onClick={() => {
+              setActivePage('admin')
+              setAdminMode(true)
+              setMessage('')
+            }}
+          >
+            ADMINISTRATOR DASHBOARD
+          </button>
+        )}
+
+        {!session && (
+          <button
+            className="refresh"
+            onClick={() => {
+              setAuthMode('login')
+              setActivePage('account')
+              setMessage('')
+            }}
+          >
+            ACCOUNT / ADMIN SIGN IN
+          </button>
+        )}
+
+        <p className="hint">
+          AI SCORE VISTA · Football Analysis and Insights
+        </p>
+      </footer>
 
     </main>
   )

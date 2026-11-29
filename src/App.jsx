@@ -1341,7 +1341,9 @@ initialise()
       {/* HOME */}
 
       {activePage === 'home' && (
-        <>
+  <div className="home-page">
+          </div>
+)}
           <section className="panel">
             <h2>Welcome to AI SCORE VISTA</h2>
             <p>

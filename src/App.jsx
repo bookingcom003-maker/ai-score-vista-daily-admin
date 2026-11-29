@@ -1,4 +1,4 @@
-
+JSX
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import './style.css'
@@ -8,7 +8,6 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key'
 )
 
-// Use Nigeria's local date for date-based prediction displays.
 const today = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos',
@@ -16,6 +15,25 @@ const today = () => {
     month: '2-digit',
     day: '2-digit'
   }).formatToParts(new Date())
+
+  const values = {}
+  parts.forEach(part => {
+    values[part.type] = part.value
+  })
+
+  return `${values.year}-${values.month}-${values.day}`
+}
+
+const getSevenDaysAgo = () => {
+  const date = new Date()
+  date.setDate(date.getDate() - 6)
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date)
 
   const values = {}
   parts.forEach(part => {
@@ -77,7 +95,6 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  // Authentication and registration
   const [authMode, setAuthMode] = useState('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -86,22 +103,19 @@ function App() {
   const [otpEmail, setOtpEmail] = useState('')
   const [otpMode, setOtpMode] = useState(false)
 
-  // Administrator password recovery
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  // Membership application
   const [membershipPlan, setMembershipPlan] = useState('WEEKLY')
   const [membershipMessage, setMembershipMessage] = useState('')
   const [premiumRequest, setPremiumRequest] = useState(null)
 
-  // Database records
   const [predictions, setPredictions] = useState([])
   const [premiumPredictions, setPremiumPredictions] = useState([])
+  const [premiumMemberPredictions, setPremiumMemberPredictions] = useState([])
   const [premiumRequests, setPremiumRequests] = useState([])
 
-  // Prediction forms
   const [form, setForm] = useState(emptyForm())
   const [premiumForm, setPremiumForm] = useState(emptyPremiumForm())
 
@@ -185,7 +199,7 @@ function App() {
     if (fullAdmin) {
       await Promise.all([
         loadPremiumPredictions(true),
-        loadPremiumRequests()
+        loadPremiumRequests(true)
       ])
     }
   }
@@ -240,10 +254,10 @@ function App() {
           setAdminMode(false)
           setPredictions([])
           setPremiumPredictions([])
+          setPremiumMemberPredictions([])
           setPremiumRequests([])
           setRecoveryMode(false)
         } else {
-          // Run database requests after the auth event callback.
           setTimeout(() => {
             if (!mounted) return
 
@@ -453,6 +467,7 @@ function App() {
     setAdminMode(false)
     setPredictions([])
     setPremiumPredictions([])
+    setPremiumMemberPredictions([])
     setPremiumRequests([])
     setActivePage('home')
     setMessage('You have signed out.')
@@ -502,6 +517,23 @@ function App() {
     e.preventDefault()
     setMessage('')
 
+    if (!isFullAdmin && !isDailyAdmin) {
+      setMessage('You do not have permission to post Daily Analysis.')
+      return
+    }
+
+    const matchNumber = Number(form.match_number)
+
+    if (!form.match_date) {
+      setMessage('Please select the match date.')
+      return
+    }
+
+    if (![1, 2, 3].includes(matchNumber)) {
+      setMessage('Daily Analysis allows only Match 1, Match 2 and Match 3.')
+      return
+    }
+
     if (!form.market_type.trim() || !form.prediction_selection.trim()) {
       setMessage('Enter the prediction market and selection.')
       return
@@ -513,6 +545,14 @@ function App() {
       !form.away_team.trim()
     ) {
       setMessage('Enter the league and both team names.')
+      return
+    }
+
+    if (
+      form.home_team.trim().toLowerCase() ===
+      form.away_team.trim().toLowerCase()
+    ) {
+      setMessage('Home team and away team cannot be the same.')
       return
     }
 
@@ -532,19 +572,58 @@ function App() {
       (
         form.predicted_home_score === '' ||
         form.predicted_away_score === '' ||
+        !Number.isInteger(Number(form.predicted_home_score)) ||
+        !Number.isInteger(Number(form.predicted_away_score)) ||
         Number(form.predicted_home_score) < 0 ||
         Number(form.predicted_away_score) < 0
       )
     ) {
-      setMessage('Enter both predicted scores for Correct Score.')
+      setMessage('Enter both valid predicted scores for Correct Score.')
       return
     }
 
     setBusy(true)
 
+    // Check the existing daily count before inserting.
+    const { count, error: countError } = await supabase
+      .from('daily_predictions')
+      .select('id', { count: 'exact', head: true })
+      .eq('match_date', form.match_date)
+
+    if (countError) {
+      setMessage('Could not verify the daily prediction limit: ' + countError.message)
+      setBusy(false)
+      return
+    }
+
+    if (count >= 3) {
+      setMessage('The three Daily Analysis predictions for this date have already been posted.')
+      setBusy(false)
+      return
+    }
+
+    const { data: existingMatch, error: existingError } = await supabase
+      .from('daily_predictions')
+      .select('id')
+      .eq('match_date', form.match_date)
+      .eq('match_number', matchNumber)
+      .maybeSingle()
+
+    if (existingError) {
+      setMessage('Could not check the selected match number: ' + existingError.message)
+      setBusy(false)
+      return
+    }
+
+    if (existingMatch) {
+      setMessage('This match number has already been used for this date. Choose another match number.')
+      setBusy(false)
+      return
+    }
+
     const payload = {
       match_date: form.match_date,
-      match_number: Number(form.match_number),
+      match_number: matchNumber,
       league: form.league.trim(),
       home_team: form.home_team.trim(),
       away_team: form.away_team.trim(),
@@ -569,9 +648,7 @@ function App() {
 
     if (error) {
       if (error.code === '23505') {
-        setMessage(
-          'This match number has already been used for this date. Choose another match number.'
-        )
+        setMessage('This match number has already been used for this date.')
       } else {
         setMessage('Daily Analysis posting failed: ' + error.message)
       }
@@ -585,17 +662,14 @@ function App() {
   }
 
   async function updateResult(match) {
-    const homeScore = document.getElementById(
-      'home-' + match.id
-    )?.value
+    if (!isFullAdmin && !isDailyAdmin) {
+      setMessage('You do not have permission to update Daily Analysis results.')
+      return
+    }
 
-    const awayScore = document.getElementById(
-      'away-' + match.id
-    )?.value
-
-    const status = document.getElementById(
-      'status-' + match.id
-    )?.value
+    const homeScore = document.getElementById('home-' + match.id)?.value
+    const awayScore = document.getElementById('away-' + match.id)?.value
+    const status = document.getElementById('status-' + match.id)?.value
 
     const oneScoreEntered =
       (homeScore !== '' && homeScore != null) !==
@@ -606,11 +680,24 @@ function App() {
       return
     }
 
-    setBusy(true)
-
     const hasFinalScore =
       homeScore !== '' && homeScore != null &&
       awayScore !== '' && awayScore != null
+
+    if (
+      hasFinalScore &&
+      (
+        !Number.isInteger(Number(homeScore)) ||
+        !Number.isInteger(Number(awayScore)) ||
+        Number(homeScore) < 0 ||
+        Number(awayScore) < 0
+      )
+    ) {
+      setMessage('Final scores must be valid non-negative whole numbers.')
+      return
+    }
+
+    setBusy(true)
 
     const { error } = await supabase
       .from('daily_predictions')
@@ -643,7 +730,6 @@ function App() {
       .order('match_date', { ascending: false })
       .order('match_number', { ascending: true })
 
-    // Public Premium History only contains settled records.
     if (!forAdmin) {
       query = query
         .in('status', settledStatuses)
@@ -658,6 +744,29 @@ function App() {
     }
 
     setPremiumPredictions(data || [])
+  }
+
+  // Approved members need a separate query for current pending predictions.
+  async function loadPremiumMemberPredictions() {
+    if (!session?.user || !isPremiumMember) {
+      setPremiumMemberPredictions([])
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('premium_predictions')
+      .select('*')
+      .eq('status', 'PENDING')
+      .gte('match_date', today())
+      .order('match_date', { ascending: true })
+      .order('match_number', { ascending: true })
+
+    if (error) {
+      setMessage('Could not load current Premium Analysis: ' + error.message)
+      return
+    }
+
+    setPremiumMemberPredictions(data || [])
   }
 
   function changePremiumField(field, value) {
@@ -728,7 +837,7 @@ function App() {
       return
     }
 
-    if (isCorrectScore && !/^\d+-\d+$/.test(selection)) {
+    if (isCorrectScore && !/^\\d+-\\d+$/.test(selection)) {
       setMessage('Correct Score must be entered like 2-1 or 1-0.')
       return
     }
@@ -776,9 +885,7 @@ function App() {
 
     if (error) {
       if (error.code === '23505') {
-        setMessage(
-          'This match number has already been used for this date. Choose another match number.'
-        )
+        setMessage('This match number has already been used for this date. Choose another match number.')
       } else {
         setMessage('Premium prediction posting failed: ' + error.message)
       }
@@ -797,17 +904,9 @@ function App() {
       return
     }
 
-    const homeScore = document.getElementById(
-      'premium-home-' + match.id
-    )?.value
-
-    const awayScore = document.getElementById(
-      'premium-away-' + match.id
-    )?.value
-
-    const status = document.getElementById(
-      'premium-status-' + match.id
-    )?.value
+    const homeScore = document.getElementById('premium-home-' + match.id)?.value
+    const awayScore = document.getElementById('premium-away-' + match.id)?.value
+    const status = document.getElementById('premium-status-' + match.id)?.value
 
     const oneScoreEntered =
       (homeScore !== '' && homeScore != null) !==
@@ -818,11 +917,24 @@ function App() {
       return
     }
 
-    setBusy(true)
-
     const hasFinalScore =
       homeScore !== '' && homeScore != null &&
       awayScore !== '' && awayScore != null
+
+    if (
+      hasFinalScore &&
+      (
+        !Number.isInteger(Number(homeScore)) ||
+        !Number.isInteger(Number(awayScore)) ||
+        Number(homeScore) < 0 ||
+        Number(awayScore) < 0
+      )
+    ) {
+      setMessage('Final scores must be valid non-negative whole numbers.')
+      return
+    }
+
+    setBusy(true)
 
     const { error } = await supabase
       .from('premium_predictions')
@@ -840,13 +952,13 @@ function App() {
     )
 
     if (!error) {
-      // The same record powers Premium History.
       await loadPremiumPredictions(true)
+      await loadPremiumMemberPredictions()
     }
 
     setBusy(false)
   }
-
+JSX
   // --------------------------------------------------
   // PREMIUM MEMBERSHIP APPLICATIONS
   // --------------------------------------------------
@@ -858,6 +970,11 @@ function App() {
 
     if (!session?.user) {
       setMessage('Please sign in with your verified email first.')
+      return
+    }
+
+    if (!session.user.email_confirmed_at) {
+      setMessage('Please verify your email address before applying for Premium membership.')
       return
     }
 
@@ -898,8 +1015,10 @@ function App() {
     setBusy(false)
   }
 
-  async function loadPremiumRequests() {
-    if (!isFullAdmin) return
+  async function loadPremiumRequests(authorizedAdmin = false) {
+    // The explicit argument handles the initial admin login before React
+    // has finished updating isFullAdmin state.
+    if (!authorizedAdmin && !isFullAdmin) return
 
     const { data, error } = await supabase
       .from('premium_requests')
@@ -946,7 +1065,7 @@ function App() {
           : 'Membership application rejected.'
       )
 
-      await loadPremiumRequests()
+      await loadPremiumRequests(true)
     }
 
     setBusy(false)
@@ -970,8 +1089,7 @@ function App() {
     new Date(profile.membership_expires_at) > new Date()
 
   const visibleDailyPredictions = predictions.filter(
-    match => match.match_date >= today() ||
-      match.match_date >= getSevenDaysAgo()
+    match => match.match_date >= getSevenDaysAgo()
   )
 
   const publicHistory = premiumPredictions.filter(
@@ -979,25 +1097,6 @@ function App() {
       settledStatuses.includes(match.status) &&
       match.match_date <= today()
   )
-
-  function getSevenDaysAgo() {
-    const date = new Date()
-    date.setDate(date.getDate() - 6)
-
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Africa/Lagos',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).formatToParts(date)
-
-    const values = {}
-    parts.forEach(part => {
-      values[part.type] = part.value
-    })
-
-    return `${values.year}-${values.month}-${values.day}`
-  }
 
   function openPage(page) {
     setActivePage(page)
@@ -1011,9 +1110,13 @@ function App() {
       loadPremiumPredictions(false)
     }
 
-    if (page === 'premium' && isFullAdmin) {
-      loadPremiumPredictions(true)
-      loadPremiumRequests()
+    if (page === 'premium') {
+      if (isFullAdmin) {
+        loadPremiumPredictions(true)
+        loadPremiumRequests(true)
+      } else if (isPremiumMember) {
+        loadPremiumMemberPredictions()
+      }
     }
   }
 
@@ -1271,10 +1374,191 @@ function App() {
         </>
       )}
 
-      {/* DAILY ANALYSIS - PUBLIC */}
+      {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
       {activePage === 'daily' && (
         <>
+          {(isFullAdmin || isDailyAdmin) && (
+            <section className="panel">
+              <h2>Daily Analysis Administration</h2>
+              <p className="hint">
+                Publish a maximum of three Daily Analysis predictions per
+                date. Each prediction is initially saved as PENDING.
+              </p>
+
+              <form onSubmit={postPrediction} className="prediction-form">
+                <div className="form-grid">
+                  <div>
+                    <label>Match date</label>
+                    <input
+                      type="date"
+                      value={form.match_date}
+                      onChange={e => changeField('match_date', e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Match number</label>
+                    <select
+                      value={form.match_number}
+                      onChange={e => changeField('match_number', e.target.value)}
+                    >
+                      <option value="1">Match 1</option>
+                      <option value="2">Match 2</option>
+                      <option value="3">Match 3</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label>League</label>
+                    <input
+                      value={form.league}
+                      onChange={e => changeField('league', e.target.value)}
+                      placeholder="e.g. Premier League"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Kickoff time</label>
+                    <input
+                      type="time"
+                      value={form.kickoff_time}
+                      onChange={e => changeField('kickoff_time', e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <label>Home team</label>
+                    <input
+                      value={form.home_team}
+                      onChange={e => changeField('home_team', e.target.value)}
+                      placeholder="Home team"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Away team</label>
+                    <input
+                      value={form.away_team}
+                      onChange={e => changeField('away_team', e.target.value)}
+                      placeholder="Away team"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <label>Prediction market</label>
+                <select
+                  value={form.market_type}
+                  onChange={e => changeField('market_type', e.target.value)}
+                  required
+                >
+                  <option value="Match Result">Match Result</option>
+                  <option value="Correct Score">Correct Score</option>
+                  <option value="Over/Under">Over/Under</option>
+                  <option value="Both Teams To Score">Both Teams To Score</option>
+                  <option value="Double Chance">Double Chance</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                <label>Prediction selection</label>
+                <input
+                  value={form.prediction_selection}
+                  onChange={e => changeField('prediction_selection', e.target.value)}
+                  placeholder="e.g. Home Win, 2-1, Over 2.5"
+                  required
+                />
+
+                {isCorrectScore && (
+                  <div className="form-grid">
+                    <div>
+                      <label>Predicted home score</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.predicted_home_score}
+                        onChange={e => changeField('predicted_home_score', e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label>Predicted away score</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.predicted_away_score}
+                        onChange={e => changeField('predicted_away_score', e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <h3>Home Team – Last 5 Results</h3>
+
+                <div className="form-grid">
+                  {form.home_form.map((result, index) => (
+                    <div key={'daily-home-' + index}>
+                      <label>Match {index + 1}</label>
+                      <select
+                        value={result}
+                        onChange={e =>
+                          changeFormResult('home_form', index, e.target.value)
+                        }
+                        required
+                      >
+                        <option value="" disabled>Select result</option>
+                        <option value="W">W – Win</option>
+                        <option value="L">L – Loss</option>
+                        <option value="D">D – Draw</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+
+                <h3>Away Team – Last 5 Results</h3>
+
+                <div className="form-grid">
+                  {form.away_form.map((result, index) => (
+                    <div key={'daily-away-' + index}>
+                      <label>Match {index + 1}</label>
+                      <select
+                        value={result}
+                        onChange={e =>
+                          changeFormResult('away_form', index, e.target.value)
+                        }
+                        required
+                      >
+                        <option value="" disabled>Select result</option>
+                        <option value="W">W – Win</option>
+                        <option value="L">L – Loss</option>
+                        <option value="D">D – Draw</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+
+                <label>Optional match analysis</label>
+                <textarea
+                  value={form.analysis}
+                  onChange={e => changeField('analysis', e.target.value)}
+                  placeholder="Enter your match analysis..."
+                  rows="3"
+                />
+
+                <button className="submit-button" disabled={busy}>
+                  {busy ? 'Publishing...' : 'PUBLISH DAILY ANALYSIS'}
+                </button>
+              </form>
+            </section>
+          )}
+
           <section className="panel">
             <h2>Daily Analysis</h2>
             <p className="hint">
@@ -1290,6 +1574,7 @@ function App() {
               <button
                 className="refresh"
                 onClick={loadPredictions}
+                disabled={busy}
               >
                 Refresh
               </button>
@@ -1361,12 +1646,50 @@ function App() {
                     match.final_home_score !== undefined &&
                     <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
                 </p>
+
+                {(isFullAdmin || isDailyAdmin) && (
+                  <div className="result-editor">
+                    <input
+                      id={'home-' + match.id}
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="Final home score"
+                      defaultValue={match.final_home_score ?? ''}
+                    />
+
+                    <input
+                      id={'away-' + match.id}
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="Final away score"
+                      defaultValue={match.final_away_score ?? ''}
+                    />
+
+                    <select
+                      id={'status-' + match.id}
+                      defaultValue={match.status || 'PENDING'}
+                    >
+                      <option value="PENDING">PENDING</option>
+                      <option value="WON">WON</option>
+                      <option value="LOST">LOST</option>
+                      <option value="VOID">VOID</option>
+                    </select>
+
+                    <button
+                      onClick={() => updateResult(match)}
+                      disabled={busy}
+                    >
+                      Update Daily Result
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </section>
         </>
       )}
-
       {/* PREMIUM ANALYSIS */}
 
       {activePage === 'premium' && (
@@ -1412,9 +1735,7 @@ function App() {
 
               <p>
                 Current account status:{' '}
-                <strong>
-                  {profile?.access_status || 'Pending'}
-                </strong>
+                <strong>{profile?.access_status || 'Pending'}</strong>
               </p>
 
               {premiumRequest?.status === 'pending' ? (
@@ -1481,77 +1802,73 @@ function App() {
 
               <button
                 className="refresh"
-                onClick={() => loadPremiumPredictions(false)}
+                onClick={loadPremiumMemberPredictions}
+                disabled={busy}
               >
                 Refresh Premium Analysis
               </button>
 
-              {premiumPredictions
-                .filter(match => match.status === 'PENDING')
-                .map(match => (
-                  <article className="match-card" key={match.id}>
-                    <div className="match-heading">
-                      <span>{match.league}</span>
-                      <span>
-                        {match.match_date} · Match {match.match_number}
-                      </span>
-                    </div>
+              {premiumMemberPredictions.map(match => (
+                <article className="match-card" key={match.id}>
+                  <div className="match-heading">
+                    <span>{match.league}</span>
+                    <span>
+                      {match.match_date} · Match {match.match_number}
+                    </span>
+                  </div>
 
-                    <h3>{match.home_team} vs {match.away_team}</h3>
+                  <h3>{match.home_team} vs {match.away_team}</h3>
 
-                    {match.kickoff_time && (
-                      <p className="hint">
-                        Kickoff: {String(match.kickoff_time).slice(0, 5)}
-                      </p>
-                    )}
-
-                    <p className="score">
-                      Prediction Type:{' '}
-                      {match.prediction_type === 'MATCH_DRAW'
-                        ? 'Match Draw (X)'
-                        : 'Correct Score'}
+                  {match.kickoff_time && (
+                    <p className="hint">
+                      Kickoff: {String(match.kickoff_time).slice(0, 5)}
                     </p>
+                  )}
 
-                    <p className="score">
-                      Prediction:{' '}
-                      <strong>{match.prediction_selection}</strong>
-                    </p>
+                  <p className="score">
+                    Prediction Type:{' '}
+                    {match.prediction_type === 'MATCH_DRAW'
+                      ? 'Match Draw (X)'
+                      : 'Correct Score'}
+                  </p>
 
-                    {match.analysis && <p>{match.analysis}</p>}
+                  <p className="score">
+                    Prediction: <strong>{match.prediction_selection}</strong>
+                  </p>
 
-                    <div className="history-forms">
-                      <div>
-                        <small>{match.home_team} – Previous H2H</small>
-                        <div className="result-row">
-                          {(match.home_form || []).map((result, index) => (
-                            <span className={'result ' + result} key={index}>
-                              {result}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
+                  {match.analysis && <p>{match.analysis}</p>}
 
-                      <div>
-                        <small>{match.away_team} – Previous H2H</small>
-                        <div className="result-row">
-                          {(match.away_form || []).map((result, index) => (
-                            <span className={'result ' + result} key={index}>
-                              {result}
-                            </span>
-                          ))}
-                        </div>
+                  <div className="history-forms">
+                    <div>
+                      <small>{match.home_team} – Previous H2H</small>
+                      <div className="result-row">
+                        {(match.home_form || []).map((result, index) => (
+                          <span className={'result ' + result} key={index}>
+                            {result}
+                          </span>
+                        ))}
                       </div>
                     </div>
 
-                    <p className="status-line">
-                      Status: <strong className="status PENDING">PENDING</strong>
-                    </p>
-                  </article>
-                ))}
+                    <div>
+                      <small>{match.away_team} – Previous H2H</small>
+                      <div className="result-row">
+                        {(match.away_form || []).map((result, index) => (
+                          <span className={'result ' + result} key={index}>
+                            {result}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
 
-              {premiumPredictions.filter(
-                match => match.status === 'PENDING'
-              ).length === 0 && (
+                  <p className="status-line">
+                    Status: <strong className="status PENDING">PENDING</strong>
+                  </p>
+                </article>
+              ))}
+
+              {premiumMemberPredictions.length === 0 && (
                 <p>No current Premium Analysis has been published yet.</p>
               )}
             </section>
@@ -1817,8 +2134,7 @@ function App() {
                     </p>
 
                     <p className="score">
-                      Prediction:{' '}
-                      <strong>{match.prediction_selection}</strong>
+                      Prediction: <strong>{match.prediction_selection}</strong>
                     </p>
 
                     {match.analysis && <p>{match.analysis}</p>}
@@ -1839,6 +2155,7 @@ function App() {
                         id={'premium-home-' + match.id}
                         type="number"
                         min="0"
+                        step="1"
                         placeholder="Final home score"
                         defaultValue={match.final_home_score ?? ''}
                       />
@@ -1847,6 +2164,7 @@ function App() {
                         id={'premium-away-' + match.id}
                         type="number"
                         min="0"
+                        step="1"
                         placeholder="Final away score"
                         defaultValue={match.final_away_score ?? ''}
                       />
@@ -1885,7 +2203,7 @@ function App() {
 
                   <button
                     className="refresh"
-                    onClick={loadPremiumRequests}
+                    onClick={() => loadPremiumRequests(true)}
                   >
                     Refresh
                   </button>
@@ -1997,8 +2315,7 @@ function App() {
               </p>
 
               <p className="score">
-                Prediction:{' '}
-                <strong>{match.prediction_selection}</strong>
+                Prediction: <strong>{match.prediction_selection}</strong>
               </p>
 
               {match.kickoff_time && (

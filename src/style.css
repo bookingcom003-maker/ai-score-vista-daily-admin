@@ -235,3 +235,35 @@ body {
   display: block;
   flex-shrink: 0;
 }
+/* H2H RESULT COLOURS */
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 900;
+  margin: 3px;
+  border: 1px solid transparent;
+}
+
+.result.W {
+  background: #14532d;
+  color: #ffffff;
+  border-color: #22c55e;
+}
+
+.result.L {
+  background: #7f1d1d;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.result.D {
+  background: #854d0e;
+  color: #ffffff;
+  border-color: #eab308;
+}

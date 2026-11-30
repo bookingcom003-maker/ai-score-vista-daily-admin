@@ -90,12 +90,21 @@ function App() {
   const [adminMode, setAdminMode] = useState(false)
 
   const [activePage, setActivePage] = useState('home')
+const [loading, setLoading] = useState(true)
+const [busy, setBusy] = useState(false)
 
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+const [showSplash, setShowSplash] = useState(true)
 
-  const [authMode, setAuthMode] = useState('login')
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setShowSplash(false)
+  }, 3000)
+
+  return () => clearTimeout(timer)
+}, [])
+
+const [message, setMessage] = useState('')
+const [authMode, setAuthMode] = useState('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

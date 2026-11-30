@@ -267,3 +267,48 @@ body {
   color: #ffffff;
   border-color: #eab308;
 }
+
+/* AI SCORE VISTA - TWO COLUMN WALLPAPER MENU */
+
+.public-navigation {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 8vw, 100px);
+  row-gap: 16px;
+  padding: 24px !important;
+  background:
+    linear-gradient(
+      rgba(3, 20, 13, 0.82),
+      rgba(3, 20, 13, 0.88)
+    ),
+    url("https://images.unsplash.com/photo-1595030044556-acfaa61edc0f?auto=format&fit=crop&fm=jpg&q=60&w=3000")
+    center / cover no-repeat !important;
+  border: 1px solid rgba(212, 173, 85, 0.45);
+  border-radius: 18px;
+}
+
+.public-navigation button {
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  border-radius: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(212, 173, 85, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 600px) {
+  .public-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 13px;
+    padding: 15px !important;
+  }
+
+  .public-navigation button {
+    min-height: 58px;
+    padding: 10px 5px;
+    font-size: 11px;
+  }
+}

@@ -1242,7 +1242,11 @@ initialise()
       
 <header className="topbar">
   <div className="brand-area">
-    <div className="brand-icon">SV</div>
+    <img
+  src="/ai-score-vista-logo.jpg"
+  alt="AI Score Vista logo"
+  className="brand-logo"
+/>
     <div>
       <h1>AI SCORE VISTA</h1>
       <p>SMARTER FOOTBALL INSIGHTS</p>

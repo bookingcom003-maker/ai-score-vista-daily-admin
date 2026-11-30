@@ -2665,19 +2665,6 @@ initialise()
           </button>
         )}
 
-        {!session && (
-          <button
-            className="refresh"
-            onClick={() => {
-              setAuthMode('login')
-              setActivePage('account')
-              setMessage('')
-            }}
-          >
-            ACCOUNT / ADMIN SIGN IN
-          </button>
-        )}
-
         <p className="hint">
           AI SCORE VISTA · Football Analysis and Insights
         </p>

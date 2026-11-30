@@ -1243,7 +1243,7 @@ initialise()
 <header className="topbar">
   <div className="brand-area">
     <img
-  src="/ai-score-vista-logo.jpg"
+  src="/1796049812241.jpg"
   alt="AI Score Vista logo"
   className="brand-logo"
 />

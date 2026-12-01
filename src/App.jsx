@@ -1313,7 +1313,17 @@ const dismissNotification = () => {
 
   return (
     <main className="dashboard">
-
+{notificationAlert && (
+  <div className="notification-popup">
+    <div className="notification-popup-content">
+      <h3>{notificationAlert.title}</h3>
+      <p>{notificationAlert.message}</p>
+      <button onClick={dismissNotification}>
+        Dismiss
+      </button>
+    </div>
+  </div>
+)}
       
 <header className="topbar">
   <div className="brand-area">

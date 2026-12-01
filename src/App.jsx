@@ -1212,7 +1212,9 @@ useEffect(() => {
     </div>
   )
 }
-
+const dismissNotification = () => {
+  setNotificationAlert(null)
+}
   // --------------------------------------------------
   // PASSWORD RECOVERY SCREEN
   // --------------------------------------------------

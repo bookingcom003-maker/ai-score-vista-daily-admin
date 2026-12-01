@@ -385,3 +385,42 @@ body {
   from { transform: translateX(-110%); }
   to { transform: translateX(250%); }
 }
+/* AI SCORE VISTA - NOTIFICATION POPUP */
+
+.notification-popup {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 30px);
+  max-width: 420px;
+  z-index: 9999;
+  background: rgba(3, 35, 22, 0.97);
+  border: 1px solid #d9b96e;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  padding: 18px;
+  color: #ffffff;
+}
+
+.notification-popup-content h3 {
+  color: #d9b96e;
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.notification-popup-content p {
+  color: #ffffff;
+  line-height: 1.6;
+}
+
+.notification-popup-content button {
+  width: 100%;
+  margin-top: 12px;
+  background: #14532d;
+  color: #ffffff;
+  border: 1px solid #d9b96e;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 800;
+}

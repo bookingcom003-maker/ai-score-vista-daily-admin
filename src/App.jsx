@@ -1141,13 +1141,20 @@ initialise()
   // LOADING SCREEN
   // --------------------------------------------------
 
-  if (loading) {
-    return (
-      <div className="loading">
-        Loading AI SCORE VISTA...
-      </div>
-    )
-  }
+  if (showSplash || loading) {
+  return (
+    <div className="loading splash-screen">
+      <img
+        src="/1796049812241.jpg"
+        alt="AI SCORE VISTA Logo"
+        className="splash-logo"
+      />
+      <h1>AI SCORE VISTA</h1>
+      <p>SMARTER FOOTBALL INSIGHTS</p>
+      <div className="splash-loader"></div>
+    </div>
+  )
+}
 
   // --------------------------------------------------
   // PASSWORD RECOVERY SCREEN

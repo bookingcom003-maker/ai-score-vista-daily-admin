@@ -2762,48 +2762,90 @@ const dismissNotification = () => {
       {/* ADMINISTRATOR DASHBOARD */}
 
       {activePage === 'admin' && (
-        <section className="panel">
-          {(isFullAdmin || isDailyAdmin) ? (
-            <>
-              <div className="section-heading">
-                <div>
-                  <h2>Administrator Dashboard</h2>
-                  <p className="hint">
-                    Manage the sections permitted by your administrator role.
-                  </p>
-                </div>
+  <section className="panel">
+    {!session ? (
+      <>
+        <h2>AI SCORE VISTA – Admin Login</h2>
+        <p className="hint">
+          Sign in with your existing administrator account.
+        </p>
 
-                <button
-                  className="refresh"
-                  onClick={() => openPage('home')}
-                >
-                  Return to App
-                </button>
-              </div>
+        <form onSubmit={login} className="prediction-form">
+          <label>Administrator Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            placeholder="Enter administrator email"
+            required
+          />
 
-              {isDailyAdmin && (
-                <button
-                  className="submit-button"
-                  onClick={() => openPage('daily')}
-                >
-                  MANAGE DAILY ANALYSIS
-                </button>
-              )}
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            required
+          />
 
-              {isFullAdmin && (
-                <button
-                  className="submit-button"
-                  onClick={() => openPage('premium')}
-                >
-                  MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
-                </button>
-              )}
-            </>
-          ) : (
-            <p>You do not have administrator access.</p>
-          )}
-        </section>
-      )}
+          <button className="submit-button" disabled={busy}>
+            {busy ? 'Signing in...' : 'ADMINISTRATOR SIGN IN'}
+          </button>
+
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={sendPasswordRecovery}
+            disabled={busy}
+          >
+            Recover Password
+          </button>
+        </form>
+
+        {message && <p className="hint">{message}</p>}
+      </>
+    ) : (isFullAdmin || isDailyAdmin) ? (
+      <>
+        <div className="section-heading">
+          <div>
+            <h2>Administrator Dashboard</h2>
+            <p className="hint">
+              Manage the sections permitted by your administrator role.
+            </p>
+          </div>
+
+          <button
+            className="refresh"
+            onClick={() => logout()}
+          >
+            Sign Out
+          </button>
+        </div>
+
+        {isDailyAdmin && (
+          <button
+            className="submit-button"
+            onClick={() => openPage('daily')}
+          >
+            MANAGE DAILY ANALYSIS
+          </button>
+        )}
+
+        {isFullAdmin && (
+          <button
+            className="submit-button"
+            onClick={() => openPage('premium')}
+          >
+            MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
+          </button>
+        )}
+      </>
+    ) : (
+      <p>You do not have administrator access.</p>
+    )}
+  </section>
+)}
 
       {/* ADMIN ACCESS SHORTCUT */}
 

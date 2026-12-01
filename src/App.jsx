@@ -296,6 +296,58 @@ initialise()
     }
   }, [])
 
+useEffect(() => {
+  let mounted = true
+
+  async function loadNotifications() {
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('id, title, message, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50)
+
+    if (!mounted) return
+
+    if (error) {
+      console.error('Notification loading error:', error)
+      setNotificationError(error.message)
+      return
+    }
+
+    setNotifications(data || [])
+  }
+
+  loadNotifications()
+
+  const channel = supabase
+    .channel('public-notifications')
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'notifications'
+      },
+      (payload) => {
+        if (!mounted) return
+
+        const newNotification = payload.new
+
+        setNotifications((current) =>
+          [newNotification, ...current].slice(0, 50)
+        )
+
+        setNotificationAlert(newNotification)
+      }
+    )
+    .subscribe()
+
+  return () => {
+    mounted = false
+    supabase.removeChannel(channel)
+  }
+}, [])
+
   // --------------------------------------------------
   // REGISTRATION WITH EMAIL OTP
   // --------------------------------------------------

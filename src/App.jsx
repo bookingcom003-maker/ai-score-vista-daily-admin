@@ -94,7 +94,9 @@ const [notificationError, setNotificationError] = useState('')
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 
-  const [activePage, setActivePage] = useState('home')
+  const [activePage, setActivePage] = useState(
+  window.location.pathname === '/admin' ? 'admin' : 'home'
+)
 const [loading, setLoading] = useState(true)
 const [busy, setBusy] = useState(false)
 

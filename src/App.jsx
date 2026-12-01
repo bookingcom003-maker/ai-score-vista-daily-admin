@@ -86,6 +86,11 @@ function App() {
   const [profile, setProfile] = useState(null)
 
   const [isFullAdmin, setIsFullAdmin] = useState(false)
+  const [notifications, setNotifications] = useState([])
+const [notificationTitle, setNotificationTitle] = useState('')
+const [notificationMessage, setNotificationMessage] = useState('')
+const [notificationAlert, setNotificationAlert] = useState(null)
+const [notificationError, setNotificationError] = useState('')
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 

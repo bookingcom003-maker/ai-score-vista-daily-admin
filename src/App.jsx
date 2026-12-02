@@ -1458,7 +1458,8 @@ if (window.location.pathname === '/admin') {
   </div>
 </section>
 )}
-<nav className="admin-navigation public-navigation">
+{!isAdminRoute && (
+  <nav className="admin-navigation public-navigation">
   <button
     className={activePage === 'home' ? 'active' : ''}
     onClick={() => openPage('home')}
@@ -1515,7 +1516,7 @@ if (window.location.pathname === '/admin') {
     ABOUT US
   </button>
 </nav>
-
+)}
       {message && (
         <div className="message">
           {message}

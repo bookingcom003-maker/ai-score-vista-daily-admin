@@ -2947,26 +2947,15 @@ if (window.location.pathname === '/admin') {
 )}
       {/* ADMIN ACCESS SHORTCUT */}
 
-      <footer className="panel" style={{ marginTop: '24px' }}>
-        {session && (isFullAdmin || isDailyAdmin) && (
-          <button
-            className="refresh"
-            onClick={() => {
-              setActivePage('admin')
-              setAdminMode(true)
-              setMessage('')
-            }}
-          >
-            ADMINISTRATOR DASHBOARD
-          </button>
-        )}
+      {!isAdminRoute && (
+  <footer className="panel" style={{ marginTop: '24px' }}>
+    <p className="hint">
+      AI SCORE VISTA · Football Analysis and Insights
+    </p>
+  </footer>
+)}
 
-        <p className="hint">
-          AI SCORE VISTA · Football Analysis and Insights
-        </p>
-      </footer>
-
-    </main>
+</main>
   )
 }
 

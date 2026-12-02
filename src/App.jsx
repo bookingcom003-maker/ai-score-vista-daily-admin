@@ -97,6 +97,7 @@ const [notificationError, setNotificationError] = useState('')
   const [activePage, setActivePage] = useState(
   window.location.pathname === '/admin' ? 'admin' : 'home'
 )
+    const isAdminRoute = window.location.pathname === '/admin'
 const [loading, setLoading] = useState(true)
 const [busy, setBusy] = useState(false)
 

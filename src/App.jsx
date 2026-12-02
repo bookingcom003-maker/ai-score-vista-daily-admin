@@ -2637,38 +2637,39 @@ const dismissNotification = () => {
       {/* CONTACT SUPPORT */}
       
 {activePage === 'support' && (
-  <section className="panel">
-    <h2>Contact Support</h2>
+  <div className="support-container">
+    <div className="support-card">
+      <div className="support-icon">🎧</div>
 
-    <p>
-      Need help with premium membership registration, email
-      verification or your account? Contact the AI SCORE VISTA
-      support team.
-    </p>
+      <h2>AI SCORE VISTA</h2>
+      <h3>Contact Support</h3>
 
-    <p>
-      Please include your registered email address when requesting
-      account assistance.
-    </p>
+      <p className="support-description">
+        Contact Support For Enquiry About AI Score Vista Premium Analysis.
+      </p>
 
-    <div className="support-buttons">
       <a
         href="https://t.me/aiscore01"
+        className="support-button telegram"
         target="_blank"
         rel="noopener noreferrer"
-        className="submit-button"
       >
-        CONTACT US ON TELEGRAM
+        ✈ CHAT ON TELEGRAM
       </a>
 
       <a
         href="mailto:booking.com003@gmail.com"
-        className="secondary-button"
+        className="support-button email"
       >
-        CONTACT US BY EMAIL
+        ✉ SEND AN EMAIL
       </a>
+
+      <p className="support-footer">
+        AI SCORE VISTA Support Team<br />
+        We're here to help.
+      </p>
     </div>
-  </section>
+  </div>
 )}
 
       {/* ABOUT US */}

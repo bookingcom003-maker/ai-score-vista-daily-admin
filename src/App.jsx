@@ -531,26 +531,37 @@ useEffect(() => {
 
     setBusy(false)
   }
+  
+async function logout() {
+  setBusy(true)
 
-  async function logout() {
-    setBusy(true)
-    await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut()
 
-    setSession(null)
-    setProfile(null)
-    setPremiumRequest(null)
-    setIsFullAdmin(false)
-    setIsDailyAdmin(false)
-    setAdminMode(false)
-    setPredictions([])
-    setPremiumPredictions([])
-    setPremiumMemberPredictions([])
-    setPremiumRequests([])
-    setActivePage('home')
-    setMessage('You have signed out.')
-
+  if (error) {
+    setMessage('Sign out failed: ' + error.message)
     setBusy(false)
+    return
   }
+
+  setSession(null)
+  setProfile(null)
+  setPremiumRequest(null)
+  setIsFullAdmin(false)
+  setIsDailyAdmin(false)
+  setAdminMode(false)
+  setPredictions([])
+  setPremiumPredictions([])
+  setPremiumMemberPredictions([])
+  setPremiumRequests([])
+  setActivePage('home')
+  setMessage('You have signed out.')
+
+  setBusy(false)
+
+  if (window.location.pathname === '/admin') {
+    window.location.assign('/')
+  }
+}
 
   // --------------------------------------------------
   // DAILY ANALYSIS DATABASE

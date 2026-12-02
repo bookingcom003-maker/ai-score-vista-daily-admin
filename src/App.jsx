@@ -1,4 +1,4 @@
-
+c
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import './style.css'
@@ -1217,103 +1217,6 @@ useEffect(() => {
 }
 const dismissNotification = () => {
   setNotificationAlert(null)
-}
-  
-if (window.location.pathname === '/admin') {
-  return (
-    <main className="dashboard admin-dashboard">
-      <section className="panel">
-        {!session ? (
-          <>
-            <h1>AI SCORE VISTA</h1>
-            <h2>Private Administrator Login</h2>
-            <p className="hint">
-              Authorised administrators only.
-            </p>
-
-            <form onSubmit={login} className="prediction-form">
-              <label>Administrator Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="Enter administrator email"
-                required
-              />
-
-              <label>Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                required
-              />
-
-              <button className="submit-button" disabled={busy}>
-                {busy ? 'Signing in...' : 'ADMINISTRATOR SIGN IN'}
-              </button>
-
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={sendPasswordRecovery}
-                disabled={busy}
-              >
-                Recover Password
-              </button>
-            </form>
-
-            {message && <p className="hint">{message}</p>}
-          </>
-        ) : (isFullAdmin || isDailyAdmin) ? (
-          <>
-            <h2>Administrator Dashboard</h2>
-            <p className="hint">
-              Manage your authorised administration sections.
-            </p>
-
-            {isDailyAdmin && (
-              <button
-                className="submit-button"
-                onClick={() => openPage('daily')}
-              >
-                MANAGE DAILY ANALYSIS
-              </button>
-            )}
-
-            {isFullAdmin && (
-              <button
-                className="submit-button"
-                onClick={() => openPage('premium')}
-              >
-                MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
-              </button>
-            )}
-{isFullAdmin && (
-  <button
-    className="submit-button"
-    onClick={() => openPage('notifications')}
-  >
-    MANAGE NOTIFICATIONS
-  </button>
-)}
-            <button className="refresh" onClick={logout}>
-              SIGN OUT
-            </button>
-          </>
-        ) : (
-          <>
-            <h2>Access Denied</h2>
-            <p>You do not have administrator permissions.</p>
-            <button className="refresh" onClick={logout}>
-              SIGN OUT
-            </button>
-          </>
-        )}
-      </section>
-    </main>
-  )
 }
 
   // --------------------------------------------------

@@ -1433,7 +1433,8 @@ if (window.location.pathname === '/admin') {
   </div>
 </header>
 )}
-<section className="welcome">
+{!isAdminRoute && (
+  <section className="welcome">
   <div className="welcome-content">
     <span className="welcome-label">
       INTELLIGENT FOOTBALL ANALYSIS
@@ -1456,7 +1457,7 @@ if (window.location.pathname === '/admin') {
     <span>VISTA</span>
   </div>
 </section>
-
+)}
 <nav className="admin-navigation public-navigation">
   <button
     className={activePage === 'home' ? 'active' : ''}

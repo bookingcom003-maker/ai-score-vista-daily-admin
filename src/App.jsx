@@ -1290,7 +1290,14 @@ if (window.location.pathname === '/admin') {
                 MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
               </button>
             )}
-
+{isFullAdmin && (
+  <button
+    className="submit-button"
+    onClick={() => openPage('notifications')}
+  >
+    MANAGE NOTIFICATIONS
+  </button>
+)}
             <button className="refresh" onClick={logout}>
               SIGN OUT
             </button>

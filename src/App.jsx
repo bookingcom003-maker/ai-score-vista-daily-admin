@@ -1427,6 +1427,52 @@ const dismissNotification = () => {
   </button>
 </nav>
 )}
+      
+{isAdminRoute && session && (isFullAdmin || isDailyAdmin) && (
+  <nav className="admin-navigation">
+    <button
+      className={activePage === 'admin' ? 'active' : ''}
+      onClick={() => openPage('admin')}
+    >
+      DASHBOARD
+    </button>
+
+    {isDailyAdmin && (
+      <button
+        className={activePage === 'daily' ? 'active' : ''}
+        onClick={() => openPage('daily')}
+      >
+        DAILY ANALYSIS
+      </button>
+    )}
+
+    {isFullAdmin && (
+      <button
+        className={activePage === 'premium' ? 'active' : ''}
+        onClick={() => openPage('premium')}
+      >
+        PREMIUM & MEMBERSHIPS
+      </button>
+    )}
+
+    {isFullAdmin && (
+      <button
+        className={activePage === 'notifications' ? 'active' : ''}
+        onClick={() => openPage('notifications')}
+      >
+        NOTIFICATIONS
+      </button>
+    )}
+
+    <button
+      className="refresh"
+      onClick={logout}
+      disabled={busy}
+    >
+      SIGN OUT
+    </button>
+  </nav>
+)}
       {message && (
         <div className="message">
           {message}

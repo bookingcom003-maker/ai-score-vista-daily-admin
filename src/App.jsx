@@ -1418,8 +1418,8 @@ if (window.location.pathname === '/admin') {
     </div>
   </div>
 )}
-      
-<header className="topbar">
+{!isAdminRoute && (
+  <header className="topbar">
   <div className="brand-area">
     <img
   src="/1796049812241.jpg"
@@ -1432,7 +1432,7 @@ if (window.location.pathname === '/admin') {
     </div>
   </div>
 </header>
-
+)}
 <section className="welcome">
   <div className="welcome-content">
     <span className="welcome-label">

@@ -2937,7 +2937,14 @@ if (window.location.pathname === '/admin') {
     )}
   </section>
 )}
-
+{isFullAdmin && (
+  <button
+    className="submit-button"
+    onClick={() => openPage('notifications')}
+  >
+    MANAGE NOTIFICATIONS
+  </button>
+)}
       {/* ADMIN ACCESS SHORTCUT */}
 
       <footer className="panel" style={{ marginTop: '24px' }}>

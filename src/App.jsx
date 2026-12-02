@@ -2941,19 +2941,19 @@ if (window.location.pathname === '/admin') {
             MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
           </button>
         )}
-      </>
-    ) : (
-      <p>You do not have administrator access.</p>
-    )}
-  </section>
-)}
-{isFullAdmin && (
+        {isFullAdmin && (
   <button
     className="submit-button"
     onClick={() => openPage('notifications')}
   >
     MANAGE NOTIFICATIONS
   </button>
+)}
+      </>
+    ) : (
+      <p>You do not have administrator access.</p>
+    )}
+  </section>
 )}
       {/* ADMIN ACCESS SHORTCUT */}
 

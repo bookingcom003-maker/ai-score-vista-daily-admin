@@ -122,6 +122,18 @@ const [authMode, setAuthMode] = useState('login')
 
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [newPassword, setNewPassword] = useState('')
+  useEffect(() => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((registration) => {
+        console.log('Push notification service worker registered:', registration.scope)
+      })
+      .catch((error) => {
+        console.error('Service worker registration failed:', error)
+      })
+  }
+}, [])
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [membershipPlan, setMembershipPlan] = useState('WEEKLY')

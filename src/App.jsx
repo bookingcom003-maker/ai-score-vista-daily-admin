@@ -2674,24 +2674,79 @@ const dismissNotification = () => {
 
       {/* ABOUT US */}
 
-      {activePage === 'about' && (
-        <section className="panel">
-          <h2>About AI SCORE VISTA</h2>
-          <p>
-            AI SCORE VISTA provides football match analysis, prediction
-            insights and historical prediction results.
-          </p>
-          <p>
-            Our platform provides Daily Analysis for public visitors and
-            additional Premium Analysis for members whose applications have
-            been approved.
-          </p>
-          <p className="hint">
-            Football predictions are analytical opinions, not guaranteed
-            outcomes. Please make responsible decisions.
-          </p>
-        </section>
-      )}
+{activePage === 'about' && (
+  <div className="about-container">
+    <h1>ABOUT AI SCORE VISTA</h1>
+
+    <p className="welcome">
+      Welcome to AI SCORE VISTA – Smarter Football Insights Through Technology.
+    </p>
+
+    <p>
+      AI SCORE VISTA is a football analysis platform designed to help football enthusiasts explore matches through data-driven insights, statistical research and artificial intelligence.
+    </p>
+
+    <p>
+      Our goal is to make football analysis more accessible, informative and easier to understand by combining available football statistics with intelligent analytical technology.
+    </p>
+
+    <h2>WHAT WE OFFER</h2>
+
+    <p>
+      <strong>1. Free Football Analysis</strong><br />
+      Access selected daily football match analyses, supported by available statistics, team performance and historical match data.
+    </p>
+
+    <p>
+      <strong>2. AI-Powered Match Insights</strong><br />
+      Our analytical system evaluates important football indicators, including recent team form, head-to-head records, goal statistics and other relevant performance factors to generate informative match assessments.
+    </p>
+
+    <p>
+      <strong>3. Premium Analysis</strong><br />
+      For users seeking additional analytical insights, AI SCORE VISTA offers a dedicated Premium Analysis section accessible to approved premium members.
+    </p>
+
+    <p>
+      <strong>4. Daily Football Updates</strong><br />
+      Stay informed with selected football fixtures, match information and analytical updates.
+    </p>
+
+    <h2>OUR MISSION</h2>
+    <p>
+      Our mission is to combine football knowledge, statistical research and artificial intelligence to provide users with accessible, transparent and informative football analysis.
+    </p>
+
+    <h2>OUR COMMITMENT</h2>
+    <p>
+      We are committed to improving the quality of our analytical services, maintaining transparency and providing a user-friendly experience.
+    </p>
+
+    <p>
+      We continuously aim to improve our analytical methods as more reliable football data becomes available.
+    </p>
+
+    <h2>DISCLAIMER</h2>
+    <div className="disclaimer">
+      <p>
+        AI SCORE VISTA provides football analysis and statistical predictions for informational and entertainment purposes only. Football predictions are estimates based on available information and are not guaranteed outcomes. Actual match results may differ from any analysis or prediction provided.
+      </p>
+      <p>
+        AI SCORE VISTA does not guarantee winnings or financial returns. Users should exercise independent judgment and use the information responsibly.
+      </p>
+    </div>
+
+    <h2>THANK YOU FOR CHOOSING US</h2>
+
+    <p>Thank you for being part of AI SCORE VISTA.</p>
+
+    <div className="footer">
+      AI SCORE VISTA<br />
+      Intelligent Football Analysis.<br />
+      Better Match Insights.
+    </div>
+  </div>
+)}
 
       {/* ACCOUNT: SIGN IN AND REGISTRATION */}
 

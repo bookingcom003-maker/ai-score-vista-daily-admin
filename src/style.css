@@ -491,3 +491,55 @@ body {
   line-height: 1.8;
   margin-top: 28px;
 }
+
+.about-container {
+  background: #0b1220;
+  color: #e8eef8;
+  padding: 22px;
+  border-radius: 16px;
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+  max-width: 800px;
+  margin: auto;
+}
+
+.about-container h1 {
+  color: #21c875;
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.about-container h2 {
+  color: #21c875;
+  font-size: 18px;
+  margin-top: 25px;
+  border-bottom: 1px solid #26364a;
+  padding-bottom: 7px;
+}
+
+.about-container p {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.about-container .welcome {
+  text-align: center;
+  color: #ffffff;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+.about-container .disclaimer {
+  background: #172438;
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid #21c875;
+}
+
+.about-container .footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #21c875;
+  font-weight: bold;
+}

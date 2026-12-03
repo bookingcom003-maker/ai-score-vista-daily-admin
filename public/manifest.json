@@ -1,0 +1,19 @@
+{
+  "name": "AI SCORE VISTA",
+  "short_name": "AI SCORE VISTA",
+  "description": "Smarter Football Insights",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d18",
+  "theme_color": "#064e3b",
+  "icons": [
+    {
+      "src": "/1796049812241.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

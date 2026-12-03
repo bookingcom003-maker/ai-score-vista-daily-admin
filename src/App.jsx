@@ -2555,7 +2555,8 @@ const dismissNotification = () => {
 
       {/* NOTIFICATIONS */}
 
-      {activePage === 'notifications' && (
+      
+{activePage === 'notifications' && (
   <section className="panel">
     <h2>Notifications</h2>
 
@@ -2564,68 +2565,19 @@ const dismissNotification = () => {
       announcements from AI SCORE VISTA.
     </p>
 
-    {isFullAdmin && (
-      <div className="panel">
-        <h3>Send Announcement</h3>
-
-        <input
-          type="text"
-          placeholder="Notification title"
-          value={notificationTitle}
-          onChange={(e) => setNotificationTitle(e.target.value)}
-        />
-
-        <textarea
-          placeholder="Write your announcement here..."
-          value={notificationMessage}
-          onChange={(e) => setNotificationMessage(e.target.value)}
-          rows="4"
-        />
-
-        {notificationError && (
-          <p className="hint">{notificationError}</p>
-        )}
-
-        <button
-          onClick={async () => {
-            setNotificationError('')
-
-            if (!notificationTitle.trim() || !notificationMessage.trim()) {
-              setNotificationError('Enter both a title and a message.')
-              return
-            }
-
-            const { error } = await supabase
-              .from('notifications')
-              .insert({
-                title: notificationTitle.trim(),
-                message: notificationMessage.trim(),
-                created_by: session.user.id
-              })
-
-            if (error) {
-              setNotificationError(error.message)
-              return
-            }
-
-            setNotificationTitle('')
-            setNotificationMessage('')
-          }}
-        >
-          Send Notification
-        </button>
-      </div>
-    )}
-
-    <h3>Notification History</h3>
+    <h3>Latest Announcements</h3>
 
     {notifications.length === 0 ? (
-      <p className="hint">No notifications available yet.</p>
+      <p className="hint">
+        No announcements available yet.
+      </p>
     ) : (
       notifications.map((notification) => (
         <div className="panel" key={notification.id}>
           <h3>{notification.title}</h3>
+
           <p>{notification.message}</p>
+
           <p className="hint">
             {new Date(notification.created_at).toLocaleString()}
           </p>
@@ -2634,6 +2586,7 @@ const dismissNotification = () => {
     )}
   </section>
 )}
+
       {/* CONTACT SUPPORT */}
       
 {activePage === 'support' && (

@@ -2128,8 +2128,7 @@ const dismissNotification = () => {
                   </p>
                 </article>
               ))}
-
-                            {premiumMemberPredictions.length === 0 && (
+              {premiumMemberPredictions.length === 0 && (
                 <p>No current Premium Analysis has been published yet.</p>
               )}
             </section>

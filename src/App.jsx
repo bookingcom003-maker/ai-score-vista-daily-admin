@@ -2129,11 +2129,13 @@ const dismissNotification = () => {
                 </article>
               ))}
 
-              {premiumMemberPredictions.length === 0 && (
+                            {premiumMemberPredictions.length === 0 && (
                 <p>No current Premium Analysis has been published yet.</p>
               )}
             </section>
           )}
+        </>
+      )}
 
           {/* FULL ADMINISTRATOR PREMIUM MANAGEMENT */}
 

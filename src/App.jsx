@@ -1873,36 +1873,117 @@ const dismissNotification = () => {
 
       {activePage === 'premium' && (
         <>
-          {!session && (
-            <section className="panel">
-              <h2>Premium Analysis</h2>
-              <p>
-                Premium Analysis is reserved for approved Premium members.
-                Sign in or create an account to apply for access.
-              </p>
+{!session && (
+  <section className="panel">
+    <h2>
+      {authMode === 'register'
+        ? 'Create Your Account'
+        : 'Premium Member Sign In'}
+    </h2>
 
-              <button
-                className="submit-button"
-                onClick={() => {
-                  setAuthMode('register')
-                  setActivePage('account')
-                }}
-              >
-                CREATE ACCOUNT
-              </button>
+    <p>
+      Sign in or create an account to apply for Premium
+      membership. Access is granted only after email
+      verification and administrator approval.
+    </p>
 
-              <button
-                className="refresh"
-                onClick={() => {
-                  setAuthMode('login')
-                  setActivePage('account')
-                }}
-              >
-                SIGN IN
-              </button>
-            </section>
-          )}
+    <div className="result-editor">
+      <button
+        className={authMode === 'login' ? 'submit-button' : 'refresh'}
+        onClick={() => {
+          setAuthMode('login')
+          setMessage('')
+        }}
+      >
+        SIGN IN
+      </button>
 
+      <button
+        className={authMode === 'register' ? 'submit-button' : 'refresh'}
+        onClick={() => {
+          setAuthMode('register')
+          setMessage('')
+        }}
+      >
+        REGISTER
+      </button>
+    </div>
+
+    {authMode === 'register' ? (
+      <form onSubmit={register} className="prediction-form">
+        <label>Full name</label>
+        <input
+          value={fullName}
+          onChange={e => setFullName(e.target.value)}
+          placeholder="Enter your full name"
+          required
+        />
+
+        <label>Email address</label>
+        <input
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="Enter your email address"
+          required
+        />
+
+        <label>Password</label>
+        <input
+          type="password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          placeholder="Create a password"
+          minLength="8"
+          required
+        />
+
+        <p className="hint">
+          Verify your email address before applying for Premium membership.
+        </p>
+
+        <button className="submit-button" disabled={busy}>
+          {busy ? 'Creating account...' : 'CREATE ACCOUNT'}
+        </button>
+      </form>
+    ) : (
+      <form onSubmit={login} className="prediction-form">
+        <label>Email address</label>
+        <input
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="Enter your email address"
+          required
+        />
+
+        <label>Password</label>
+        <input
+          type="password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          placeholder="Enter your password"
+          required
+        />
+
+        <button className="submit-button" disabled={busy}>
+          {busy ? 'Signing in...' : 'SIGN IN'}
+        </button>
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={sendPasswordRecovery}
+          disabled={busy}
+        >
+          Send password recovery email
+        </button>
+      </form>
+    )}
+
+    {message && <p className="hint">{message}</p>}
+  </section>
+)}
           {session && !isPremiumMember && !isFullAdmin && (
             <section className="panel">
               <h2>Premium Membership Application</h2>

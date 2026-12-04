@@ -2525,8 +2525,6 @@ const dismissNotification = () => {
                   </article>
                 ))}
               </section>
-            </>
-          )}
         </>
       )}
 

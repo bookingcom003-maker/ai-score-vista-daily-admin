@@ -2055,7 +2055,7 @@ const dismissNotification = () => {
 
           {/* FULL ADMINISTRATOR PREMIUM MANAGEMENT */}
 
-          {isFullAdmin && (
+          {isAdminRoute && isFullAdmin && (
             <>
               <section className="panel">
                 <h2>Premium Analysis Management</h2>

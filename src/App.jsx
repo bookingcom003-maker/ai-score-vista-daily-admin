@@ -1873,6 +1873,7 @@ const dismissNotification = () => {
 
       {activePage === 'premium' && (
         <>
+          
 {!session && (
   <section className="panel">
     <h2>

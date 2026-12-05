@@ -1887,7 +1887,7 @@ const dismissNotification = () => {
       )}
       {/* PREMIUM ANALYSIS */}
 
-      {activePage === 'premium' && (
+      {(activePage === 'premium' || (!isAdminRoute && activePage === 'home')) && (
         <>
           
 {!session && (

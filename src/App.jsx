@@ -2643,7 +2643,7 @@ const dismissNotification = () => {
 
       {/* CHANNEL INSIGHTS */}
 
-      {activePage === 'channel' && (
+      {(activePage === 'channel' || (!isAdminRoute && activePage === 'home')) && (
   <section className="panel">
     <h2>Channel Insights</h2>
     <p>
@@ -2665,7 +2665,7 @@ const dismissNotification = () => {
       {/* NOTIFICATIONS */}
 
       
-{activePage === 'notifications' && (
+{(activePage === 'notifications' || (!isAdminRoute && activePage === 'home')) && (
   <section className="panel">
     <h2>Notifications</h2>
 
@@ -2698,7 +2698,7 @@ const dismissNotification = () => {
 
       {/* CONTACT SUPPORT */}
       
-{activePage === 'support' && (
+{(activePage === 'support' || (!isAdminRoute && activePage === 'home')) && (
   <div className="support-container">
     <div className="support-card">
       <div className="support-icon">🎧</div>
@@ -2736,7 +2736,7 @@ const dismissNotification = () => {
 
       {/* ABOUT US */}
 
-{activePage === 'about' && (
+{(activePage === 'about' || (!isAdminRoute && activePage === 'home')) && (
   <div className="about-container">
     <h1>ABOUT AI SCORE VISTA</h1>
 

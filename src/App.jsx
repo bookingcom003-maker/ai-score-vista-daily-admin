@@ -1889,7 +1889,7 @@ const dismissNotification = () => {
       {/* PREMIUM ANALYSIS */}
 
       {(activePage === 'premium' || (!isAdminRoute && activePage === 'home')) && (
-        <>
+        <div id="premium-section">
           
 {!session && (
   <section className="panel premium-auth-panel">
@@ -2150,7 +2150,7 @@ const dismissNotification = () => {
               )}
             </section>
           )}
-        </>
+                </div>
       )}
 
           {/* FULL ADMINISTRATOR PREMIUM MANAGEMENT */}

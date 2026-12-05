@@ -1405,74 +1405,64 @@ const dismissNotification = () => {
 </section>
 )}
 {!isAdminRoute && (
-  <>
+  <nav className="admin-navigation public-navigation">
     <button
-      className="sidebar-menu-toggle"
-      onClick={() => setSidebarOpen(!sidebarOpen)}
-      aria-label="Open navigation menu"
+      className={activePage === 'home' ? 'active' : ''}
+      onClick={() => openPage('home')}
     >
-      ☰ MENU
+      HOME
     </button>
 
-    <aside className={`public-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-      <h3>AI SCORE VISTA</h3>
-      <nav className="admin-navigation public-navigation">
-  <button
-    className={selectedSection === 'home' ? 'active' : ''}
-    onClick={() => openPage('home')}
-  >
-    HOME
-  </button>
+    <button
+      className={activePage === 'daily' ? 'active' : ''}
+      onClick={() => openPage('daily')}
+    >
+      DAILY ANALYSIS
+    </button>
 
-  <button
-    className={selectedSection === 'daily' ? 'active' : ''}
-    onClick={() => openPage('daily')}
-  >
-    DAILY ANALYSIS
-  </button>
+    <button
+      className={activePage === 'premium' ? 'active' : ''}
+      onClick={() => openPage('premium')}
+    >
+      PREMIUM ANALYSIS
+    </button>
 
-  <button
-    className={selectedSection === 'premium' ? 'active' : ''}
-    onClick={() => openPage('premium')}
-  >
-    PREMIUM ANALYSIS
-  </button>
+    <button
+      className={activePage === 'history' ? 'active' : ''}
+      onClick={() => openPage('history')}
+    >
+      PREMIUM HISTORY
+    </button>
 
-  <button
-    className={selectedSection === 'history' ? 'active' : ''}
-    onClick={() => openPage('history')}
-  >
-    PREMIUM HISTORY
-  </button>
+    <button
+      className={activePage === 'channel' ? 'active' : ''}
+      onClick={() => openPage('channel')}
+    >
+      CHANNEL INSIGHTS
+    </button>
 
-  <button
-    className={selectedSection === 'channel' ? 'active' : ''}
-    onClick={() => openPage('channel')}
-  >
-    CHANNEL INSIGHTS
-  </button>
+    <button
+      className={activePage === 'notifications' ? 'active' : ''}
+      onClick={() => openPage('notifications')}
+    >
+      NOTIFICATIONS
+    </button>
 
-  <button
-    className={selectedSection === 'notifications' ? 'active' : ''}
-    onClick={() => openPage('notifications')}
-  >
-    NOTIFICATIONS
-  </button>
+    <button
+      className={activePage === 'support' ? 'active' : ''}
+      onClick={() => openPage('support')}
+    >
+      CONTACT SUPPORT
+    </button>
 
-  <button
-    className={selectedSection === 'support' ? 'active' : ''}
-    onClick={() => openPage('support')}
-  >
-    CONTACT SUPPORT
-  </button>
-
-  <button
-    className={selectedSection === 'about' ? 'active' : ''}
-    onClick={() => openPage('about')}
-  >
-    ABOUT US
-  </button>
-</nav>
+    <button
+      className={activePage === 'about' ? 'active' : ''}
+      onClick={() => openPage('about')}
+    >
+      ABOUT US
+    </button>
+  </nav>
+)}
       
 {isAdminRoute && session && (isFullAdmin || isDailyAdmin) && (
   <nav className="admin-navigation">

@@ -1418,64 +1418,61 @@ const dismissNotification = () => {
       <h3>AI SCORE VISTA</h3>
       <nav className="admin-navigation public-navigation">
   <button
-    className={activePage === 'home' ? 'active' : ''}
+    className={selectedSection === 'home' ? 'active' : ''}
     onClick={() => openPage('home')}
   >
     HOME
   </button>
 
   <button
-    className={activePage === 'daily' ? 'active' : ''}
+    className={selectedSection === 'daily' ? 'active' : ''}
     onClick={() => openPage('daily')}
   >
     DAILY ANALYSIS
   </button>
 
   <button
-    className={activePage === 'premium' ? 'active' : ''}
+    className={selectedSection === 'premium' ? 'active' : ''}
     onClick={() => openPage('premium')}
   >
     PREMIUM ANALYSIS
   </button>
 
   <button
-    className={activePage === 'history' ? 'active' : ''}
+    className={selectedSection === 'history' ? 'active' : ''}
     onClick={() => openPage('history')}
   >
     PREMIUM HISTORY
   </button>
 
   <button
-    className={activePage === 'channel' ? 'active' : ''}
+    className={selectedSection === 'channel' ? 'active' : ''}
     onClick={() => openPage('channel')}
   >
     CHANNEL INSIGHTS
   </button>
 
   <button
-    className={activePage === 'notifications' ? 'active' : ''}
+    className={selectedSection === 'notifications' ? 'active' : ''}
     onClick={() => openPage('notifications')}
   >
     NOTIFICATIONS
   </button>
 
   <button
-    className={activePage === 'support' ? 'active' : ''}
+    className={selectedSection === 'support' ? 'active' : ''}
     onClick={() => openPage('support')}
   >
     CONTACT SUPPORT
   </button>
 
   <button
-    className={activePage === 'about' ? 'active' : ''}
+    className={selectedSection === 'about' ? 'active' : ''}
     onClick={() => openPage('about')}
   >
     ABOUT US
   </button>
-      </nav>
-    </aside>
-  </>
-)}
+</nav>
       
 {isAdminRoute && session && (isFullAdmin || isDailyAdmin) && (
   <nav className="admin-navigation">

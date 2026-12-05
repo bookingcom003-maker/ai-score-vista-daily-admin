@@ -683,3 +683,51 @@ body {
 .home-premium-button:active {
   transform: scale(0.98);
 }
+/* AI SCORE VISTA Public Sidebar */
+.public-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100vh;
+  padding: 25px 15px;
+  background: linear-gradient(180deg, #062f23, #081710);
+  border-right: 1px solid #176b48;
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.35);
+  z-index: 1000;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.public-sidebar h3 {
+  color: #25d98a;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 900;
+  margin: 15px 0 30px;
+}
+
+.public-sidebar .public-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.public-sidebar .public-navigation button {
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  padding: 12px 15px;
+  border-radius: 9px;
+}
+
+.public-sidebar .public-navigation button.active {
+  background: #087b48;
+  border: 1px solid #25d98a;
+  color: #ffffff;
+}
+
+.sidebar-menu-toggle {
+  display: none;
+}

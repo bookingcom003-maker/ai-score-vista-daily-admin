@@ -1460,7 +1460,9 @@ const dismissNotification = () => {
   >
     ABOUT US
   </button>
-</nav>
+      </nav>
+    </aside>
+  </>
 )}
       
 {isAdminRoute && session && (isFullAdmin || isDailyAdmin) && (

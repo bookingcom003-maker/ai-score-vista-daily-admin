@@ -1875,7 +1875,7 @@ const dismissNotification = () => {
         <>
           
 {!session && (
-  <section className="panel">
+  <section className="panel premium-auth-panel">
     <h2>
       {authMode === 'register'
         ? 'Create Your Account'

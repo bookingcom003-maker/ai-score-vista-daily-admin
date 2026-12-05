@@ -543,3 +543,66 @@ body {
   color: #21c875;
   font-weight: bold;
 }
+/* Premium Member Sign In Styling */
+.premium-auth-panel {
+  padding: 28px 22px;
+  max-width: 650px;
+  margin: 24px auto;
+}
+
+.premium-auth-panel h2 {
+  font-size: 26px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 18px;
+  color: #21c875;
+}
+
+.premium-auth-panel p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.premium-auth-panel .prediction-form {
+  gap: 14px;
+}
+
+.premium-auth-panel .prediction-form label {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: 10px;
+  color: #ffffff;
+}
+
+.premium-auth-panel .prediction-form input {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 15px;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+
+.premium-auth-panel .submit-button,
+.premium-auth-panel .secondary-button {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 16px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 12px;
+}
+
+.premium-auth-panel .result-editor {
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.premium-auth-panel .result-editor button {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+  flex: 1;
+}

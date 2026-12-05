@@ -2628,21 +2628,23 @@ const dismissNotification = () => {
       {/* CHANNEL INSIGHTS */}
 
       {activePage === 'channel' && (
-        <section className="panel">
-          <h2>Channel Insights</h2>
-          <p>
-            Follow AI SCORE VISTA on Telegram for channel updates, match
-            insights and announcements.
-          </p>
+  <section className="panel">
+    <h2>Channel Insights</h2>
+    <p>
+      Follow AI SCORE VISTA on Telegram for channel updates, match
+      insights and announcements.
+    </p>
 
-          <a
-  href="https://t.me/AIScorePulse1"
-  target="_blank"
-  rel="noreferrer"
-  className="telegram-channel-button"
->
-  VISIT OUR TELEGRAM CHANNEL
-</a>
+    <a
+      href="https://t.me/AIScorePulse1"
+      target="_blank"
+      rel="noreferrer"
+      className="telegram-channel-button"
+    >
+      VISIT OUR TELEGRAM CHANNEL
+    </a>
+  </section>
+)}
 
       {/* NOTIFICATIONS */}
 

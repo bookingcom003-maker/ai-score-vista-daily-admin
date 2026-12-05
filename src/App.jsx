@@ -1755,7 +1755,7 @@ const dismissNotification = () => {
             </section>
           )}
 
-          <section className="panel">
+          <section className="panel" id="daily-section">
             <h2>Daily Analysis</h2>
             <p className="hint">
               Daily football predictions and match analysis. This is the

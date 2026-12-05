@@ -490,7 +490,7 @@ useEffect(() => {
     setMessage('')
 
     if (!email.trim()) {
-      setMessage('Enter your administrator email address first.')
+      setMessage('Enter your email address first.')
       return
     }
 

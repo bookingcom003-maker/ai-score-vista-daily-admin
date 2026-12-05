@@ -2639,7 +2639,7 @@ const dismissNotification = () => {
   href="https://t.me/AIScorePulse1"
   target="_blank"
   rel="noreferrer"
-  className="submit-button"
+  className="telegram-channel-button"
 >
   VISIT OUR TELEGRAM CHANNEL
 </a>

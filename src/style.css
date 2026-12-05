@@ -731,3 +731,43 @@ body {
 .sidebar-menu-toggle {
   display: none;
 }
+/* Public Sidebar Layout */
+.dashboard:has(.public-sidebar) {
+  margin-left: 250px;
+  width: calc(100% - 250px);
+  box-sizing: border-box;
+}
+
+/* Mobile Sidebar */
+@media (max-width: 768px) {
+  .dashboard:has(.public-sidebar) {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .public-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    width: 270px;
+  }
+
+  .public-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-menu-toggle {
+    display: block;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1100;
+    padding: 12px 18px;
+    background: #087b48;
+    color: #ffffff;
+    border: 1px solid #25d98a;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+}

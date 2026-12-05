@@ -2645,7 +2645,7 @@ const dismissNotification = () => {
       {/* CHANNEL INSIGHTS */}
 
       {(activePage === 'channel' || (!isAdminRoute && activePage === 'home')) && (
-  <section className="panel">
+  <section className="panel" id="channel-section">
     <h2>Channel Insights</h2>
     <p>
       Follow AI SCORE VISTA on Telegram for channel updates, match
@@ -2667,7 +2667,7 @@ const dismissNotification = () => {
 
       
 {(activePage === 'notifications' || (!isAdminRoute && activePage === 'home')) && (
-  <section className="panel">
+  <section className="panel" id="notifications-section">
     <h2>Notifications</h2>
 
     <p>
@@ -2700,7 +2700,7 @@ const dismissNotification = () => {
       {/* CONTACT SUPPORT */}
       
 {(activePage === 'support' || (!isAdminRoute && activePage === 'home')) && (
-  <div className="support-container">
+  <div className="support-container" id="support-section">
     <div className="support-card">
       <div className="support-icon">🎧</div>
 
@@ -2738,7 +2738,7 @@ const dismissNotification = () => {
       {/* ABOUT US */}
 
 {(activePage === 'about' || (!isAdminRoute && activePage === 'home')) && (
-  <div className="about-container">
+  <div className="about-container" id="about-section">
     <h1>ABOUT AI SCORE VISTA</h1>
 
     <p className="welcome">

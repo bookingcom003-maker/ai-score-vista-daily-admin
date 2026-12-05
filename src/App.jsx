@@ -1201,29 +1201,38 @@ async function logout() {
   )
 
   function openPage(page) {
-    setActivePage(isAdminRoute ? page : 'home')
-    setSelectedSection(page)
-    setSidebarOpen(false)
-    setMessage('')
+  setActivePage(isAdminRoute ? page : 'home')
+  setSelectedSection(page)
+  setSidebarOpen(false)
+  setMessage('')
 
-    if (page === 'daily') {
-      loadPredictions()
-    }
-
-    if (page === 'history') {
-      loadPremiumPredictions(false)
-    }
-
-    if (page === 'premium') {
-      if (isFullAdmin) {
-        loadPremiumPredictions(true)
-        loadPremiumRequests(true)
-      } else if (isPremiumMember) {
-        loadPremiumMemberPredictions()
-      }
-    }
+  if (page === 'home') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } else if (!isAdminRoute) {
+    window.setTimeout(() => {
+      document
+        .getElementById(`${page}-section`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 100)
   }
 
+  if (page === 'daily') {
+    loadPredictions()
+  }
+
+  if (page === 'history') {
+    loadPremiumPredictions(false)
+  }
+
+  if (page === 'premium') {
+    if (isFullAdmin) {
+      loadPremiumPredictions(true)
+      loadPremiumRequests(true)
+    } else if (isPremiumMember) {
+      loadPremiumMemberPredictions()
+    }
+  }
+}
   // --------------------------------------------------
   // LOADING SCREEN
   // --------------------------------------------------

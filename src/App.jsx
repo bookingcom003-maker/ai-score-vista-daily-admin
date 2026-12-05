@@ -2636,15 +2636,13 @@ const dismissNotification = () => {
           </p>
 
           <a
-            href="https://t.me/AIScorePulse1"
-            target="_blank"
-            rel="noreferrer"
-            className="submit-button"
-          >
-            VISIT OUR TELEGRAM CHANNEL
-          </a>
-        </section>
-      )}
+  href="https://t.me/AIScorePulse1"
+  target="_blank"
+  rel="noreferrer"
+  className="submit-button"
+>
+  VISIT OUR TELEGRAM CHANNEL
+</a>
 
       {/* NOTIFICATIONS */}
 

@@ -98,6 +98,7 @@ const [notificationError, setNotificationError] = useState('')
   window.location.pathname === '/admin' ? 'admin' : 'home'
 )
     const isAdminRoute = window.location.pathname === '/admin'
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 const [loading, setLoading] = useState(true)
 const [busy, setBusy] = useState(false)
 

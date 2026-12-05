@@ -1556,7 +1556,7 @@ const dismissNotification = () => {
 
 {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
-      {(activePage === 'daily' || (!isAdminRoute && activePage === 'home')) && (
+      {activePage === 'daily' && (
         <>
           {isAdminRoute && (isFullAdmin || isDailyAdmin) && (
             <section className="panel">
@@ -1871,8 +1871,8 @@ const dismissNotification = () => {
         </>
       )}
       {/* PREMIUM ANALYSIS */}
-
-      {(activePage === 'premium' || (!isAdminRoute && activePage === 'home')) && (
+      
+{activePage === 'premium' && (
         <div id="premium-section">
           
 {!session && (
@@ -2531,7 +2531,7 @@ const dismissNotification = () => {
 
       {/* PUBLIC PREMIUM HISTORY */}
 
-      {(activePage === 'history' || (!isAdminRoute && activePage === 'home')) && (
+      {activePage === 'history' && (
         <section className="panel" id="history-section">
           <h2>Premium History</h2>
 
@@ -2628,7 +2628,7 @@ const dismissNotification = () => {
 
       {/* CHANNEL INSIGHTS */}
 
-      {(activePage === 'channel' || (!isAdminRoute && activePage === 'home')) && (
+      {activePage === 'channel' && (
   <section className="panel" id="channel-section">
     <h2>Channel Insights</h2>
     <p>
@@ -2650,7 +2650,7 @@ const dismissNotification = () => {
       {/* NOTIFICATIONS */}
 
       
-{(activePage === 'notifications' || (!isAdminRoute && activePage === 'home')) && (
+{activePage === 'notifications' && (
   <section className="panel" id="notifications-section">
     <h2>Notifications</h2>
 
@@ -2683,7 +2683,7 @@ const dismissNotification = () => {
 
       {/* CONTACT SUPPORT */}
       
-{(activePage === 'support' || (!isAdminRoute && activePage === 'home')) && (
+{activePage === 'support' && (
   <div className="support-container" id="support-section">
     <div className="support-card">
       <div className="support-icon">🎧</div>
@@ -2721,7 +2721,7 @@ const dismissNotification = () => {
 
       {/* ABOUT US */}
 
-{(activePage === 'about' || (!isAdminRoute && activePage === 'home')) && (
+{activePage === 'about' && (
   <div className="about-container" id="about-section">
     <h1>ABOUT AI SCORE VISTA</h1>
 

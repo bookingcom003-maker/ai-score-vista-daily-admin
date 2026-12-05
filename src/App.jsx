@@ -2546,7 +2546,7 @@ const dismissNotification = () => {
 
       {/* PUBLIC PREMIUM HISTORY */}
 
-      {activePage === 'history' && (
+      {(activePage === 'history' || (!isAdminRoute && activePage === 'home')) && (
         <section className="panel">
           <h2>Premium History</h2>
 

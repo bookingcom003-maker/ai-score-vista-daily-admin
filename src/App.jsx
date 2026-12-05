@@ -1201,7 +1201,8 @@ async function logout() {
   )
 
   function openPage(page) {
-    setActivePage(page)
+    setActivePage(isAdminRoute ? page : 'home')
+    setSelectedSection(page)
     setSidebarOpen(false)
     setMessage('')
 

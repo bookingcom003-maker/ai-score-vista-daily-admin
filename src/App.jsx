@@ -1201,6 +1201,7 @@ async function logout() {
 
   function openPage(page) {
     setActivePage(page)
+    setSidebarOpen(false)
     setMessage('')
 
     if (page === 'daily') {

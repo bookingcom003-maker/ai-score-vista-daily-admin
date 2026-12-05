@@ -1520,7 +1520,7 @@ const dismissNotification = () => {
       </p>
 
       <button
-        className="submit-button"
+        className="home-daily-button"
         onClick={() => openPage('daily')}
       >
         VIEW DAILY ANALYSIS
@@ -1543,7 +1543,7 @@ const dismissNotification = () => {
       )}
 
       <button
-        className="submit-button"
+        className="home-premium-button"
         onClick={() => openPage('premium')}
       >
         VIEW PREMIUM ANALYSIS

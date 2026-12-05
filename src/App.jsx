@@ -1393,7 +1393,18 @@ const dismissNotification = () => {
 </section>
 )}
 {!isAdminRoute && (
-  <nav className="admin-navigation public-navigation">
+  <>
+    <button
+      className="sidebar-menu-toggle"
+      onClick={() => setSidebarOpen(!sidebarOpen)}
+      aria-label="Open navigation menu"
+    >
+      ☰ MENU
+    </button>
+
+    <aside className={`public-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+      <h3>AI SCORE VISTA</h3>
+      <nav className="admin-navigation public-navigation">
   <button
     className={activePage === 'home' ? 'active' : ''}
     onClick={() => openPage('home')}

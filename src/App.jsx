@@ -3081,6 +3081,19 @@ const dismissNotification = () => {
     MANAGE NOTIFICATIONS
   </button>
 )}
+        {isFullAdmin && (
+  <button
+    className="submit-button"
+    onClick={() => {
+      setShowStatistics(!showStatistics)
+      if (!showStatistics) {
+        loadStatistics()
+      }
+    }}
+  >
+    VIEW APP STATISTICS
+  </button>
+)}
       </>
     ) : (
       <p>You do not have administrator access.</p>

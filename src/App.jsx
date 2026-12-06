@@ -3014,18 +3014,21 @@ const dismissNotification = () => {
       )}
 
       {/* ADMINISTRATOR DASHBOARD */}
-
-      {isAdminRoute && activePage === 'admin' && (
+      
+{isAdminRoute && activePage === 'admin' && (
   <section className="panel">
+
     {!session ? (
       <>
         <h2>AI SCORE VISTA – Admin Login</h2>
+
         <p className="hint">
           Sign in with your existing administrator account.
         </p>
 
         <form onSubmit={login} className="prediction-form">
           <label>Administrator Email</label>
+
           <input
             type="email"
             value={email}
@@ -3035,6 +3038,7 @@ const dismissNotification = () => {
           />
 
           <label>Password</label>
+
           <input
             type="password"
             value={password}
@@ -3043,7 +3047,10 @@ const dismissNotification = () => {
             required
           />
 
-          <button className="submit-button" disabled={busy}>
+          <button
+            className="submit-button"
+            disabled={busy}
+          >
             {busy ? 'Signing in...' : 'ADMINISTRATOR SIGN IN'}
           </button>
 
@@ -3057,70 +3064,89 @@ const dismissNotification = () => {
           </button>
         </form>
 
-        {message && <p className="hint">{message}</p>}
+        {message && (
+          <p className="hint">{message}</p>
+        )}
       </>
+
     ) : (isFullAdmin || isDailyAdmin) ? (
+
       <>
-        <div className="section-heading">
-          <div>
-            <h2>Administrator Dashboard</h2>
-            <p className="hint">
-              Manage the sections permitted by your administrator role.
-            </p>
-          </div>
 
-          <button
-            className="refresh"
-            onClick={() => logout()}
-          >
-            Sign Out
-          </button>
-        </div>
+        {/* ADMIN DASHBOARD HOME */}
 
-        {isDailyAdmin && (
-          <button
-            className="submit-button"
-            onClick={() => openPage('daily')}
-          >
-            MANAGE DAILY ANALYSIS
-          </button>
+        {selectedSection === 'home' && (
+          <>
+            <div className="section-heading">
+              <div>
+                <h2>Administrator Dashboard</h2>
+
+                <p className="hint">
+                  Select a section below to manage your app.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="refresh"
+                onClick={() => logout()}
+              >
+                Sign Out
+              </button>
+            </div>
+
+            {isDailyAdmin && (
+              <button
+                type="button"
+                className="submit-button"
+                onClick={() => openPage('daily')}
+              >
+                MANAGE DAILY ANALYSIS
+              </button>
+            )}
+
+            {isFullAdmin && (
+              <button
+                type="button"
+                className="submit-button"
+                onClick={() => openPage('premium')}
+              >
+                MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
+              </button>
+            )}
+
+            {isFullAdmin && (
+              <button
+                type="button"
+                className="submit-button"
+                onClick={() => openPage('notifications')}
+              >
+                MANAGE NOTIFICATIONS
+              </button>
+            )}
+
+            {isFullAdmin && (
+              <button
+                type="button"
+                className="submit-button"
+                onClick={() => openPage('statistics')}
+              >
+                VIEW APP STATISTICS
+              </button>
+            )}
+          </>
         )}
 
-        {isFullAdmin && (
-          <button
-            className="submit-button"
-            onClick={() => openPage('premium')}
-          >
-            MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
-          </button>
-        )}
-        {isFullAdmin && (
-  <button
-    className="submit-button"
-    onClick={() => openPage('notifications')}
-  >
-    MANAGE NOTIFICATIONS
-  </button>
-)}
-        {isFullAdmin && (
-  <button
-    className="submit-button"
-    onClick={() => {
-      setShowStatistics(!showStatistics)
-      if (!showStatistics) {
-        loadStatistics()
-      }
-    }}
-  >
-    VIEW APP STATISTICS
-  </button>
-)}
-                {isAdminRoute && activePage === 'admin' && selectedSection === 'statistics' && (
-  <section className="panel">
+        {/* ADMIN STATISTICS */}
+
+        {isFullAdmin && selectedSection === 'statistics' && (
+          <section className="panel">
+
             <div className="section-heading">
               <h2>APP STATISTICS</h2>
 
               <button
+                type="button"
                 className="refresh"
                 onClick={loadStatistics}
                 disabled={statisticsLoading}
@@ -3128,6 +3154,14 @@ const dismissNotification = () => {
                 {statisticsLoading ? 'Loading...' : 'REFRESH'}
               </button>
             </div>
+
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setSelectedSection('home')}
+            >
+              BACK TO ADMIN DASHBOARD
+            </button>
 
             {statisticsError && (
               <p className="hint">{statisticsError}</p>
@@ -3140,37 +3174,46 @@ const dismissNotification = () => {
             {statistics && (
               <>
                 <h3>DAILY STATISTICS</h3>
+
                 <p>Total Visitors: {statistics.daily?.visitors ?? 0}</p>
                 <p>Registered Visitors: {statistics.daily?.registered_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.daily?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.daily?.new_registrations ?? 0}</p>
 
                 <h3>WEEKLY STATISTICS</h3>
+
                 <p>Total Visitors: {statistics.weekly?.visitors ?? 0}</p>
                 <p>Registered Visitors: {statistics.weekly?.registered_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.weekly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.weekly?.new_registrations ?? 0}</p>
 
                 <h3>MONTHLY STATISTICS</h3>
+
                 <p>Total Visitors: {statistics.monthly?.visitors ?? 0}</p>
                 <p>Registered Visitors: {statistics.monthly?.registered_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.monthly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.monthly?.new_registrations ?? 0}</p>
 
                 <h3>ALL-TIME STATISTICS</h3>
+
                 <p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
                 <p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
                 <p>Unique Browsers: {statistics.all_time?.unique_browsers ?? 0}</p>
               </>
             )}
+
           </section>
         )}
+
       </>
+
     ) : (
       <p>You do not have administrator access.</p>
     )}
+
   </section>
 )}
+
       {/* ADMIN ACCESS SHORTCUT */}
 
       {!isAdminRoute && (

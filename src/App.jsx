@@ -3094,6 +3094,56 @@ const dismissNotification = () => {
     VIEW APP STATISTICS
   </button>
 )}
+                {showStatistics && (
+          <section className="panel">
+            <div className="section-heading">
+              <h2>APP STATISTICS</h2>
+
+              <button
+                className="refresh"
+                onClick={loadStatistics}
+                disabled={statisticsLoading}
+              >
+                {statisticsLoading ? 'Loading...' : 'REFRESH'}
+              </button>
+            </div>
+
+            {statisticsError && (
+              <p className="hint">{statisticsError}</p>
+            )}
+
+            {statisticsLoading && (
+              <p className="hint">Loading statistics...</p>
+            )}
+
+            {statistics && (
+              <>
+                <h3>DAILY STATISTICS</h3>
+                <p>Total Visitors: {statistics.daily?.visitors ?? 0}</p>
+                <p>Registered Visitors: {statistics.daily?.registered_visitors ?? 0}</p>
+                <p>Guest Visitors: {statistics.daily?.guest_visitors ?? 0}</p>
+                <p>New Registrations: {statistics.daily?.new_registrations ?? 0}</p>
+
+                <h3>WEEKLY STATISTICS</h3>
+                <p>Total Visitors: {statistics.weekly?.visitors ?? 0}</p>
+                <p>Registered Visitors: {statistics.weekly?.registered_visitors ?? 0}</p>
+                <p>Guest Visitors: {statistics.weekly?.guest_visitors ?? 0}</p>
+                <p>New Registrations: {statistics.weekly?.new_registrations ?? 0}</p>
+
+                <h3>MONTHLY STATISTICS</h3>
+                <p>Total Visitors: {statistics.monthly?.visitors ?? 0}</p>
+                <p>Registered Visitors: {statistics.monthly?.registered_visitors ?? 0}</p>
+                <p>Guest Visitors: {statistics.monthly?.guest_visitors ?? 0}</p>
+                <p>New Registrations: {statistics.monthly?.new_registrations ?? 0}</p>
+
+                <h3>ALL-TIME STATISTICS</h3>
+                <p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
+                <p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
+                <p>Unique Browsers: {statistics.all_time?.unique_browsers ?? 0}</p>
+              </>
+            )}
+          </section>
+        )}
       </>
     ) : (
       <p>You do not have administrator access.</p>

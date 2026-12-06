@@ -2719,8 +2719,7 @@ const dismissNotification = () => {
       {/* NOTIFICATIONS */}
 
       
-{(activePage === 'notifications' ||
-  (activePage === 'admin' && selectedSection === 'notifications')) && (
+{isAdminRoute && activePage === 'admin' && selectedSection === 'notifications' && (
   <section className="panel" id="notifications-section">
     <h2>Notifications</h2>
 
@@ -3016,7 +3015,7 @@ const dismissNotification = () => {
 
       {/* ADMINISTRATOR DASHBOARD */}
 
-      {activePage === 'admin' && (
+      {isAdminRoute && activePage === 'admin' && (
   <section className="panel">
     {!session ? (
       <>
@@ -3116,8 +3115,8 @@ const dismissNotification = () => {
     VIEW APP STATISTICS
   </button>
 )}
-                {activePage === 'admin' && selectedSection === 'statistics' && (
-          <section className="panel">
+                {isAdminRoute && activePage === 'admin' && selectedSection === 'statistics' && (
+  <section className="panel">
             <div className="section-heading">
               <h2>APP STATISTICS</h2>
 

@@ -1248,19 +1248,34 @@ async function loadStatistics() {
       match.match_date <= today()
   )
 
+
 function openPage(page) {
-  setSelectedSection(page)
-  setActivePage('admin')
   setMessage('')
+
+  if (
+    isAdminRoute &&
+    ['daily', 'premium', 'notifications', 'statistics'].includes(page)
+  ) {
+    setSelectedSection(page)
+    setActivePage('admin')
+  } else {
+    setActivePage(page)
+  }
 
   if (page === 'daily') {
     loadPredictions()
+  }
+
+  if (page === 'history') {
+    loadPremiumPredictions(false)
   }
 
   if (page === 'premium') {
     if (isFullAdmin) {
       loadPremiumPredictions(true)
       loadPremiumRequests(true)
+    } else if (isPremiumMember) {
+      loadPremiumMemberPredictions()
     }
   }
 
@@ -1272,6 +1287,7 @@ function openPage(page) {
     loadStatistics()
   }
 }
+
 
   // --------------------------------------------------
   // LOADING SCREEN

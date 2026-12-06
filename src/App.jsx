@@ -1629,7 +1629,7 @@ const dismissNotification = () => {
 
 {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
-      {(activePage === 'daily' ||
+  {(activePage === 'daily' ||
   (isAdminRoute &&
    activePage === 'admin' &&
    selectedSection === 'daily')) && (
@@ -2216,11 +2216,14 @@ const dismissNotification = () => {
 
           {/* FULL ADMINISTRATOR PREMIUM MANAGEMENT */}
 
-          {isAdminRoute && isFullAdmin && (
-            <>
-              <section className="panel">
-                <h2>Premium Analysis Management</h2>
-                <p className="hint">
+{isAdminRoute &&
+ activePage === 'admin' &&
+ selectedSection === 'premium' &&
+ isFullAdmin && (
+  <>
+    <section className="panel">
+      <h2>Premium Analysis Management</h2>
+      <p className="hint">
                   Post Correct Score and Match Draw (X) predictions here.
                   Premium History is updated automatically when you settle
                   these records.

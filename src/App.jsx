@@ -1252,12 +1252,19 @@ async function loadStatistics() {
 function openPage(page) {
   setMessage('')
 
-  if (
-    isAdminRoute &&
-    ['daily', 'premium', 'notifications', 'statistics'].includes(page)
-  ) {
-    setSelectedSection(page)
-    setActivePage('admin')
+  if (isAdminRoute) {
+    if (page === 'admin') {
+      setSelectedSection('home')
+      setActivePage('admin')
+      return
+    }
+
+    if (['daily', 'premium', 'notifications', 'statistics'].includes(page)) {
+      setSelectedSection(page)
+      setActivePage('admin')
+    } else {
+      setActivePage(page)
+    }
   } else {
     setActivePage(page)
   }
@@ -1287,8 +1294,6 @@ function openPage(page) {
     loadStatistics()
   }
 }
-
-
   // --------------------------------------------------
   // LOADING SCREEN
   // --------------------------------------------------
@@ -2722,37 +2727,85 @@ const dismissNotification = () => {
       {/* NOTIFICATIONS */}
 
       
-{isAdminRoute && activePage === 'admin' && selectedSection === 'notifications' && (
+{((!isAdminRoute && activePage === 'notifications') ||
+  (isAdminRoute &&
+   activePage === 'admin' &&
+   selectedSection === 'notifications')) && (
   <section className="panel" id="notifications-section">
-    <h2>Notifications</h2>
 
-    <p>
-      Stay informed about new analysis, Premium updates and important
-      announcements from AI SCORE VISTA.
-    </p>
+    <h2>{isAdminRoute ? 'Manage Notifications' : 'Notifications'}</h2>
+
+    {isAdminRoute && isFullAdmin && (
+      <section className="panel">
+        <h3>Send New Notification</h3>
+
+        <form
+          onSubmit={sendNotification}
+          className="prediction-form"
+        >
+          <label>Notification Title</label>
+
+          <input
+            type="text"
+            value={notificationTitle}
+            onChange={e => setNotificationTitle(e.target.value)}
+            placeholder="Enter notification title"
+            required
+          />
+
+          <label>Notification Message</label>
+
+          <textarea
+            value={notificationMessage}
+            onChange={e => setNotificationMessage(e.target.value)}
+            placeholder="Write your announcement here..."
+            rows="5"
+            required
+          />
+
+          <button
+            type="submit"
+            className="submit-button"
+            disabled={busy}
+          >
+            {busy ? 'SENDING...' : 'SEND NOTIFICATION'}
+          </button>
+        </form>
+
+        {notificationError && (
+          <p className="hint">{notificationError}</p>
+        )}
+      </section>
+    )}
+
+    {isAdminRoute && (
+      <button
+        type="button"
+        className="secondary-button"
+        onClick={() => setSelectedSection('home')}
+      >
+        BACK TO ADMIN DASHBOARD
+      </button>
+    )}
 
     <h3>Latest Announcements</h3>
 
     {notifications.length === 0 ? (
-      <p className="hint">
-        No announcements available yet.
-      </p>
+      <p className="hint">No announcements available yet.</p>
     ) : (
-      notifications.map((notification) => (
+      notifications.map(notification => (
         <div className="panel" key={notification.id}>
           <h3>{notification.title}</h3>
-
           <p>{notification.message}</p>
-
           <p className="hint">
             {new Date(notification.created_at).toLocaleString()}
           </p>
         </div>
       ))
     )}
+
   </section>
 )}
-
       {/* CONTACT SUPPORT */}
       
 {activePage === 'support' && (

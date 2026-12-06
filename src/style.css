@@ -781,3 +781,32 @@ body {
   border-radius: 6px;
   border: 1px solid #20c978;
 }
+/* Compact typography for analysis and notification sections */
+#daily-section,
+#premium-section,
+#history-section,
+#notifications-section {
+  font-size: 14px;
+}
+
+#daily-section h2,
+#premium-section h2,
+#history-section h2,
+#notifications-section h2 {
+  font-size: 20px;
+}
+
+#daily-section p,
+#premium-section p,
+#history-section p,
+#notifications-section p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#daily-section small,
+#premium-section small,
+#history-section small,
+#notifications-section small {
+  font-size: 12px;
+}

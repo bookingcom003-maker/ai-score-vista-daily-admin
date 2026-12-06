@@ -1941,8 +1941,8 @@ const dismissNotification = () => {
       {/* PREMIUM ANALYSIS */}
       
 {(activePage === 'premium' ||
-  (activePage === 'admin' && selectedSection === 'premium')) && (
-        <div id="premium-section">
+  (isAdminRoute && activePage === 'admin' && selectedSection === 'premium')) && (
+  <div id="premium-section">
           
 {!session && (
   <section className="panel premium-auth-panel">

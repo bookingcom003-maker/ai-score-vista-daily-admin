@@ -86,6 +86,9 @@ function App() {
   const [profile, setProfile] = useState(null)
 
   const [isFullAdmin, setIsFullAdmin] = useState(false)
+  const [statistics, setStatistics] = useState(null)
+const [statisticsLoading, setStatisticsLoading] = useState(false)
+const [statisticsError, setStatisticsError] = useState('')
   const [notifications, setNotifications] = useState([])
 const [notificationTitle, setNotificationTitle] = useState('')
 const [notificationMessage, setNotificationMessage] = useState('')

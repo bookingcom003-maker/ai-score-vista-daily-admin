@@ -1624,7 +1624,10 @@ const dismissNotification = () => {
 
 {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
-      {activePage === 'daily' && (
+      {(activePage === 'daily' ||
+  (isAdminRoute &&
+   activePage === 'admin' &&
+   selectedSection === 'daily')) && (
         <>
           {isAdminRoute && (isFullAdmin || isDailyAdmin) && (
             <section className="panel">

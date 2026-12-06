@@ -1924,7 +1924,8 @@ const dismissNotification = () => {
       )}
       {/* PREMIUM ANALYSIS */}
       
-{activePage === 'premium' && (
+{(activePage === 'premium' ||
+  (activePage === 'admin' && selectedSection === 'premium')) && (
         <div id="premium-section">
           
 {!session && (
@@ -2702,7 +2703,8 @@ const dismissNotification = () => {
       {/* NOTIFICATIONS */}
 
       
-{activePage === 'notifications' && (
+{(activePage === 'notifications' ||
+  (activePage === 'admin' && selectedSection === 'notifications')) && (
   <section className="panel" id="notifications-section">
     <h2>Notifications</h2>
 

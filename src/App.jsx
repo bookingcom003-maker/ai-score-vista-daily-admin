@@ -89,6 +89,7 @@ function App() {
   const [statistics, setStatistics] = useState(null)
 const [statisticsLoading, setStatisticsLoading] = useState(false)
 const [statisticsError, setStatisticsError] = useState('')
+  const [showStatistics, setShowStatistics] = useState(false)
   const [notifications, setNotifications] = useState([])
 const [notificationTitle, setNotificationTitle] = useState('')
 const [notificationMessage, setNotificationMessage] = useState('')
@@ -624,7 +625,25 @@ async function logout() {
 
     setPredictions(data || [])
   }
+async function loadStatistics() {
+  setStatisticsLoading(true)
+  setStatisticsError('')
 
+  try {
+    const { data, error } = await supabase.rpc(
+      'get_app_statistics'
+    )
+
+    if (error) throw error
+
+    setStatistics(data)
+  } catch (error) {
+    console.error('Statistics loading error:', error)
+    setStatisticsError(error.message)
+  } finally {
+    setStatisticsLoading(false)
+  }
+}
   function changeField(field, value) {
     setForm(previous => ({
       ...previous,

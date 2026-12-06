@@ -241,7 +241,33 @@ const [authMode, setAuthMode] = useState('login')
 
   useEffect(() => {
     let mounted = true
+    async function trackAppVisit() {
+      try {
+        let visitorId = localStorage.getItem(
+          'ai_score_vista_visitor_id'
+        )
 
+        if (!visitorId) {
+          visitorId = crypto.randomUUID()
+
+          localStorage.setItem(
+            'ai_score_vista_visitor_id',
+            visitorId
+          )
+        }
+
+        const { error } = await supabase.rpc(
+          'track_app_visit',
+          { p_visitor_id: visitorId }
+        )
+
+        if (error) {
+          console.error('Visitor tracking error:', error)
+        }
+      } catch (error) {
+        console.error('Visitor tracking error:', error)
+      }
+    }
 async function initialise() {
   try {
     const { data, error } = await supabase.auth.getSession()
@@ -254,7 +280,7 @@ async function initialise() {
 
     const currentSession = data?.session || null
     setSession(currentSession)
-
+await trackAppVisit()
     if (currentSession?.user) {
       await Promise.all([
         loadProfile(currentSession.user.id),

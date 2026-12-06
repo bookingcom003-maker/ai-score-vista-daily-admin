@@ -3299,17 +3299,19 @@ const dismissNotification = () => {
                 <p>Guest Visitors: {statistics.monthly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.monthly?.new_registrations ?? 0}</p>
 
-                <h3>ALL-TIME STATISTICS</h3>
-<h3>APP INSTALL STATISTICS</h3>
+                <h3>APP INSTALL STATISTICS</h3>
 
 <p>Installs Today: 0</p>
 <p>Installs This Week: 0</p>
 <p>Installs This Month: 0</p>
 <p>Total App Installs: 0</p>
-                <p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
-                <p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
-                <p>Unique Browsers: {statistics.all_time?.unique_browsers ?? 0}</p>
-              </>
+
+<h3>ALL-TIME STATISTICS</h3>
+
+<p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
+<p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
+<p>Unique Browsers: {statistics.all_time?.unique_browsers ?? 0}</p>
+</>
             )}
 
           </section>

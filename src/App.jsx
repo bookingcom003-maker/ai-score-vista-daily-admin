@@ -644,6 +644,52 @@ async function loadStatistics() {
     setStatisticsLoading(false)
   }
 }
+
+async function sendNotification(e) {
+  e.preventDefault()
+
+  setNotificationError('')
+  setMessage('')
+
+  if (!isFullAdmin) {
+    setNotificationError('Only the full administrator can send notifications.')
+    return
+  }
+
+  if (!notificationTitle.trim() || !notificationMessage.trim()) {
+    setNotificationError('Enter both a notification title and message.')
+    return
+  }
+
+  setBusy(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('notifications')
+      .insert({
+        title: notificationTitle.trim(),
+        message: notificationMessage.trim()
+      })
+      .select()
+      .single()
+
+    if (error) throw error
+
+    setNotifications(current => [
+      data,
+      ...current.filter(item => item.id !== data.id)
+    ])
+
+    setNotificationTitle('')
+    setNotificationMessage('')
+    setMessage('Notification sent successfully.')
+  } catch (error) {
+    console.error('Notification error:', error)
+    setNotificationError(error.message)
+  } finally {
+    setBusy(false)
+  }
+}
   function changeField(field, value) {
     setForm(previous => ({
       ...previous,

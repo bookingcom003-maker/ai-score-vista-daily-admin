@@ -1248,27 +1248,31 @@ async function loadStatistics() {
       match.match_date <= today()
   )
 
-  function openPage(page) {
-  setActivePage(page)
+function openPage(page) {
+  setSelectedSection(page)
+  setActivePage('admin')
   setMessage('')
 
   if (page === 'daily') {
     loadPredictions()
   }
 
-  if (page === 'history') {
-    loadPremiumPredictions(false)
-  }
-
   if (page === 'premium') {
     if (isFullAdmin) {
       loadPremiumPredictions(true)
       loadPremiumRequests(true)
-    } else if (isPremiumMember) {
-      loadPremiumMemberPredictions()
     }
   }
+
+  if (page === 'notifications') {
+    setNotificationError('')
+  }
+
+  if (page === 'statistics') {
+    loadStatistics()
+  }
 }
+
   // --------------------------------------------------
   // LOADING SCREEN
   // --------------------------------------------------

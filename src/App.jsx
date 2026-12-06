@@ -3100,7 +3100,7 @@ const dismissNotification = () => {
     VIEW APP STATISTICS
   </button>
 )}
-                {showStatistics && (
+                {activePage === 'admin' && selectedSection === 'statistics' && (
           <section className="panel">
             <div className="section-heading">
               <h2>APP STATISTICS</h2>

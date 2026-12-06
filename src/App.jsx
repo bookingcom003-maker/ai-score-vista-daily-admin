@@ -325,7 +325,7 @@ initialise()
         } else {
           setTimeout(() => {
             if (!mounted) return
-
+trackAppVisit()
             loadProfile(newSession.user.id)
             checkAdminRoles(newSession)
           }, 0)

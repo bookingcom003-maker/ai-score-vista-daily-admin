@@ -313,8 +313,14 @@ async function initialise() {
     }
 
     const currentSession = data?.session || null
-    setSession(currentSession)
+setSession(currentSession)
+
 await trackAppVisit()
+
+await Promise.all([
+  loadPredictions(),
+  loadPremiumPredictions(false)
+])
     if (currentSession?.user) {
       await Promise.all([
         loadProfile(currentSession.user.id),

@@ -827,8 +827,9 @@ body {
   background: #087b3e;
   color: #ffffff;
   font-weight: 900;
-  padding: 5px 12px;
-  border-radius: 6px;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 5px;
   border: 1px solid #20c978;
 }
 /* Compact typography for analysis and notification sections */

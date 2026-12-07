@@ -43,6 +43,36 @@ const getSevenDaysAgo = () => {
   return `${values.year}-${values.month}-${values.day}`
 }
 
+const getOneMonthAgo = () => {
+  const date = new Date()
+  const day = date.getDate()
+
+  date.setDate(1)
+  date.setMonth(date.getMonth() - 1)
+
+  const lastDayOfPreviousMonth = new Date(
+    date.getFullYear(),
+    date.getMonth() + 1,
+    0
+  ).getDate()
+
+  date.setDate(Math.min(day, lastDayOfPreviousMonth))
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date)
+
+  const values = {}
+  parts.forEach(part => {
+    values[part.type] = part.value
+  })
+
+  return `${values.year}-${values.month}-${values.day}`
+}
+
 const emptyForm = () => ({
   match_date: today(),
   match_number: '1',

@@ -59,24 +59,27 @@
 }
 
 .welcome-label {
+  display: block;
   color: #e5c477;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 3px;
+  margin-bottom: 6px;
 }
 
 .welcome-content h2 {
   color: #ffffff;
   font-size: clamp(30px, 5vw, 48px);
   line-height: 1.12;
-  margin: 18px 0;
+  margin: 6px 0 8px;
   font-weight: 900;
 }
 
 .welcome-content p {
   color: #c3d6cc;
-  line-height: 1.8;
+  line-height: 1.5;
   max-width: 490px;
+  margin: 0 0 8px;
 }
 
 .welcome-decoration {
@@ -93,7 +96,7 @@
 }
 
 .welcome-content .submit-button {
-  margin-top: 15px;
+  margin-top: 4px;
   border: 1px solid #e5c477;
   background: linear-gradient(135deg, #d5ad55, #98702c);
   color: #101710;

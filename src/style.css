@@ -860,3 +860,14 @@ body {
 #notifications-section small {
   font-size: 12px;
 }
+.match-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.match-heading span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}

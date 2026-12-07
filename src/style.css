@@ -43,8 +43,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 300px;
-  padding: 35px;
+  min-height: 250px;
+  padding: 25px;
   border: 1px solid rgba(212, 173, 85, 0.3);
   border-radius: 22px;
   background:
@@ -61,25 +61,26 @@
 .welcome-label {
   display: block;
   color: #e5c477;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 3px;
-  margin-bottom: 6px;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
 }
 
 .welcome-content h2 {
   color: #ffffff;
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: clamp(26px, 4.5vw, 42px);
   line-height: 1.12;
-  margin: 6px 0 8px;
+  margin: 4px 0 6px;
   font-weight: 900;
 }
 
 .welcome-content p {
   color: #c3d6cc;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   max-width: 490px;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 .welcome-decoration {
@@ -96,7 +97,7 @@
 }
 
 .welcome-content .submit-button {
-  margin-top: 4px;
+  margin-top: 3px;
   border: 1px solid #e5c477;
   background: linear-gradient(135deg, #d5ad55, #98702c);
   color: #101710;
@@ -106,20 +107,33 @@
 
 @media (max-width: 600px) {
   .welcome {
-    min-height: 260px;
-    padding: 25px 20px;
+    min-height: 220px;
+    padding: 20px 16px;
   }
 
   .welcome-decoration {
     position: absolute;
     right: 12px;
-    bottom: 35px;
+    bottom: 25px;
     opacity: 0.55;
     font-size: 35px;
   }
 
   .welcome-content {
     max-width: 100%;
+  }
+
+  .welcome-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  .welcome-content h2 {
+    font-size: 27px;
+  }
+
+  .welcome-content p {
+    font-size: 13px;
   }
 
   .brand-area p {

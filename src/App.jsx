@@ -1033,7 +1033,7 @@ async function sendNotification(e) {
       return
     }
 
-    if (isCorrectScore && !/^\\d+-\\d+$/.test(selection)) {
+    if (isCorrectScore && !/^\d+-\d+$/.test(selection)) {
       setMessage('Correct Score must be entered like 2-1 or 1-0.')
       return
     }

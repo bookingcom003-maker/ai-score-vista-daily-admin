@@ -1300,30 +1300,30 @@ async function sendNotification(e) {
   // --------------------------------------------------
   // DISPLAY HELPERS
   // --------------------------------------------------
+  
+const isCorrectScore =
+  form.market_type.trim().toLowerCase() === 'correct score'
 
-  const isCorrectScore =
-    form.market_type.trim().toLowerCase() === 'correct score'
+const isPremiumCorrectScore =
+  premiumForm.prediction_type === 'CORRECT_SCORE'
 
-  const isPremiumCorrectScore =
-    premiumForm.prediction_type === 'CORRECT_SCORE'
+const isPremiumMember =
+  profile?.access_status === 'approved' &&
+  profile?.membership_started_at &&
+  profile?.membership_expires_at &&
+  new Date(profile.membership_started_at) <= new Date() &&
+  new Date(profile.membership_expires_at) > new Date()
 
-  const isPremiumMember =
-    profile?.access_status === 'approved' &&
-    profile?.membership_started_at &&
-    profile?.membership_expires_at &&
-    new Date(profile.membership_started_at) <= new Date() &&
-    new Date(profile.membership_expires_at) > new Date()
+const visibleDailyPredictions = predictions.filter(
+  match => match.match_date >= getSevenDaysAgo()
+)
 
-  const visibleDailyPredictions = predictions.filter(
-    match => match.match_date >= getSevenDaysAgo()
-  )
-
-  const publicHistory = premiumPredictions.filter(
-    match =>
-      settledStatuses.includes(match.status) &&
-      match.match_date <= today()
-  )
-
+const publicHistory = premiumPredictions.filter(
+  match =>
+    settledStatuses.includes(match.status) &&
+    match.match_date >= getOneMonthAgo() &&
+    match.match_date <= today()
+)
 
 function openPage(page) {
   setMessage('')

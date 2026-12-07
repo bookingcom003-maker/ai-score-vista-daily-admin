@@ -609,20 +609,20 @@ body {
 /* Prominent Telegram Channel Button */
 .telegram-channel-button {
   display: block;
-  width: 100%;
-  max-width: 420px;
-  margin: 25px auto 10px;
-  padding: 17px 20px;
+  width: 85%;
+  max-width: 300px;
+  margin: 16px auto 8px;
+  padding: 10px 14px;
   background: #0088cc;
   color: #ffffff !important;
   text-align: center;
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: 0.7px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
   text-decoration: none;
   border: 2px solid #29a9e8;
-  border-radius: 12px;
-  box-shadow: 0 5px 18px rgba(0, 136, 204, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 136, 204, 0.3);
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -630,8 +630,9 @@ body {
 .telegram-channel-button:hover {
   background: #0077b5;
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 136, 204, 0.5);
+  box-shadow: 0 6px 16px rgba(0, 136, 204, 0.4);
 }
+
 /* Home Page Daily Analysis Button */
 
 /* Home Page Daily Analysis Button */

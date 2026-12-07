@@ -862,12 +862,13 @@ body {
 }
 .match-heading {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .match-heading span:last-child {
+  order: -1;
   text-align: right;
-  white-space: nowrap;
+  width: 100%;
 }

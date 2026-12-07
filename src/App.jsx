@@ -2231,9 +2231,7 @@ const dismissNotification = () => {
                 <article className="match-card" key={match.id}>
                   <div className="match-heading">
                     <span>{match.league}</span>
-                    <span>
-                      {match.match_date} · Match {match.match_number}
-                    </span>
+                    <span>{match.match_date}</span>
                   </div>
 
                   <h3>{match.home_team} vs {match.away_team}</h3>

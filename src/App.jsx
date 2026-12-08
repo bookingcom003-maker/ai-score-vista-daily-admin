@@ -612,6 +612,52 @@ useEffect(() => {
     setBusy(false)
   }
   
+async function deleteAccount() {
+  const confirmed = window.confirm(
+    'Are you sure you want to permanently delete your AI SCORE VISTA account? This cannot be undone.'
+  )
+
+  if (!confirmed) return
+
+  setBusy(true)
+  setMessage('')
+
+  const { data, error } = await supabase.functions.invoke(
+    'delete-account',
+    { method: 'POST' }
+  )
+
+  if (error || !data?.success) {
+    setMessage(
+      'Account deletion failed: ' +
+      (error?.message || data?.error || 'Please contact support.')
+    )
+    setBusy(false)
+    return
+  }
+
+  await supabase.auth.signOut({ scope: 'local' })
+
+  setSession(null)
+  setProfile(null)
+  setPremiumRequest(null)
+  setIsFullAdmin(false)
+  setIsDailyAdmin(false)
+  setAdminMode(false)
+  setPredictions([])
+  setPremiumPredictions([])
+  setPremiumMemberPredictions([])
+  setPremiumRequests([])
+  setActivePage('home')
+  setMessage('Your account has been permanently deleted.')
+
+  setBusy(false)
+
+  if (window.location.pathname === '/admin') {
+    window.location.assign('/')
+  }
+}
+
 async function logout() {
   setBusy(true)
 
@@ -1657,8 +1703,8 @@ const dismissNotification = () => {
           {message}
         </div>
       )}
-
-      {/* HOME */}
+   
+{/* HOME */}
 
 {activePage === 'home' && (
   <div className="home-page">
@@ -1705,6 +1751,24 @@ const dismissNotification = () => {
         VIEW PREMIUM ANALYSIS
       </button>
     </section>
+
+    {session && (
+      <section className="panel">
+        <h2>Delete Account</h2>
+        <p>
+          You can permanently delete your AI SCORE VISTA account
+          and associated account information.
+        </p>
+
+        <button
+          className="refresh"
+          onClick={deleteAccount}
+          disabled={busy}
+        >
+          {busy ? 'PROCESSING...' : 'DELETE MY ACCOUNT'}
+        </button>
+      </section>
+    )}
 
   </div>
 )}

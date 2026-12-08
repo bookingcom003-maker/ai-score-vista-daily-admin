@@ -1376,6 +1376,57 @@ async function sendNotification(e) {
     setBusy(false)
   }
 
+  async function adminDeleteUserAccount(request) {
+    if (!isFullAdmin) {
+      setMessage('Only full administrators can delete user accounts.')
+      return
+    }
+
+    if (!request?.user_id) {
+      setMessage('This application has no valid user account ID.')
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Permanently delete the account belonging to ${request.full_name || 'this user'}? This action cannot be undone.`
+    )
+
+    if (!confirmed) return
+
+    setBusy(true)
+    setMessage('')
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'admin-delete-account',
+        {
+          method: 'POST',
+          body: {
+            target_user_id: request.user_id
+          }
+        }
+      )
+
+      if (error || !data?.success) {
+        setMessage(
+          'Account deletion failed: ' +
+          (error?.message || data?.error || 'Please contact support.')
+        )
+        return
+      }
+
+      setMessage('User account deleted successfully.')
+      await loadPremiumRequests(true)
+    } catch (error) {
+      setMessage(
+        'Account deletion failed: ' +
+        (error?.message || 'Please contact support.')
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
   // --------------------------------------------------
   // DISPLAY HELPERS
   // --------------------------------------------------

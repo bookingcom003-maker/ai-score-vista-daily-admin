@@ -128,8 +128,12 @@ const [notificationError, setNotificationError] = useState('')
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 
-  const [activePage, setActivePage] = useState(
-  window.location.pathname === '/admin' ? 'admin' : 'home'
+ const [activePage, setActivePage] = useState(
+  window.location.pathname === '/admin'
+    ? 'admin'
+    : window.location.pathname === '/delete-account'
+    ? 'delete-account'
+    : 'home'
 )
     const isAdminRoute = window.location.pathname === '/admin'
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -1773,6 +1777,59 @@ const dismissNotification = () => {
   </div>
 )}
 
+{/* PUBLIC ACCOUNT DELETION PAGE */}
+
+{activePage === 'delete-account' && (
+  <div className="home-page">
+    <section className="panel">
+      <h2>Delete Your AI SCORE VISTA Account</h2>
+
+      <p>
+        We respect your privacy. You can request permanent deletion
+        of your AI SCORE VISTA account and associated personal data.
+      </p>
+
+      <h3>How to delete your account</h3>
+
+      <p>
+        If you can access your account, open AI SCORE VISTA,
+        sign in, go to the Home page and select DELETE MY ACCOUNT.
+        Follow the confirmation prompt to complete the process.
+      </p>
+
+      <h3>Can't access your account?</h3>
+
+      <p>
+        Send an account deletion request to:
+      </p>
+
+      <p>
+        <strong>aiscorevista@gmail.com</strong>
+      </p>
+
+      <p>
+        Use the subject line ACCOUNT DELETION REQUEST and include
+        the email address registered to your AI SCORE VISTA account.
+        We may ask you to verify account ownership before processing
+        the request.
+      </p>
+
+      <h3>Data deletion</h3>
+
+      <p>
+        Account deletion removes your account profile, membership
+        application and account-related records. Published football
+        analysis and public announcements may be retained because
+        they are not personal account records.
+      </p>
+
+      <p>
+        For privacy questions, contact aiscorevista@gmail.com.
+      </p>
+    </section>
+  </div>
+)}
+
 {/* DAILY ANALYSIS - PUBLIC AND ADMIN */}
 
   {(activePage === 'daily' ||
@@ -2975,7 +3032,7 @@ const dismissNotification = () => {
       </a>
 
       <a
-        href="mailto:booking.com003@gmail.com"
+        href="mailto:aiscorevista@gmail.com"
         className="support-button email"
       >
         ✉ SEND AN EMAIL

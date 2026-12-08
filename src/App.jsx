@@ -3638,13 +3638,20 @@ const dismissNotification = () => {
   </section>
 )}
 
-      {/* ADMIN ACCESS SHORTCUT */}
+    {/* PUBLIC FOOTER */}
 
-      {!isAdminRoute && (
+{!isAdminRoute && (
   <footer className="panel" style={{ marginTop: '24px' }}>
     <p className="hint">
       AI SCORE VISTA · Football Analysis and Insights
     </p>
+
+    <button
+      className="refresh"
+      onClick={() => openPage('privacy-policy')}
+    >
+      PRIVACY POLICY
+    </button>
   </footer>
 )}
 

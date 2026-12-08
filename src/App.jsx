@@ -3092,7 +3092,15 @@ const dismissNotification = () => {
                     {request.admin_note && (
                       <p>Admin note: {request.admin_note}</p>
                     )}
-
+                    <div className="result-editor">
+                      <button
+                        className="refresh"
+                        onClick={() => adminDeleteUserAccount(request)}
+                        disabled={busy || !request.user_id}
+                      >
+                        DELETE USER ACCOUNT
+                      </button>
+                    </div>
                     {request.status === 'pending' && (
                       <div className="result-editor">
                         <button

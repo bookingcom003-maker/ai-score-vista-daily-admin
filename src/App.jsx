@@ -128,13 +128,16 @@ const [notificationError, setNotificationError] = useState('')
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 
- const [activePage, setActivePage] = useState(
+const [activePage, setActivePage] = useState(
   window.location.pathname === '/admin'
     ? 'admin'
     : window.location.pathname === '/delete-account'
     ? 'delete-account'
+    : window.location.pathname === '/privacy-policy'
+    ? 'privacy-policy'
     : 'home'
 )
+
     const isAdminRoute = window.location.pathname === '/admin'
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [selectedSection, setSelectedSection] = useState('home')

@@ -1932,6 +1932,14 @@ const dismissNotification = () => {
       <p>
         <strong>aiscorevista@gmail.com</strong>
       </p>
+      
+<button
+  className="refresh"
+  onClick={() => openPage('home')}
+>
+  CLOSE PRIVACY POLICY
+</button>
+
     </section>
   </div>
 )}

@@ -619,6 +619,7 @@ useEffect(() => {
     setBusy(false)
   }
   
+
 async function deleteAccount() {
   const confirmed = window.confirm(
     'Are you sure you want to permanently delete your AI SCORE VISTA account? This cannot be undone.'
@@ -629,39 +630,58 @@ async function deleteAccount() {
   setBusy(true)
   setMessage('')
 
-  const { data, error } = await supabase.functions.invoke(
-    'delete-account',
-    { method: 'POST' }
-  )
+  try {
+    const visitorId = localStorage.getItem(
+      'ai_score_vista_visitor_id'
+    )
 
-  if (error || !data?.success) {
+    const { data, error } = await supabase.functions.invoke(
+      'delete-account',
+      {
+        method: 'POST',
+        body: {
+          visitor_id: visitorId
+        }
+      }
+    )
+
+    if (error || !data?.success) {
+      setMessage(
+        'Account deletion failed: ' +
+        (error?.message || data?.error || 'Please contact support.')
+      )
+      setBusy(false)
+      return
+    }
+
+    // Clear the saved visitor ID only after successful deletion
+    localStorage.removeItem('ai_score_vista_visitor_id')
+
+    await supabase.auth.signOut({ scope: 'local' })
+
+    setSession(null)
+    setProfile(null)
+    setPremiumRequest(null)
+    setIsFullAdmin(false)
+    setIsDailyAdmin(false)
+    setAdminMode(false)
+    setPredictions([])
+    setPremiumPredictions([])
+    setPremiumMemberPredictions([])
+    setPremiumRequests([])
+    setActivePage('home')
+    setMessage('Your account and associated records have been permanently deleted.')
+
+    if (window.location.pathname === '/admin') {
+      window.location.assign('/')
+    }
+  } catch (error) {
     setMessage(
       'Account deletion failed: ' +
-      (error?.message || data?.error || 'Please contact support.')
+      (error?.message || 'Please contact support.')
     )
+  } finally {
     setBusy(false)
-    return
-  }
-
-  await supabase.auth.signOut({ scope: 'local' })
-
-  setSession(null)
-  setProfile(null)
-  setPremiumRequest(null)
-  setIsFullAdmin(false)
-  setIsDailyAdmin(false)
-  setAdminMode(false)
-  setPredictions([])
-  setPremiumPredictions([])
-  setPremiumMemberPredictions([])
-  setPremiumRequests([])
-  setActivePage('home')
-  setMessage('Your account has been permanently deleted.')
-
-  setBusy(false)
-
-  if (window.location.pathname === '/admin') {
-    window.location.assign('/')
   }
 }
 

@@ -1384,8 +1384,15 @@ const publicHistory = premiumPredictions.filter(
     match.match_date <= today()
 )
 
+
 function openPage(page) {
   setMessage('')
+
+  if (page === 'privacy-policy') {
+    window.history.pushState({}, '', '/privacy-policy')
+  } else if (window.location.pathname === '/privacy-policy') {
+    window.history.pushState({}, '', '/')
+  }
 
   if (isAdminRoute) {
     if (page === 'admin') {
@@ -1429,6 +1436,7 @@ function openPage(page) {
     loadStatistics()
   }
 }
+
   // --------------------------------------------------
   // LOADING SCREEN
   // --------------------------------------------------
@@ -1777,6 +1785,154 @@ const dismissNotification = () => {
       </section>
     )}
 
+  </div>
+)}
+
+{/* PRIVACY POLICY PAGE */}
+
+{activePage === 'privacy-policy' && (
+  <div className="home-page">
+    <section className="panel">
+      <h2>Privacy Policy</h2>
+
+      <p>
+        <strong>AI SCORE VISTA</strong>
+      </p>
+
+      <p>
+        Your privacy matters to us. This Privacy Policy explains
+        what information AI SCORE VISTA collects, how we use it,
+        and the choices available to you when using our football
+        analysis platform.
+      </p>
+
+      <h3>1. Information We Collect</h3>
+
+      <p>
+        When you create an account, we may collect your full name
+        and email address. Authentication information, including
+        your password, is managed through our authentication
+        service.
+      </p>
+
+      <p>
+        We may also collect account profile details, Premium
+        membership applications, membership plan information,
+        and records relating to your use of the application.
+      </p>
+
+      <h3>2. How We Use Your Information</h3>
+
+      <p>
+        We use collected information to:
+      </p>
+
+      <ul>
+        <li>Create and manage user accounts.</li>
+        <li>Verify email addresses and authenticate users.</li>
+        <li>Review Premium membership applications.</li>
+        <li>Provide application features and user support.</li>
+        <li>Maintain application security and functionality.</li>
+        <li>Understand general application usage.</li>
+      </ul>
+
+      <h3>3. Application Usage Information</h3>
+
+      <p>
+        We may collect visit records and anonymous visitor
+        identifiers to understand application usage and produce
+        visitor statistics.
+      </p>
+
+      <h3>4. Data Storage and Service Providers</h3>
+
+      <p>
+        AI SCORE VISTA uses third-party technology services
+        to host the application, manage authentication and
+        store application data. These providers process
+        information as necessary to support the service.
+      </p>
+
+      <h3>5. Data Protection</h3>
+
+      <p>
+        We take reasonable steps to protect information against
+        unauthorised access, alteration, disclosure or loss.
+        However, no internet-based service can guarantee
+        absolute security.
+      </p>
+
+      <h3>6. Data Retention</h3>
+
+      <p>
+        We retain personal information for as long as reasonably
+        necessary to provide the service, maintain account
+        records and meet applicable legal or security
+        requirements.
+      </p>
+
+      <h3>7. Your Privacy Choices</h3>
+
+      <p>
+        You may request access to, correction of, or deletion
+        of your account information by contacting our support
+        team.
+      </p>
+
+      <h3>8. Account Deletion</h3>
+
+      <p>
+        You can permanently delete your AI SCORE VISTA account
+        from the Home page after signing in by selecting
+        DELETE MY ACCOUNT and confirming your request.
+      </p>
+
+      <p>
+        If you cannot access your account, email:
+      </p>
+
+      <p>
+        <strong>aiscorevista@gmail.com</strong>
+      </p>
+
+      <p>
+        Use the subject line ACCOUNT DELETION REQUEST and include
+        your registered email address. We may request verification
+        to confirm that you own the account before processing
+        the request.
+      </p>
+
+      <p>
+        Account deletion removes the account information and
+        associated records covered by our deletion process.
+        Published football analysis and public announcements
+        may be retained because they are not personal account
+        records.
+      </p>
+
+      <h3>9. Changes to This Policy</h3>
+
+      <p>
+        We may update this Privacy Policy when our services
+        or privacy practices change. Any updated version will
+        be published on this page.
+      </p>
+
+      <h3>10. Contact Us</h3>
+
+      <p>
+        For privacy questions, data requests or account
+        deletion assistance, contact:
+      </p>
+
+      <p>
+        <strong>AI SCORE VISTA Support</strong>
+      </p>
+
+      <p>
+        <strong>aiscorevista@gmail.com</strong>
+      </p>
+    </section>
   </div>
 )}
 

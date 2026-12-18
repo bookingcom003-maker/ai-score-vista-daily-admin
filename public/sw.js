@@ -13,8 +13,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'AI SCORE VISTA'
   const options = {
     body: data.body || 'You have a new announcement.',
-    icon: '/1796049812241.jpg',
-    badge: '/1796049812241.jpg',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     data: {
       url: data.url || '/'
     },

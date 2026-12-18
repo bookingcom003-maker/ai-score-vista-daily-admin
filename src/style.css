@@ -24,15 +24,11 @@
 .brand-area .brand-icon {
   width: 52px;
   height: 52px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #d4ad55;
-  border-radius: 15px;
-  color: #f5d88b;
-  font-weight: 900;
-  font-size: 19px;
-  background: linear-gradient(145deg, #123e2d, #07130f);
-  box-shadow: 0 0 22px rgba(212, 173, 85, 0.15);
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+  border: 1px solid rgba(91, 255, 68, 0.45);
+  box-shadow: 0 0 22px rgba(91, 255, 68, 0.16);
 }
 
 /* WELCOME HERO */
@@ -275,11 +271,16 @@ body {
 }
 
 .brand-logo {
-  width: 54px;
-  height: 54px;
+  width: 132px;
+  height: 58px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
+  border-radius: 6px;
+}
+
+@media (max-width: 600px) {
+  .brand-logo { width: 104px; height: 50px; }
 }
 /* H2H RESULT COLOURS */
 

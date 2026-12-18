@@ -112,6 +112,17 @@ jobs:
           </adaptive-icon>
           EOF
 
+          # Remove Capacitor's unused default launcher artwork so it cannot be
+          # selected as a fallback by Android tooling or APK inspection apps.
+          rm -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
+          rm -f "$RES/drawable/ic_launcher_background.xml"
+
+          # Explicitly pin both Android launcher entry points to our branded icons.
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|android:icon="@[^"]*"|android:icon="@mipmap/ic_launcher"|' "$MANIFEST"
+          sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' "$MANIFEST"
+          grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
+
       - name: Build APK
         run: |
           cd android

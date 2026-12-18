@@ -137,7 +137,7 @@ jobs:
           # and decode strictly so a damaged or truncated secret fails with a clear message.
           ANDROID_KEYSTORE_BASE64="$ANDROID_KEYSTORE_BASE64" python3 - <<'PY'
           import base64, binascii, os, re, sys
-          value = re.sub(r"\\s+", "", os.environ["ANDROID_KEYSTORE_BASE64"])
+          value = re.sub(r"\s+", "", os.environ["ANDROID_KEYSTORE_BASE64"])
           value = value.strip('"\\'')
           value += "=" * ((4 - len(value) % 4) % 4)
           try:

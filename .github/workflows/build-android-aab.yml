@@ -133,7 +133,22 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
 
           KEYSTORE_PATH="$RUNNER_TEMP/ai-score-vista-upload-key.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          # Normalize line breaks/spaces from copied GitHub secrets, restore optional Base64 padding,
+          # and decode strictly so a damaged or truncated secret fails with a clear message.
+          ANDROID_KEYSTORE_BASE64="$ANDROID_KEYSTORE_BASE64" python3 - <<'PY'
+          import base64, binascii, os, re, sys
+          value = re.sub(r"\\s+", "", os.environ["ANDROID_KEYSTORE_BASE64"])
+          value = value.strip('"\\'')
+          value += "=" * ((4 - len(value) % 4) % 4)
+          try:
+              decoded = base64.b64decode(value, validate=True)
+          except (binascii.Error, ValueError):
+              sys.exit("ANDROID_KEYSTORE_BASE64 is not valid Base64. Recreate that secret from the exact .jks file; do not change the other three secrets.")
+          if not decoded:
+              sys.exit("ANDROID_KEYSTORE_BASE64 decoded to an empty file.")
+          with open(os.environ["RUNNER_TEMP"] + "/ai-score-vista-upload-key.jks", "wb") as output:
+              output.write(decoded)
+          PY
           test -s "$KEYSTORE_PATH"
 
           UNSIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"

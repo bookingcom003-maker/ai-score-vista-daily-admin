@@ -1516,7 +1516,7 @@ function openPage(page) {
   return (
     <div className="loading splash-screen">
       <img
-        src="/ai-score-vista-icon.jpg"
+        src="/ai-score-vista-icon.png"
         alt="AI SCORE VISTA App Icon"
         className="splash-logo"
       />
@@ -1538,7 +1538,7 @@ const dismissNotification = () => {
     return (
       <main className="login-page">
         <div className="login-card">
-          <img className="brand-icon" src="/ai-score-vista-icon.jpg" alt="AI SCORE VISTA" />
+          <img className="brand-icon" src="/ai-score-vista-icon.png" alt="AI SCORE VISTA" />
           <h1>AI SCORE VISTA</h1>
           <p>SET YOUR NEW PASSWORD</p>
 
@@ -1582,7 +1582,7 @@ const dismissNotification = () => {
     return (
       <main className="login-page">
         <div className="login-card">
-          <img className="brand-icon" src="/ai-score-vista-icon.jpg" alt="AI SCORE VISTA" />
+          <img className="brand-icon" src="/ai-score-vista-icon.png" alt="AI SCORE VISTA" />
           <h1>AI SCORE VISTA</h1>
           <p>VERIFY YOUR EMAIL ADDRESS</p>
 

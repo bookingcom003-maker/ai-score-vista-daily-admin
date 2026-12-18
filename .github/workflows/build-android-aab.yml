@@ -1,0 +1,128 @@
+name: Build AI SCORE VISTA AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Install project dependencies
+        run: |
+          npm install
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+
+      - name: Build web application
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Create Capacitor configuration
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.aiscorevista.app",
+            "appName": "AI SCORE VISTA",
+            "webDir": "dist"
+          }
+          EOF
+
+      - name: Generate and synchronize Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply official AI SCORE VISTA launcher icons
+        run: |
+          set -e
+          SOURCE="public/ai-score-vista-logo.jpg"
+          test -f "$SOURCE"
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
+
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${spec%%:*}"
+            size="${spec##*:}"
+            mkdir -p "$RES/mipmap-$density"
+            magick "$SOURCE" -auto-orient -thumbnail "$((size * 78 / 100))x$((size * 78 / 100))" \
+              -background "#03190F" -gravity center -extent "${size}x${size}" \
+              "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+          done
+
+          for spec in "mdpi:108" "hdpi:162" "xhdpi:216" "xxhdpi:324" "xxxhdpi:432"; do
+            density="${spec%%:*}"
+            size="${spec##*:}"
+            magick "$SOURCE" -auto-orient -thumbnail "$((size * 68 / 100))x$((size * 68 / 100))" \
+              -background none -gravity center -extent "${size}x${size}" \
+              "$RES/mipmap-$density/ic_launcher_foreground.png"
+          done
+
+          cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
+          <resources><color name="ic_launcher_background">#03190F</color></resources>
+          EOF
+
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher_round.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+
+          rm -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
+          rm -f "$RES/drawable/ic_launcher_background.xml"
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|android:icon="@[^"]*"|android:icon="@mipmap/ic_launcher"|' "$MANIFEST"
+          sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' "$MANIFEST"
+          grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
+
+      - name: Build Android App Bundle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-SCORE-VISTA-AAB-UNSIGNED
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30

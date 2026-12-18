@@ -138,7 +138,6 @@ jobs:
           ANDROID_KEYSTORE_BASE64="$ANDROID_KEYSTORE_BASE64" python3 - <<'PY'
           import base64, binascii, os, re, sys
           value = re.sub(r"\s+", "", os.environ["ANDROID_KEYSTORE_BASE64"])
-          value = value.strip('"\\'')
           value += "=" * ((4 - len(value) % 4) % 4)
           try:
               decoded = base64.b64decode(value, validate=True)

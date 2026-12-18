@@ -98,6 +98,40 @@ jobs:
           print("SUCCESS: Android minimum SDK is set to 24")
           PY
 
+      - name: Set Android version code to 2
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/build.gradle")
+          if not path.is_file():
+              raise SystemExit("ERROR: android/app/build.gradle not found")
+
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r"(?m)^(\s*versionCode\s+)\d+(\s*)$",
+              r"\g<1>2\g<2>",
+              content
+          )
+
+          if count != 1:
+              raise SystemExit(
+                  f"ERROR: Expected exactly one versionCode assignment; found {count}"
+              )
+
+          path.write_text(updated, encoding="utf-8")
+
+          if not re.search(r"(?m)^\s*versionCode\s+2\s*$", updated):
+              raise SystemExit("ERROR: versionCode 2 verification failed")
+
+          if re.search(r"(?m)^\s*versionCode\s+1\s*$", updated):
+              raise SystemExit("ERROR: Old versionCode 1 is still present")
+
+          print("SUCCESS: Android version code is now 2")
+          PY
+
       - name: Apply official AI SCORE VISTA launcher icons
         run: |
           set -euo pipefail
@@ -246,15 +280,25 @@ jobs:
 
           echo "SUCCESS: AAB signature verified"
 
-      - name: Verify final AAB and Android minimum SDK
+      - name: Verify final AAB, SDK and version code
         run: |
           set -euo pipefail
           AAB="android/app/build/outputs/bundle/release/app-release.aab"
           test -s "$AAB"
+
           grep -Eq '^[[:space:]]*minSdkVersion[[:space:]]*=[[:space:]]*24[[:space:]]*$' \
             android/variables.gradle
+
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]+2[[:space:]]*$' \
+            android/app/build.gradle
+
+          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+1[[:space:]]*$' android/app/build.gradle; then
+            echo "ERROR: Old Android version code 1 is still present"
+            exit 1
+          fi
+
           jarsigner -verify "$AAB" >/dev/null
-          echo "SUCCESS: Signed AAB exists and Android minimum SDK is 24"
+          echo "SUCCESS: Signed AAB verified; minSdkVersion=24 and versionCode=2"
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4

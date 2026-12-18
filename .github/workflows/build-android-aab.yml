@@ -61,7 +61,34 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Set Android minimum SDK to 24
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          path = Path("android/variables.gradle")
+          if not path.exists():
+              raise SystemExit("ERROR: android/variables.gradle not found")
+
+          content = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^(\s*minSdkVersion\s*=\s*)\d+',
+              r'\g<1>24',
+              content
+          )
+
+          if count != 1:
+              raise SystemExit(f"ERROR: Expected one minSdkVersion setting, found {count}")
+
+          path.write_text(updated)
+
+          if not re.search(r'(?m)^\s*minSdkVersion\s*=\s*24\s*$', updated):
+              raise SystemExit("ERROR: minSdkVersion 24 verification failed")
+
+          print("SUCCESS: Android minimum SDK is now 24")
+          PY
       - name: Apply official AI SCORE VISTA launcher icons
         run: |
           set -e

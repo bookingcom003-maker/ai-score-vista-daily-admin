@@ -61,6 +61,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
       - name: Set Android minimum SDK to 24
         run: |
           set -euo pipefail
@@ -69,31 +70,40 @@ jobs:
           import re
 
           path = Path("android/variables.gradle")
-          if not path.exists():
+          if not path.is_file():
               raise SystemExit("ERROR: android/variables.gradle not found")
 
-          content = path.read_text()
+          content = path.read_text(encoding="utf-8")
           updated, count = re.subn(
-              r'(?m)^(\s*minSdkVersion\s*=\s*)\d+',
-              r'\g<1>24',
+              r"(?m)^(\s*minSdkVersion\s*=\s*)\d+(\s*)$",
+              r"\g<1>24\g<2>",
               content
           )
 
           if count != 1:
-              raise SystemExit(f"ERROR: Expected one minSdkVersion setting, found {count}")
+              raise SystemExit(
+                  f"ERROR: Expected exactly one minSdkVersion assignment in "
+                  f"android/variables.gradle; found {count}"
+              )
 
-          path.write_text(updated)
+          path.write_text(updated, encoding="utf-8")
 
-          if not re.search(r'(?m)^\s*minSdkVersion\s*=\s*24\s*$', updated):
+          verified = re.search(
+              r"(?m)^\s*minSdkVersion\s*=\s*24\s*$",
+              path.read_text(encoding="utf-8")
+          )
+          if not verified:
               raise SystemExit("ERROR: minSdkVersion 24 verification failed")
 
-          print("SUCCESS: Android minimum SDK is now 24")
+          print("SUCCESS: Android minimum SDK is set to 24")
           PY
+
       - name: Apply official AI SCORE VISTA launcher icons
         run: |
-          set -e
+          set -euo pipefail
           SOURCE="public/ai-score-vista-logo.jpg"
-          test -f "$SOURCE"
+          test -f "$SOURCE" || { echo "ERROR: Official logo not found at $SOURCE"; exit 1; }
+
           RES="android/app/src/main/res"
           mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
 
@@ -101,22 +111,27 @@ jobs:
             density="${spec%%:*}"
             size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            magick "$SOURCE" -auto-orient -thumbnail "$((size * 78 / 100))x$((size * 78 / 100))" \
+            magick "$SOURCE" -auto-orient \
+              -thumbnail "$((size * 78 / 100))x$((size * 78 / 100))" \
               -background "#03190F" -gravity center -extent "${size}x${size}" \
               "$RES/mipmap-$density/ic_launcher.png"
-            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" \
+              "$RES/mipmap-$density/ic_launcher_round.png"
           done
 
           for spec in "mdpi:108" "hdpi:162" "xhdpi:216" "xxhdpi:324" "xxxhdpi:432"; do
             density="${spec%%:*}"
             size="${spec##*:}"
-            magick "$SOURCE" -auto-orient -thumbnail "$((size * 68 / 100))x$((size * 68 / 100))" \
+            magick "$SOURCE" -auto-orient \
+              -thumbnail "$((size * 68 / 100))x$((size * 68 / 100))" \
               -background none -gravity center -extent "${size}x${size}" \
               "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
 
           cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
-          <resources><color name="ic_launcher_background">#03190F</color></resources>
+          <resources>
+              <color name="ic_launcher_background">#03190F</color>
+          </resources>
           EOF
 
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
@@ -135,13 +150,20 @@ jobs:
 
           rm -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
           rm -f "$RES/drawable/ic_launcher_background.xml"
+
           MANIFEST="android/app/src/main/AndroidManifest.xml"
+          test -f "$MANIFEST" || { echo "ERROR: AndroidManifest.xml not found"; exit 1; }
+
           sed -i 's|android:icon="@[^"]*"|android:icon="@mipmap/ic_launcher"|' "$MANIFEST"
           sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' "$MANIFEST"
+
           grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' "$MANIFEST"
+          echo "SUCCESS: Official AI SCORE VISTA launcher icons applied"
 
       - name: Build unsigned Android App Bundle
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew bundleRelease
@@ -154,39 +176,85 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
-          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
-          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
+
+          test -n "$ANDROID_KEYSTORE_BASE64" || {
+            echo "ERROR: Missing ANDROID_KEYSTORE_BASE64 repository secret"
+            exit 1
+          }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || {
+            echo "ERROR: Missing ANDROID_KEYSTORE_PASSWORD repository secret"
+            exit 1
+          }
+          test -n "$ANDROID_KEY_ALIAS" || {
+            echo "ERROR: Missing ANDROID_KEY_ALIAS repository secret"
+            exit 1
+          }
+          test -n "$ANDROID_KEY_PASSWORD" || {
+            echo "ERROR: Missing ANDROID_KEY_PASSWORD repository secret"
+            exit 1
+          }
 
           KEYSTORE_PATH="$RUNNER_TEMP/ai-score-vista-upload-key.jks"
-          # Normalize line breaks/spaces from copied GitHub secrets, restore optional Base64 padding,
-          # and decode strictly so a damaged or truncated secret fails with a clear message.
-          ANDROID_KEYSTORE_BASE64="$ANDROID_KEYSTORE_BASE64" python3 - <<'PY'
-          import base64, binascii, os, re, sys
+
+          ANDROID_KEYSTORE_BASE64="$ANDROID_KEYSTORE_BASE64" \
+          KEYSTORE_PATH="$KEYSTORE_PATH" python3 - <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          import sys
+
           value = re.sub(r"\s+", "", os.environ["ANDROID_KEYSTORE_BASE64"])
           value += "=" * ((4 - len(value) % 4) % 4)
+
           try:
               decoded = base64.b64decode(value, validate=True)
           except (binascii.Error, ValueError):
-              sys.exit("ANDROID_KEYSTORE_BASE64 is not valid Base64. Recreate that secret from the exact .jks file; do not change the other three secrets.")
+              sys.exit(
+                  "ERROR: ANDROID_KEYSTORE_BASE64 is invalid. Recreate this "
+                  "GitHub secret from the exact existing .jks file."
+              )
+
           if not decoded:
-              sys.exit("ANDROID_KEYSTORE_BASE64 decoded to an empty file.")
-          with open(os.environ["RUNNER_TEMP"] + "/ai-score-vista-upload-key.jks", "wb") as output:
+              sys.exit("ERROR: ANDROID_KEYSTORE_BASE64 decoded to an empty file.")
+
+          with open(os.environ["KEYSTORE_PATH"], "wb") as output:
               output.write(decoded)
           PY
-          test -s "$KEYSTORE_PATH"
+
+          test -s "$KEYSTORE_PATH" || {
+            echo "ERROR: Decoded keystore file is missing or empty"
+            exit 1
+          }
 
           UNSIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
           SIGNED_AAB="android/app/build/outputs/bundle/release/AI-SCORE-VISTA-release-signed.aab"
+
+          test -s "$UNSIGNED_AAB" || {
+            echo "ERROR: Unsigned AAB was not generated"
+            exit 1
+          }
+
           jarsigner -keystore "$KEYSTORE_PATH" \
             -storepass "$ANDROID_KEYSTORE_PASSWORD" \
             -keypass "$ANDROID_KEY_PASSWORD" \
             -signedjar "$SIGNED_AAB" "$UNSIGNED_AAB" "$ANDROID_KEY_ALIAS"
+
           jarsigner -verify -verbose -certs "$SIGNED_AAB" >/dev/null
           mv "$SIGNED_AAB" "$UNSIGNED_AAB"
           rm -f "$KEYSTORE_PATH"
-          echo "AAB signature verified successfully."
+
+          echo "SUCCESS: AAB signature verified"
+
+      - name: Verify final AAB and Android minimum SDK
+        run: |
+          set -euo pipefail
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          grep -Eq '^[[:space:]]*minSdkVersion[[:space:]]*=[[:space:]]*24[[:space:]]*$' \
+            android/variables.gradle
+          jarsigner -verify "$AAB" >/dev/null
+          echo "SUCCESS: Signed AAB exists and Android minimum SDK is 24"
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4

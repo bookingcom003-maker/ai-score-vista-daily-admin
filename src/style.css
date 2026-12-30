@@ -881,3 +881,23 @@ body {
 .daily-view-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
 .daily-view-tabs button{flex:1;min-width:145px;padding:12px 14px;border:1px solid rgba(212,173,85,.45);border-radius:10px;background:#123b2b;color:#fff;font-weight:800;cursor:pointer}
 .daily-view-tabs button.active{background:linear-gradient(135deg,#d5ad55,#a77b31);color:#07130f;border-color:#f0d28a}
+
+
+/* Daily Analysis presentation refinement */
+#daily-section { max-width: 1080px; margin-inline: auto; }
+#daily-section .daily-view-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 22px; }
+#daily-section .daily-view-tabs button { min-height: 62px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; font-size: 15px; letter-spacing: .4px; }
+#daily-section .daily-view-tabs button small { color: inherit; opacity: .85; font-size: 12px; }
+#daily-section .match-card { padding: clamp(16px, 2.4vw, 24px); border: 1px solid rgba(212,173,85,.28); border-radius: 16px; background: linear-gradient(145deg, rgba(10,45,31,.96), rgba(5,20,15,.98)); box-shadow: 0 8px 24px rgba(0,0,0,.22); margin: 14px 0; }
+#daily-section .match-card h3 { font-size: clamp(17px, 2.1vw, 21px); line-height: 1.35; margin: 12px 0; }
+#daily-section .daily-odds { display: inline-flex; padding: 7px 12px; border: 1px solid rgba(212,173,85,.35); border-radius: 8px; color: #f0d28a; font-weight: 800; }
+#daily-section .daily-h2h-panel { margin-top: 16px; padding: 14px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); }
+#daily-section .daily-h2h-panel h4 { margin: 0 0 12px; color: #e8c878; font-size: 14px; }
+#daily-section .daily-h2h-panel .history-forms { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+#daily-section .daily-h2h-team > strong { display:block; margin-bottom: 6px; font-size: 13px; }
+#daily-section .daily-h2h-summary { display:flex; gap:12px; flex-wrap:wrap; margin: 7px 0 0; font-size: 12px; font-weight: 800; }
+#daily-section .daily-h2h-summary span { padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,.07); }
+@media (max-width: 600px) {
+  #daily-section .daily-h2h-panel .history-forms { grid-template-columns: 1fr; }
+  #daily-section .daily-view-tabs button { min-width: 0; }
+}

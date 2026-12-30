@@ -916,7 +916,6 @@ async function sendNotification(e) {
       .from('daily_predictions')
       .select('id', { count: 'exact', head: true })
        .eq('match_date', form.match_date)
-      .eq('source', 'manual')
 
     if (countError) {
       setMessage('Could not verify the daily prediction limit: ' + countError.message)
@@ -935,7 +934,6 @@ async function sendNotification(e) {
       .select('id')
       .eq('match_date', form.match_date)
       .eq('match_number', matchNumber)
-      .eq('source', 'manual')
       .maybeSingle()
 
     if (existingError) {

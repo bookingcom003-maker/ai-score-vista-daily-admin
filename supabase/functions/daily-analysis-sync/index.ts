@@ -103,9 +103,9 @@ Deno.serve(async (req: Request) => {
         const short = f.fixture?.status?.short;
         return f.fixture?.id && ["NS", "TBD"].includes(short) && f.teams?.home?.name && f.teams?.away?.name;
       }).sort((a: any, b: any) => Number(a.fixture.timestamp) - Number(b.fixture.timestamp)).slice(0, 18);
-      const { data: existingApi, error: existingError } = await supabase.from("daily_predictions").select("api_fixture_id,match_number,home_team,away_team").eq("match_date", date).eq("source", "api_football");
+      const { data: existingApi, error: existingError } = await supabase.from("daily_predictions").select("api_fixture_id,match_number,home_team,away_team,source").eq("match_date", date);
       if (existingError) throw existingError;
-      const knownIds = new Set((existingApi || []).map((r: any) => Number(r.api_fixture_id)));
+      const knownIds = new Set((existingApi || []).filter((r: any) => r.source === "api_football" && r.api_fixture_id != null).map((r: any) => Number(r.api_fixture_id)));
       const occupied = new Set((existingApi || []).map((r: any) => Number(r.match_number)));
       const { data: manualRows, error: manualError } = await supabase.from("daily_predictions").select("home_team,away_team").eq("match_date", date).eq("source", "manual");
       if (manualError) throw manualError;

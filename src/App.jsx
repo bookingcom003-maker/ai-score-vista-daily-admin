@@ -25,22 +25,16 @@ const today = () => {
 }
 
 const getSevenDaysAgo = () => {
-  const date = new Date()
-  date.setDate(date.getDate() - 6)
-
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).formatToParts(date)
-
-  const values = {}
-  parts.forEach(part => {
-    values[part.type] = part.value
-  })
-
-  return `${values.year}-${values.month}-${values.day}`
+  }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  const lagosToday = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)))
+  lagosToday.setUTCDate(lagosToday.getUTCDate() - 6)
+  return lagosToday.toISOString().slice(0, 10)
 }
 
 const getOneMonthAgo = () => {
@@ -2443,6 +2437,11 @@ const dismissNotification = () => {
 
                 <div className="daily-h2h-panel">
                   <h4>Head-to-Head · Last 5 Meetings</h4>
+                  <div className="daily-h2h-legend" aria-label="Head-to-head result key">
+                    <span><strong className="result W">W</strong> WON - (W)</span>
+                    <span><strong className="result D">D</strong> DRAW - (D)</span>
+                    <span><strong className="result L">L</strong> LOST - (L)</span>
+                  </div>
                   <div className="history-forms">
                     {[{name: match.home_team, results: match.home_form || []}, {name: match.away_team, results: match.away_form || []}].map((team, teamIndex) => {
                       const totals = team.results.reduce((acc, result) => {
@@ -2454,15 +2453,20 @@ const dismissNotification = () => {
                       return (
                         <div key={teamIndex} className="daily-h2h-team">
                           <strong>{team.name}</strong>
-                          <div className="result-row">
-                            {team.results.map((result, index) => (
-                              <span className={'result ' + result} key={index}>{result}</span>
-                            ))}
+                          <div className="result-row" aria-label={team.name + ' head-to-head results'}>
+                            {team.results.map((result, index) => {
+                              const outcome = result === 'W' ? 'WON' : result === 'D' ? 'DRAW' : result === 'L' ? 'LOST' : 'UNKNOWN';
+                              return (
+                                <span className={'result ' + result} key={index} title={outcome} aria-label={outcome + ' (' + result + ')'}>
+                                  {result}
+                                </span>
+                              );
+                            })}
                           </div>
                           <p className="daily-h2h-summary">
-                            <span>W {totals.wins}</span>
-                            <span>D {totals.draws}</span>
-                            <span>L {totals.losses}</span>
+                            <span>WON {totals.wins}</span>
+                            <span>DRAW {totals.draws}</span>
+                            <span>LOST {totals.losses}</span>
                           </p>
                         </div>
                       );

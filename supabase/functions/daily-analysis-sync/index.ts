@@ -65,7 +65,7 @@ function readOdds(response: any[]) {
 }
 async function getHeadToHeadForms(homeTeamId: number, awayTeamId: number) {
   try {
-    const meetings = await api(`/fixtures/headtohead?h2h=${homeTeamId}-${awayTeamId}&last=5&timezone=Africa%2FLagos`);
+    const meetings = await api(`/fixtures/headtohead?h2h=${homeTeamId}-${awayTeamId}&last=20&timezone=Africa%2FLagos`);
     const completed = meetings
       .filter((meeting: any) => allowedStatuses.has(meeting.fixture?.status?.short))
       .filter((meeting: any) => Number.isInteger(meeting.score?.fulltime?.home) && Number.isInteger(meeting.score?.fulltime?.away))
@@ -215,7 +215,7 @@ Deno.serve(async (req: Request) => {
       const home = fixture.score?.fulltime?.home;
       const away = fixture.score?.fulltime?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
-      if ((!Array.isArray(row.home_form) || row.home_form.length === 0) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
+      if (( !Array.isArray(row.home_form) || row.home_form.length !== 5 || !Array.isArray(row.away_form) || row.away_form.length !== 5) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
         const h2hForms = await getHeadToHeadForms(Number(fixture.teams.home.id), Number(fixture.teams.away.id));
         patch.home_form = h2hForms.home_form;
         patch.away_form = h2hForms.away_form;

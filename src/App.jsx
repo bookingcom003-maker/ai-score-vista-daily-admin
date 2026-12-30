@@ -2385,9 +2385,13 @@ const dismissNotification = () => {
               free-predictions section of AI SCORE VISTA.
             </p>
 
-             <div className="daily-view-tabs" role="group" aria-label="Daily analysis date">
-              <button type="button" className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>TODAY · {today()}</button>
-              <button type="button" className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>TOMORROW · {tomorrow()}</button>
+            <div className="daily-view-tabs" role="group" aria-label="Choose prediction date">
+              <button type="button" aria-pressed={dailyView === 'today'} className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>
+                <span>TODAY</span><small>{today()}</small>
+              </button>
+              <button type="button" aria-pressed={dailyView === 'tomorrow'} className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>
+                <span>TOMORROW</span><small>{tomorrow()}</small>
+              </button>
             </div>
             <div className="section-heading">
               <p className="hint">
@@ -2431,29 +2435,38 @@ const dismissNotification = () => {
                     `${match.predicted_home_score} - ${match.predicted_away_score}`}
                 </p>
 
-                {match.analysis && <p>{match.analysis}</p>}
+                {match.source === 'api_football' && /API-Football market odds/i.test(match.analysis || '') ? (
+                  <p className="daily-odds">Market odds: {(String(match.analysis).match(/([0-9]+(?:\\.[0-9]+)?)/) || [])[1] || 'Available'}</p>
+                ) : (
+                  match.analysis && <p>{match.analysis}</p>
+                )}
 
-                <div className="history-forms">
-                  <div>
-                    <small>{match.home_team}</small>
-                    <div className="result-row">
-                      {(match.home_form || []).map((result, index) => (
-                        <span className={'result ' + result} key={index}>
-                          {result}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <small>{match.away_team}</small>
-                    <div className="result-row">
-                      {(match.away_form || []).map((result, index) => (
-                        <span className={'result ' + result} key={index}>
-                          {result}
-                        </span>
-                      ))}
-                    </div>
+                <div className="daily-h2h-panel">
+                  <h4>Head-to-Head · Last 5 Meetings</h4>
+                  <div className="history-forms">
+                    {[{name: match.home_team, results: match.home_form || []}, {name: match.away_team, results: match.away_form || []}].map((team, teamIndex) => {
+                      const totals = team.results.reduce((acc, result) => {
+                        if (result === 'W') acc.wins += 1;
+                        else if (result === 'D') acc.draws += 1;
+                        else if (result === 'L') acc.losses += 1;
+                        return acc;
+                      }, {wins: 0, draws: 0, losses: 0});
+                      return (
+                        <div key={teamIndex} className="daily-h2h-team">
+                          <strong>{team.name}</strong>
+                          <div className="result-row">
+                            {team.results.map((result, index) => (
+                              <span className={'result ' + result} key={index}>{result}</span>
+                            ))}
+                          </div>
+                          <p className="daily-h2h-summary">
+                            <span>W {totals.wins}</span>
+                            <span>D {totals.draws}</span>
+                            <span>L {totals.losses}</span>
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 

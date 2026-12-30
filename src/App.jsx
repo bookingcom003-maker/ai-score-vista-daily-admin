@@ -2380,8 +2380,7 @@ const dismissNotification = () => {
           <section className="panel" id="daily-section">
             <h2>Daily Analysis</h2>
             <p className="hint">
-              Daily football predictions and match analysis. This is the
-              free-predictions section of AI SCORE VISTA.
+              Daily football predictions and in-depth match analysis.
             </p>
 
             <div className="daily-view-tabs" role="group" aria-label="Choose prediction date">

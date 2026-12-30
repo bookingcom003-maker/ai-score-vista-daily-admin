@@ -63,6 +63,37 @@ function readOdds(response: any[]) {
   }
   return [...unique.values()].sort((a, b) => b.probability - a.probability);
 }
+async function getHeadToHeadForms(homeTeamId: number, awayTeamId: number) {
+  try {
+    const meetings = await api(`/fixtures/headtohead?h2h=${homeTeamId}-${awayTeamId}&last=5&timezone=Africa%2FLagos`);
+    const completed = meetings
+      .filter((meeting: any) => allowedStatuses.has(meeting.fixture?.status?.short))
+      .filter((meeting: any) => Number.isInteger(meeting.score?.fulltime?.home) && Number.isInteger(meeting.score?.fulltime?.away))
+      .sort((a: any, b: any) => Number(b.fixture?.timestamp || 0) - Number(a.fixture?.timestamp || 0))
+      .slice(0, 5);
+    const homeForm: string[] = [];
+    const awayForm: string[] = [];
+    for (const meeting of completed) {
+      const homeScore = Number(meeting.score.fulltime.home);
+      const awayScore = Number(meeting.score.fulltime.away);
+      const homeId = Number(meeting.teams?.home?.id);
+      const awayId = Number(meeting.teams?.away?.id);
+      const homeTeamWon = homeScore > awayScore;
+      const awayTeamWon = awayScore > homeScore;
+      const resultForSelectedHome = homeId === homeTeamId
+        ? (homeTeamWon ? "W" : awayTeamWon ? "L" : "D")
+        : (awayTeamWon ? "W" : homeTeamWon ? "L" : "D");
+      const resultForSelectedAway = resultForSelectedHome === "W" ? "L" : resultForSelectedHome === "L" ? "W" : "D";
+      homeForm.push(resultForSelectedHome);
+      awayForm.push(resultForSelectedAway);
+    }
+    return { home_form: homeForm, away_form: awayForm };
+  } catch (error) {
+    console.error("Head-to-head lookup failed:", error instanceof Error ? error.message : "Unknown error");
+    return { home_form: [], away_form: [] };
+  }
+}
+
 function evaluate(selection: string, home: number, away: number) {
   if (selection === "Over 1.5") return home + away > 1;
   if (selection === "Under 2.5") return home + away < 3;
@@ -138,6 +169,7 @@ Deno.serve(async (req: Request) => {
           return use || b.probability - a.probability;
         })[0];
         if (!pick) { skipped++; continue; }
+        const h2hForms = await getHeadToHeadForms(Number(f.teams.home.id), Number(f.teams.away.id));
         const payload = {
           match_date: date,
           match_number: matchNumber,
@@ -147,7 +179,9 @@ Deno.serve(async (req: Request) => {
           kickoff_time: localKickoff(f.fixture.timestamp),
           market_type: pick.market,
           prediction_selection: pick.selection,
-          analysis: `API-Football market odds: ${pick.odds.toFixed(2)}. Published selection is locked and will not be replaced by later fixture refreshes.`,
+          analysis: `Market odds: ${pick.odds.toFixed(2)}`,
+          home_form: h2hForms.home_form,
+          away_form: h2hForms.away_form,
           status: "PENDING",
           source: "api_football",
           api_fixture_id: Number(f.fixture.id),
@@ -178,8 +212,8 @@ Deno.serve(async (req: Request) => {
       }
       if (!fixture) continue;
       const short = fixture.fixture?.status?.short || null;
-      const home = fixture.score?.fulltime?.home ?? fixture.goals?.home;
-      const away = fixture.score?.fulltime?.away ?? fixture.goals?.away;
+      const home = fixture.score?.fulltime?.home;
+      const away = fixture.score?.fulltime?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
       if (row.status === "PENDING" && allowedStatuses.has(short) && Number.isInteger(home) && Number.isInteger(away)) {
         const won = evaluate(row.prediction_selection, home, away);

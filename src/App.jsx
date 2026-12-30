@@ -1460,6 +1460,11 @@ const isPremiumMember =
   new Date(profile.membership_started_at) <= new Date() &&
   new Date(profile.membership_expires_at) > new Date()
 
+const extractMarketOdds = analysis => {
+  const match = String(analysis || '').match(/market\\s*odds\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+  return match ? Number(match[1]).toFixed(2) : null
+}
+
 const visibleDailyPredictions = predictions.filter(
   match => match.match_date >= getSevenDaysAgo()
 )
@@ -2429,8 +2434,10 @@ const dismissNotification = () => {
                     `${match.predicted_home_score} - ${match.predicted_away_score}`}
                 </p>
 
-                {match.source === 'api_football' && /market odds/i.test(match.analysis || '') ? (
-                  <p className="daily-odds">Market odds: {(String(match.analysis).match(/([0-9]+(?:\\.[0-9]+)?)/) || [])[1] || 'Available'}</p>
+                {match.source === 'api_football' ? (
+                  <p className="daily-odds">
+                    Market odds: {extractMarketOdds(match.analysis) ?? 'Not available'}
+                  </p>
                 ) : (
                   match.analysis && <p>{match.analysis}</p>
                 )}

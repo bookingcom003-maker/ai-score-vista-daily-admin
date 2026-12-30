@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const API_KEY = Deno.env.get("API_FOOTBALL_KEY");
 const API_BASE = Deno.env.get("API_FOOTBALL_BASE_URL") || "https://v3.football.api-sports.io";
@@ -72,13 +73,31 @@ function evaluate(selection: string, home: number, away: number) {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const authorization = req.headers.get("Authorization") || "";
+  const token = authorization.replace(/^Bearer\\s+/i, "");
+  if (!token) return json({ error: "Authentication is required." }, 401);
+  try {
+    const payloadPart = token.split(".")[1];
+    const claims = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
+    if (claims.role !== "service_role") {
+      const caller = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });
+      const { data: userData, error: userError } = await caller.auth.getUser();
+      if (userError || !userData?.user) return json({ error: "A valid signed-in administrator session is required." }, 401);
+      const [fullAdmin, dailyAdmin] = await Promise.all([caller.rpc("is_admin"), caller.rpc("is_daily_analysis_admin")]);
+      if (fullAdmin.error || dailyAdmin.error || (fullAdmin.data !== true && dailyAdmin.data !== true)) return json({ error: "Only an authorized Daily Analysis administrator can run synchronization." }, 403);
+    }
+  } catch (_authError) {
+    return json({ error: "The authorization token is invalid." }, 401);
+  }
   if (!API_KEY) return json({ error: "API_FOOTBALL_KEY is missing in Edge Function secrets." }, 500);
   try {
     const dates = [lagosDate(0), lagosDate(1)];
     let inserted = 0, updated = 0, settled = 0, skipped = 0;
     const failures: string[] = [];
+    const fixtureCache = new Map<number, any>();
     for (const date of dates) {
       const fixtures = await api(`/fixtures?date=${date}&timezone=Africa%2FLagos`);
+      for (const fixture of fixtures) if (fixture.fixture?.id) fixtureCache.set(Number(fixture.fixture.id), fixture);
       const candidates = fixtures.filter((f: any) => {
         const short = f.fixture?.status?.short;
         return f.fixture?.id && ["NS", "TBD"].includes(short) && f.teams?.home?.name && f.teams?.away?.name;
@@ -93,6 +112,7 @@ Deno.serve(async (req: Request) => {
       const eligible: any[] = [];
       const marketUse = new Map<string, number>();
       for (const fixture of candidates) {
+        if (occupied.size + eligible.length >= 5) break;
         const id = Number(fixture.fixture.id);
         if (knownIds.has(id)) continue;
         const pair = `${fixture.teams.home.name.toLowerCase()}|${fixture.teams.away.name.toLowerCase()}`;
@@ -150,8 +170,11 @@ Deno.serve(async (req: Request) => {
     const { data: pendingRows, error: pendingError } = await supabase.from("daily_predictions").select("*").eq("source", "api_football").gte("match_date", settlementFloor).lte("match_date", dates[1]);
     if (pendingError) throw pendingError;
     for (const row of pendingRows || []) {
-      const current = await api(`/fixtures?id=${row.api_fixture_id}&timezone=Africa%2FLagos`);
-      const fixture = current[0];
+      let fixture = fixtureCache.get(Number(row.api_fixture_id));
+      if (!fixture) {
+        const current = await api(`/fixtures?id=${row.api_fixture_id}&timezone=Africa%2FLagos`);
+        fixture = current[0];
+      }
       if (!fixture) continue;
       const short = fixture.fixture?.status?.short || null;
       const home = fixture.goals?.home;

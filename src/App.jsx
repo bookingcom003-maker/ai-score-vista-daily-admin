@@ -1780,7 +1780,7 @@ const dismissNotification = () => {
       DASHBOARD
     </button>
 
-    {isDailyAdmin && (
+    {(isDailyAdmin || isFullAdmin) && (
       <button
         className={activePage === 'daily' ? 'active' : ''}
         onClick={() => openPage('daily')}
@@ -2187,9 +2187,21 @@ const dismissNotification = () => {
             <section className="panel">
               <h2>Daily Analysis Administration</h2>
               <p className="hint">
-                Publish a maximum of three Daily Analysis predictions per
-                date. Each prediction is initially saved as PENDING.
+                Manage up to five Daily Analysis predictions per date. API-Football
+                synchronization adds eligible fixtures and settles completed results
+                without replacing published selections.
               </p>
+              <div className="section-heading">
+                <p className="hint">API-Football fixture and results synchronization</p>
+                <button
+                  className="refresh"
+                  type="button"
+                  onClick={runDailyAnalysisSync}
+                  disabled={syncingDaily || busy}
+                >
+                  {syncingDaily ? 'SYNCING…' : 'SYNC API-FOOTBALL'}
+                </button>
+              </div>
 
               <form onSubmit={postPrediction} className="prediction-form">
                 <div className="form-grid">
@@ -2373,15 +2385,7 @@ const dismissNotification = () => {
               free-predictions section of AI SCORE VISTA.
             </p>
 
-            {(isFullAdmin || isDailyAdmin) && (
-              <div className="section-heading">
-                <p className="hint">API-Football fixture and result synchronization</p>
-                <button className="refresh" type="button" onClick={runDailyAnalysisSync} disabled={syncingDaily || busy}>
-                  {syncingDaily ? 'SYNCING…' : 'SYNC API-FOOTBALL'}
-                </button>
-              </div>
-            )}
-            <div className="daily-view-tabs" role="group" aria-label="Daily analysis date">
+             <div className="daily-view-tabs" role="group" aria-label="Daily analysis date">
               <button type="button" className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>TODAY · {today()}</button>
               <button type="button" className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>TOMORROW · {tomorrow()}</button>
             </div>
@@ -3721,7 +3725,7 @@ const dismissNotification = () => {
               </button>
             </div>
 
-            {isDailyAdmin && (
+            {(isDailyAdmin || isFullAdmin) && (
               <button
                 type="button"
                 className="submit-button"

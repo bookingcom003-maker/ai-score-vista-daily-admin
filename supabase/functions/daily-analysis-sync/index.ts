@@ -173,7 +173,7 @@ Deno.serve(async (req: Request) => {
         const payload = {
           match_date: date,
           match_number: matchNumber,
-          league: f.league?.name || "Football",
+          league: [f.league?.country, f.league?.name].filter(Boolean).join(" · ") || "Football",
           home_team: f.teams.home.name,
           away_team: f.teams.away.name,
           kickoff_time: localKickoff(f.fixture.timestamp),

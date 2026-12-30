@@ -3735,6 +3735,24 @@ const dismissNotification = () => {
               </button>
             )}
 
+            {(isDailyAdmin || isFullAdmin) && (
+              <section className="panel">
+                <h3>API-FOOTBALL AUTOMATION</h3>
+                <p className="hint">
+                  Fetch eligible fixtures for today and tomorrow, then synchronize
+                  completed match results without changing published selections.
+                </p>
+                <button
+                  type="button"
+                  className="submit-button"
+                  onClick={runDailyAnalysisSync}
+                  disabled={syncingDaily || busy}
+                >
+                  {syncingDaily ? 'SYNCHRONIZING API-FOOTBALL…' : 'SYNC API-FOOTBALL NOW'}
+                </button>
+              </section>
+            )}
+
             {isFullAdmin && (
               <button
                 type="button"

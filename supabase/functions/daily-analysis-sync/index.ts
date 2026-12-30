@@ -180,7 +180,7 @@ Deno.serve(async (req: Request) => {
           market_type: pick.market,
           prediction_selection: pick.selection,
           analysis: `Market odds: ${pick.odds.toFixed(2)}`,
-          // The database requires exactly five valid results; never invent missing meetings.
+          // Store only verified meetings returned by API-Football; never invent missing meetings.
           home_form: h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length ? h2hForms.home_form : null,
           away_form: h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length ? h2hForms.away_form : null,
           status: "PENDING",
@@ -216,10 +216,9 @@ Deno.serve(async (req: Request) => {
       const home = fixture.score?.fulltime?.home;
       const away = fixture.score?.fulltime?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
-      if (( !Array.isArray(row.home_form) || row.home_form.length !== 5 || !Array.isArray(row.away_form) || row.away_form.length !== 5) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
+      if ((!Array.isArray(row.home_form) || row.home_form.length === 0 || !Array.isArray(row.away_form) || row.away_form.length === 0) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
         const h2hForms = await getHeadToHeadForms(Number(fixture.teams.home.id), Number(fixture.teams.away.id));
-        // Preserve null when API-Football has fewer than five completed meetings.
-        // This prevents one short H2H history from aborting the entire daily sync.
+        // Save one to five verified meetings when available. A short history must not abort the daily sync.
         if (h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length) {
           patch.home_form = h2hForms.home_form;
           patch.away_form = h2hForms.away_form;

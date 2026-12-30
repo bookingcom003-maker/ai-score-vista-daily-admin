@@ -1217,3 +1217,58 @@ body {
   #daily-section .daily-view-tabs button { transition: none; }
   #daily-section .match-card:hover { transform: none; }
 }
+
+
+/* DAILY ANALYSIS H2H — explicit legacy result colours and readable labels */
+#daily-section .daily-h2h-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  margin: 0 0 14px;
+  color: #e5eee8;
+  font-size: 12px;
+  font-weight: 800;
+}
+#daily-section .daily-h2h-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#daily-section .daily-h2h-panel .result,
+#daily-section .daily-h2h-legend .result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  margin: 2px 4px 2px 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #fff !important;
+  font-size: 11px;
+  font-weight: 950;
+  line-height: 1;
+}
+#daily-section .daily-h2h-panel .result.W,
+#daily-section .daily-h2h-legend .result.W {
+  background: #087b3e !important;
+  border-color: #20c978 !important;
+}
+#daily-section .daily-h2h-panel .result.D,
+#daily-section .daily-h2h-legend .result.D {
+  background: #a16207 !important;
+  border-color: #eab308 !important;
+}
+#daily-section .daily-h2h-panel .result.L,
+#daily-section .daily-h2h-legend .result.L {
+  background: #991b1b !important;
+  border-color: #ef4444 !important;
+}
+#daily-section .daily-h2h-summary span:first-child { color: #72e3a6; }
+#daily-section .daily-h2h-summary span:nth-child(2) { color: #f5d36b; }
+#daily-section .daily-h2h-summary span:nth-child(3) { color: #ff8c8c; }
+@media (max-width: 640px) {
+  #daily-section .daily-h2h-legend { gap: 8px 12px; font-size: 11px; }
+}

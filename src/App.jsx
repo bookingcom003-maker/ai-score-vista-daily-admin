@@ -2433,50 +2433,23 @@ const dismissNotification = () => {
                     `${match.predicted_home_score} - ${match.predicted_away_score}`}
                 </p>
 
-                {match.source === 'api_football' ? (
-                  <p className="daily-odds">
-                    Market odds: {extractMarketOdds(match.analysis) ?? 'Not available'}
-                  </p>
-                ) : (
-                  match.analysis && <p>{match.analysis}</p>
-                )}
+                {match.source !== 'api_football' && match.analysis && <p>{match.analysis}</p>}
 
                 <div className="daily-h2h-panel">
                   <h4>Head-to-Head · Last 5 Meetings</h4>
-                  <div className="daily-h2h-legend" aria-label="Head-to-head result key">
-                    <span><strong className="result W">W</strong> WON - (W)</span>
-                    <span><strong className="result D">D</strong> DRAW - (D)</span>
-                    <span><strong className="result L">L</strong> LOST - (L)</span>
-                  </div>
                   <div className="history-forms">
-                    {[{name: match.home_team, results: match.home_form || []}, {name: match.away_team, results: match.away_form || []}].map((team, teamIndex) => {
-                      const totals = team.results.reduce((acc, result) => {
-                        if (result === 'W') acc.wins += 1;
-                        else if (result === 'D') acc.draws += 1;
-                        else if (result === 'L') acc.losses += 1;
-                        return acc;
-                      }, {wins: 0, draws: 0, losses: 0});
-                      return (
-                        <div key={teamIndex} className="daily-h2h-team">
-                          <strong>{team.name}</strong>
-                          <div className="result-row" aria-label={team.name + ' head-to-head results'}>
-                            {team.results.map((result, index) => {
-                              const outcome = result === 'W' ? 'WON' : result === 'D' ? 'DRAW' : result === 'L' ? 'LOST' : 'UNKNOWN';
-                              return (
-                                <span className={'result ' + result} key={index} title={outcome} aria-label={outcome + ' (' + result + ')'}>
-                                  {result}
-                                </span>
-                              );
-                            })}
-                          </div>
-                          <p className="daily-h2h-summary">
-                            <span>WON {totals.wins}</span>
-                            <span>DRAW {totals.draws}</span>
-                            <span>LOST {totals.losses}</span>
-                          </p>
+                    {[{name: match.home_team, results: (match.home_form || []).slice(0, 5)}, {name: match.away_team, results: (match.away_form || []).slice(0, 5)}].map((team, teamIndex) => (
+                      <div key={teamIndex} className="daily-h2h-team">
+                        <strong>{team.name}</strong>
+                        <div className="result-row" aria-label={team.name + ' results in the last five head-to-head meetings'}>
+                          {team.results.map((result, index) => (
+                            <span className={'result ' + result} key={index} title={result === 'W' ? 'Won' : result === 'D' ? 'Draw' : 'Lost'} aria-label={result === 'W' ? 'Won' : result === 'D' ? 'Draw' : 'Lost'}>
+                              {result}
+                            </span>
+                          ))}
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 </div>
 

@@ -2435,7 +2435,7 @@ const dismissNotification = () => {
                     `${match.predicted_home_score} - ${match.predicted_away_score}`}
                 </p>
 
-                {match.source === 'api_football' && /API-Football market odds/i.test(match.analysis || '') ? (
+                {match.source === 'api_football' && /market odds/i.test(match.analysis || '') ? (
                   <p className="daily-odds">Market odds: {(String(match.analysis).match(/([0-9]+(?:\\.[0-9]+)?)/) || [])[1] || 'Available'}</p>
                 ) : (
                   match.analysis && <p>{match.analysis}</p>

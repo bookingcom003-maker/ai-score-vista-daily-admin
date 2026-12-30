@@ -181,8 +181,8 @@ Deno.serve(async (req: Request) => {
           prediction_selection: pick.selection,
           analysis: `Market odds: ${pick.odds.toFixed(2)}`,
           // The database requires exactly five valid results; never invent missing meetings.
-          home_form: h2hForms.home_form.length === 5 && h2hForms.away_form.length === 5 ? h2hForms.home_form : null,
-          away_form: h2hForms.home_form.length === 5 && h2hForms.away_form.length === 5 ? h2hForms.away_form : null,
+          home_form: h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length ? h2hForms.home_form : null,
+          away_form: h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length ? h2hForms.away_form : null,
           status: "PENDING",
           source: "api_football",
           api_fixture_id: Number(f.fixture.id),
@@ -220,7 +220,7 @@ Deno.serve(async (req: Request) => {
         const h2hForms = await getHeadToHeadForms(Number(fixture.teams.home.id), Number(fixture.teams.away.id));
         // Preserve null when API-Football has fewer than five completed meetings.
         // This prevents one short H2H history from aborting the entire daily sync.
-        if (h2hForms.home_form.length === 5 && h2hForms.away_form.length === 5) {
+        if (h2hForms.home_form.length > 0 && h2hForms.home_form.length <= 5 && h2hForms.home_form.length === h2hForms.away_form.length) {
           patch.home_form = h2hForms.home_form;
           patch.away_form = h2hForms.away_form;
         }

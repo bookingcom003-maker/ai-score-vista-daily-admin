@@ -875,3 +875,9 @@ body {
   width: 100%;
   text-align: left;
 }
+
+
+/* Daily Analysis Today / Tomorrow switch */
+.daily-view-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.daily-view-tabs button{flex:1;min-width:145px;padding:12px 14px;border:1px solid rgba(212,173,85,.45);border-radius:10px;background:#123b2b;color:#fff;font-weight:800;cursor:pointer}
+.daily-view-tabs button.active{background:linear-gradient(135deg,#d5ad55,#a77b31);color:#07130f;border-color:#f0d28a}

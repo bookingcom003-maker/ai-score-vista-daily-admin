@@ -722,6 +722,26 @@ async function logout() {
   // DAILY ANALYSIS DATABASE
   // --------------------------------------------------
 
+  async function runDailyAnalysisSync() {
+    if (!isFullAdmin && !isDailyAdmin) {
+      setMessage('You do not have permission to run Daily Analysis synchronization.')
+      return
+    }
+    setSyncingDaily(true)
+    setMessage('')
+    try {
+      const { data, error } = await supabase.functions.invoke('daily-analysis-sync', { method: 'POST' })
+      if (error) throw error
+      if (!data?.success) throw new Error(data?.error || 'Daily Analysis synchronization did not complete.')
+      await loadPredictions()
+      setMessage(`API-Football sync complete: ${data.inserted} new picks, ${data.updated} fixture updates, ${data.settled} settlements. ${data.skipped} fixtures skipped.`)
+    } catch (error) {
+      setMessage('Daily Analysis sync failed: ' + (error?.message || 'Please check Supabase function logs.'))
+    } finally {
+      setSyncingDaily(false)
+    }
+  }
+
   async function loadPredictions() {
     const { data, error } = await supabase
       .from('daily_predictions')
@@ -2355,6 +2375,14 @@ const dismissNotification = () => {
               free-predictions section of AI SCORE VISTA.
             </p>
 
+            {(isFullAdmin || isDailyAdmin) && (
+              <div className="section-heading">
+                <p className="hint">API-Football fixture and result synchronization</p>
+                <button className="refresh" type="button" onClick={runDailyAnalysisSync} disabled={syncingDaily || busy}>
+                  {syncingDaily ? 'SYNCING…' : 'SYNC API-FOOTBALL'}
+                </button>
+              </div>
+            )}
             <div className="daily-view-tabs" role="group" aria-label="Daily analysis date">
               <button type="button" className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>TODAY · {today()}</button>
               <button type="button" className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>TOMORROW · {tomorrow()}</button>

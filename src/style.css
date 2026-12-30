@@ -298,20 +298,20 @@ body {
 }
 
 .result.W {
-  background: #14532d;
+  background: #16a34a;
   color: #ffffff;
   border-color: #22c55e;
 }
 
 .result.L {
-  background: #7f1d1d;
+  background: #dc2626;
   color: #ffffff;
   border-color: #ef4444;
 }
 
 .result.D {
-  background: #854d0e;
-  color: #ffffff;
+  background: #facc15;
+  color: #422006;
   border-color: #eab308;
 }
 

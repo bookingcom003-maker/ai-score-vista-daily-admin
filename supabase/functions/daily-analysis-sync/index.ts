@@ -74,11 +74,12 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const authorization = req.headers.get("Authorization") || "";
-  const token = authorization.replace(/^Bearer\\s+/i, "");
+  const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Authentication is required." }, 401);
   try {
     const payloadPart = token.split(".")[1];
-    const claims = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
+    const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
     if (claims.role !== "service_role") {
       const caller = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });
       const { data: userData, error: userError } = await caller.auth.getUser();

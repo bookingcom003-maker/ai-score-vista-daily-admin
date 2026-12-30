@@ -2396,7 +2396,12 @@ const dismissNotification = () => {
               <button type="button" aria-pressed={dailyView === 'tomorrow'} className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>
                 <span>TOMORROW</span><small>{tomorrow()}</small>
               </button>
+              <button type="button" aria-pressed={dailyView === 'results'} className={dailyView === 'results' ? 'active' : ''} onClick={() => setDailyView('results')}>
+                <span>DAILY RESULTS</span><small>Last 7 days</small>
+              </button>
             </div>
+            {dailyView !== 'results' ? (
+            <>
             <div className="section-heading">
               <p className="hint">
                 {dailyView === 'today' ? "Today's" : "Tomorrow's"} predictions and their current status.
@@ -2511,8 +2516,11 @@ const dismissNotification = () => {
               </article>
             ))}
 
+            </>
+            ) : (
+            <>
             <div className="section-heading daily-previous-heading">
-              <h3>Previous Results · Last 7 Days</h3>
+              <h3>Daily Results · Last 7 Days</h3>
               <span className="hint">Older settled results are automatically removed after the seven-day window.</span>
             </div>
             {previousDailyResults.length === 0 ? (
@@ -2536,6 +2544,8 @@ const dismissNotification = () => {
                   </article>
                 ))}
               </div>
+            )}
+            </>
             )}
           </section>
         </>

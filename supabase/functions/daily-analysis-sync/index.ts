@@ -215,6 +215,11 @@ Deno.serve(async (req: Request) => {
       const home = fixture.score?.fulltime?.home;
       const away = fixture.score?.fulltime?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
+      if ((!Array.isArray(row.home_form) || row.home_form.length === 0) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
+        const h2hForms = await getHeadToHeadForms(Number(fixture.teams.home.id), Number(fixture.teams.away.id));
+        patch.home_form = h2hForms.home_form;
+        patch.away_form = h2hForms.away_form;
+      }
       if (row.status === "PENDING" && allowedStatuses.has(short) && Number.isInteger(home) && Number.isInteger(away)) {
         const won = evaluate(row.prediction_selection, home, away);
         if (won !== null) {

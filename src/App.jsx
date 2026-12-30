@@ -1478,6 +1478,12 @@ const tomorrow = () => {
 
 const selectedDailyDate = dailyView === 'today' ? today() : tomorrow()
 const selectedDailyPredictions = visibleDailyPredictions.filter(match => match.match_date === selectedDailyDate)
+const previousDailyResults = visibleDailyPredictions
+  .filter(match => match.match_date < today() && settledStatuses.includes(match.status))
+  .sort((a, b) =>
+    b.match_date.localeCompare(a.match_date) ||
+    String(b.kickoff_time || '').localeCompare(String(a.kickoff_time || ''))
+  )
 
 const publicHistory = premiumPredictions.filter(
   match =>
@@ -2504,6 +2510,33 @@ const dismissNotification = () => {
                 )}
               </article>
             ))}
+
+            <div className="section-heading daily-previous-heading">
+              <h3>Previous Results · Last 7 Days</h3>
+              <span className="hint">Older settled results are automatically removed after the seven-day window.</span>
+            </div>
+            {previousDailyResults.length === 0 ? (
+              <p>No previous Daily Analysis results are available within the last seven days.</p>
+            ) : (
+              <div className="daily-previous-results">
+                {previousDailyResults.map(match => (
+                  <article className="daily-previous-card" key={match.id}>
+                    <div className="match-heading">
+                      <span>{match.league}</span>
+                      <span>{match.match_date}</span>
+                    </div>
+                    <h4>{match.home_team} vs {match.away_team}</h4>
+                    <p className="score">
+                      Final score: {match.final_home_score ?? '—'} - {match.final_away_score ?? '—'}
+                    </p>
+                    <p className="status-line">
+                      Result:{' '}
+                      <strong className={'status ' + match.status}>{match.status}</strong>
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         </>
       )}

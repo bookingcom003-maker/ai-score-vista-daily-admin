@@ -178,8 +178,8 @@ Deno.serve(async (req: Request) => {
       }
       if (!fixture) continue;
       const short = fixture.fixture?.status?.short || null;
-      const home = fixture.goals?.home;
-      const away = fixture.goals?.away;
+      const home = fixture.score?.fulltime?.home ?? fixture.goals?.home;
+      const away = fixture.score?.fulltime?.away ?? fixture.goals?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
       if (row.status === "PENDING" && allowedStatuses.has(short) && Number.isInteger(home) && Number.isInteger(away)) {
         const won = evaluate(row.prediction_selection, home, away);

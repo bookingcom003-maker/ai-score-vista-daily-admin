@@ -242,7 +242,18 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       updated++;
     }
-    return json({ success: true, dates, inserted, updated, settled, skipped, failures, apiKeyPresent: true });
+
+    // Keep exactly the latest seven Lagos calendar days of settled Daily Analysis results.
+    // This applies only to Daily Analysis rows; Premium History is stored separately.
+    const retentionFloor = lagosDate(-6);
+    const { error: retentionError } = await supabase
+      .from("daily_predictions")
+      .delete()
+      .lt("match_date", retentionFloor)
+      .in("status", ["WON", "LOST", "VOID"]);
+    if (retentionError) throw retentionError;
+
+    return json({ success: true, dates, inserted, updated, settled, skipped, failures, retention_floor: retentionFloor, apiKeyPresent: true });
   } catch (error) {
     console.error("Daily Analysis sync failed:", error instanceof Error ? error.message : "Unknown error");
     return json({ error: error instanceof Error ? error.message : "Daily sync failed" }, 500);

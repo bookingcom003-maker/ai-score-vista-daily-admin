@@ -184,6 +184,8 @@ const [authMode, setAuthMode] = useState('login')
   const [premiumRequest, setPremiumRequest] = useState(null)
 
   const [predictions, setPredictions] = useState([])
+  const [dailyView, setDailyView] = useState('today')
+  const [syncingDaily, setSyncingDaily] = useState(false)
   const [premiumPredictions, setPremiumPredictions] = useState([])
   const [premiumMemberPredictions, setPremiumMemberPredictions] = useState([])
   const [premiumRequests, setPremiumRequests] = useState([])
@@ -834,8 +836,8 @@ async function sendNotification(e) {
       return
     }
 
-    if (![1, 2, 3].includes(matchNumber)) {
-      setMessage('Daily Analysis allows only Match 1, Match 2 and Match 3.')
+    if (![1, 2, 3, 4, 5].includes(matchNumber)) {
+      setMessage('Daily Analysis allows Match 1 to Match 5.')
       return
     }
 
@@ -893,7 +895,8 @@ async function sendNotification(e) {
     const { count, error: countError } = await supabase
       .from('daily_predictions')
       .select('id', { count: 'exact', head: true })
-      .eq('match_date', form.match_date)
+       .eq('match_date', form.match_date)
+      .eq('source', 'manual')
 
     if (countError) {
       setMessage('Could not verify the daily prediction limit: ' + countError.message)
@@ -901,8 +904,8 @@ async function sendNotification(e) {
       return
     }
 
-    if (count >= 3) {
-      setMessage('The three Daily Analysis predictions for this date have already been posted.')
+    if (count >= 5) {
+      setMessage('The five manual Daily Analysis slots for this date have already been used.')
       setBusy(false)
       return
     }
@@ -912,6 +915,7 @@ async function sendNotification(e) {
       .select('id')
       .eq('match_date', form.match_date)
       .eq('match_number', matchNumber)
+      .eq('source', 'manual')
       .maybeSingle()
 
     if (existingError) {
@@ -1447,6 +1451,16 @@ const isPremiumMember =
 const visibleDailyPredictions = predictions.filter(
   match => match.match_date >= getSevenDaysAgo()
 )
+
+const tomorrow = () => {
+  const date = new Date(Date.now() + 86400000)
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  return `${values.year}-${values.month}-${values.day}`
+}
+
+const selectedDailyDate = dailyView === 'today' ? today() : tomorrow()
+const selectedDailyPredictions = visibleDailyPredictions.filter(match => match.match_date === selectedDailyDate)
 
 const publicHistory = premiumPredictions.filter(
   match =>
@@ -2180,6 +2194,8 @@ const dismissNotification = () => {
                       <option value="1">Match 1</option>
                       <option value="2">Match 2</option>
                       <option value="3">Match 3</option>
+                      <option value="4">Match 4</option>
+                      <option value="5">Match 5</option>
                     </select>
                   </div>
 
@@ -2339,9 +2355,13 @@ const dismissNotification = () => {
               free-predictions section of AI SCORE VISTA.
             </p>
 
+            <div className="daily-view-tabs" role="group" aria-label="Daily analysis date">
+              <button type="button" className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>TODAY · {today()}</button>
+              <button type="button" className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>TOMORROW · {tomorrow()}</button>
+            </div>
             <div className="section-heading">
               <p className="hint">
-                Recent daily predictions and their current status.
+                {dailyView === 'today' ? "Today's" : "Tomorrow's"} predictions and their current status.
               </p>
 
               <button
@@ -2353,11 +2373,11 @@ const dismissNotification = () => {
               </button>
             </div>
 
-            {visibleDailyPredictions.length === 0 && (
-              <p>No Daily Analysis predictions are currently available.</p>
+            {selectedDailyPredictions.length === 0 && (
+              <p>No {dailyView === 'today' ? "today's" : "tomorrow's"} Daily Analysis predictions are currently available.</p>
             )}
 
-            {visibleDailyPredictions.map(match => (
+            {selectedDailyPredictions.map(match => (
               <article className="match-card" key={match.id}>
                 <div className="match-heading">
                   <span>{match.league}</span>

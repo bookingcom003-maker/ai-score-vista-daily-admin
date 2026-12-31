@@ -1,7 +1,10 @@
-name: Build AI SCORE VISTA AAB
+name: Build signed AI SCORE VISTA APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/build-android-aab.yml
 
 jobs:
   build:
@@ -255,12 +258,12 @@ jobs:
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' "$MANIFEST"
           echo "SUCCESS: Official AI SCORE VISTA launcher icons applied"
 
-      - name: Build unsigned Android App Bundle
+      - name: Build unsigned Android APK
         run: |
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew assembleRelease
 
       - name: Sign AAB with existing Play upload key
         env:
@@ -321,30 +324,32 @@ jobs:
             exit 1
           }
 
-          UNSIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
-          SIGNED_AAB="android/app/build/outputs/bundle/release/AI-SCORE-VISTA-release-signed.aab"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk"
 
-          test -s "$UNSIGNED_AAB" || {
-            echo "ERROR: Unsigned AAB was not generated"
+          test -s "$UNSIGNED_APK" || {
+            echo "ERROR: Unsigned APK was not generated"
             exit 1
           }
 
-          jarsigner -keystore "$KEYSTORE_PATH" \
-            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
-            -keypass "$ANDROID_KEY_PASSWORD" \
-            -signedjar "$SIGNED_AAB" "$UNSIGNED_AAB" "$ANDROID_KEY_ALIAS"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/aligned.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
+            --key-pass "pass:$ANDROID_KEY_PASSWORD" \
+            --out "$SIGNED_APK" "$RUNNER_TEMP/aligned.apk"
 
-          jarsigner -verify -verbose -certs "$SIGNED_AAB" >/dev/null
-          mv "$SIGNED_AAB" "$UNSIGNED_AAB"
-          rm -f "$KEYSTORE_PATH"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$SIGNED_APK"
+          rm -f "$KEYSTORE_PATH" "$RUNNER_TEMP/aligned.apk"
 
-          echo "SUCCESS: AAB signature verified"
+          echo "SUCCESS: APK signed and certificate verified"
 
-      - name: Verify final AAB, SDK and version code
+      - name: Verify final APK, SDK and version code
         run: |
           set -euo pipefail
-          AAB="android/app/build/outputs/bundle/release/app-release.aab"
-          test -s "$AAB"
+          APK="android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk"
+          test -s "$APK"
 
           grep -Eq '^[[:space:]]*minSdkVersion[[:space:]]*=[[:space:]]*24[[:space:]]*$' \
             android/variables.gradle
@@ -362,13 +367,13 @@ jobs:
             exit 1
           fi
 
-          jarsigner -verify "$AAB" >/dev/null
-          echo "SUCCESS: Signed AAB verified; minSdk=24, compileSdk=36, targetSdk=36, versionCode=6"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK" >/dev/null
+          echo "SUCCESS: Signed APK verified; minSdk=24, compileSdk=36, targetSdk=36, versionCode=6"
 
-      - name: Upload signed AAB
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-SCORE-VISTA-AAB-SIGNED
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: AI-SCORE-VISTA-APK-SIGNED
+          path: android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk
           if-no-files-found: error
           retention-days: 30

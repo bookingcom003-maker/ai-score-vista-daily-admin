@@ -171,10 +171,10 @@ jobs:
           path.write_text(updated, encoding="utf-8")
 
           if not re.search(r"(?m)^\s*versionCode\s+4\s*$", updated):
-              raise SystemExit("ERROR: versionCode 3 verification failed")
+              raise SystemExit("ERROR: versionCode 4 verification failed")
 
           if re.search(r"(?m)^\s*versionCode\s+[123]\s*$", updated):
-              raise SystemExit("ERROR: Old versionCode 1 or 2 is still present")
+              raise SystemExit("ERROR: Old versionCode 1, 2 or 3 is still present")
 
           print("SUCCESS: Android version code is now 4")
           PY
@@ -343,9 +343,9 @@ jobs:
             android/app/build.gradle
           grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
 
-          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+[12][[:space:]]*$' \
+          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+[123][[:space:]]*$' \
             android/app/build.gradle; then
-            echo "ERROR: Old Android version code 1 or 2 is still present"
+            echo "ERROR: Old Android version code 1, 2 or 3 is still present"
             exit 1
           fi
 

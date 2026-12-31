@@ -59,8 +59,7 @@ jobs:
           set -euo pipefail
           HOSTED_APP_URL="https://ai-score-vista-daily-admin.vercel.app/"
           RESPONSE_FILE="$RUNNER_TEMP/ai-score-vista-hosted.html"
-          curl --fail --location --silent --show-error --retry 3 --retry-delay 5 \\
-            "$HOSTED_APP_URL" -o "$RESPONSE_FILE"
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 5 "$HOSTED_APP_URL" -o "$RESPONSE_FILE"
           grep -q 'id="root"' "$RESPONSE_FILE" || {
             echo "ERROR: Hosted production URL did not return the AI SCORE VISTA app shell"
             exit 1

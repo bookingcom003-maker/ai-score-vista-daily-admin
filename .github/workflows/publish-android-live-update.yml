@@ -1,0 +1,35 @@
+name: Publish AI SCORE VISTA Android Live Update
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/api-football-daily-analysis
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and publish Android live update
+        env:
+          CAPGO_API_KEY: ${{ secrets.CAPGO_API_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CAPGO_API_KEY" ]; then
+            echo "::warning::Live update publishing is paused until the CAPGO_API_KEY GitHub Actions secret is added."
+            exit 0
+          fi
+          npm install
+          npm run build
+          npx @capgo/cli@latest bundle upload --channel production --apikey "$CAPGO_API_KEY"

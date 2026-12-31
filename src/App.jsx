@@ -2530,15 +2530,21 @@ const dismissNotification = () => {
                 {previousDailyResults.map(match => (
                   <article className="daily-previous-card" key={match.id}>
                     <div className="match-heading">
-                      <span>{match.league}</span>
+                      <span>{match.league || 'Competition not specified'}</span>
                       <span>{match.match_date}</span>
                     </div>
                     <h4>{match.home_team} vs {match.away_team}</h4>
                     <p className="score">
+                      Prediction market: <strong>{match.market_type || 'Prediction'}</strong>
+                    </p>
+                    <p className="score">
+                      Selected prediction: <strong>{match.prediction_selection || (match.predicted_home_score !== null && match.predicted_away_score !== null ? `${match.predicted_home_score} - ${match.predicted_away_score}` : 'Not recorded')}</strong>
+                    </p>
+                    <p className="score">
                       Final score: {match.final_home_score ?? '—'} - {match.final_away_score ?? '—'}
                     </p>
                     <p className="status-line">
-                      Result:{' '}
+                      Outcome:{' '}
                       <strong className={'status ' + match.status}>{match.status}</strong>
                     </p>
                   </article>

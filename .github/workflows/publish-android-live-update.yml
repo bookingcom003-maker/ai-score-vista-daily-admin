@@ -34,4 +34,4 @@ jobs:
           npx @capgo/cli@latest app add com.aiscorevista.app --apikey "$CAPGO_API_KEY" || true
           npx @capgo/cli@latest channel add production com.aiscorevista.app --apikey "$CAPGO_API_KEY" || true
           npx @capgo/cli@latest app set com.aiscorevista.app --default-download-channel production --apikey "$CAPGO_API_KEY"
-          npx @capgo/cli@latest bundle upload --channel production --auto-bump patch --apikey "$CAPGO_API_KEY"
+          npx @capgo/cli@latest bundle upload --channel production --auto-bump metadata --apikey "$CAPGO_API_KEY"

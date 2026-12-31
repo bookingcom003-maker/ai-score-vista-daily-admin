@@ -346,7 +346,7 @@ jobs:
             android/variables.gradle
           grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' \
             android/variables.gradle
-          grep -Eq '^[[:space:]]*versionCode[[:space:]]+4[[:space:]]*$' \
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]+5[[:space:]]*$' \
             android/app/build.gradle
           grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
 
@@ -357,7 +357,7 @@ jobs:
           fi
 
           jarsigner -verify "$AAB" >/dev/null
-          echo "SUCCESS: Signed AAB verified; minSdk=24, compileSdk=36, targetSdk=36, versionCode=4"
+          echo "SUCCESS: Signed AAB verified; minSdk=24, compileSdk=36, targetSdk=36, versionCode=5"
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4

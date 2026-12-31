@@ -183,7 +183,7 @@ jobs:
           if re.search(r"(?m)^\s*versionCode\s+[123]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2 or 3 is still present")
 
-          print("SUCCESS: Android version code is now 4")
+          print("SUCCESS: Android version code is now 5")
           PY
 
       - name: Apply official AI SCORE VISTA launcher icons

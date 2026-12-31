@@ -2,6 +2,9 @@ name: Build AI SCORE VISTA AAB
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - hosted-android-interface
 
 jobs:
   build:

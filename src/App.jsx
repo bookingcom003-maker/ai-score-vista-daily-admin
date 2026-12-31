@@ -25,22 +25,16 @@ const today = () => {
 }
 
 const getSevenDaysAgo = () => {
-  const date = new Date()
-  date.setDate(date.getDate() - 6)
-
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).formatToParts(date)
-
-  const values = {}
-  parts.forEach(part => {
-    values[part.type] = part.value
-  })
-
-  return `${values.year}-${values.month}-${values.day}`
+  }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  const lagosToday = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)))
+  lagosToday.setUTCDate(lagosToday.getUTCDate() - 6)
+  return lagosToday.toISOString().slice(0, 10)
 }
 
 const getOneMonthAgo = () => {
@@ -184,6 +178,8 @@ const [authMode, setAuthMode] = useState('login')
   const [premiumRequest, setPremiumRequest] = useState(null)
 
   const [predictions, setPredictions] = useState([])
+  const [dailyView, setDailyView] = useState('today')
+  const [syncingDaily, setSyncingDaily] = useState(false)
   const [premiumPredictions, setPremiumPredictions] = useState([])
   const [premiumMemberPredictions, setPremiumMemberPredictions] = useState([])
   const [premiumRequests, setPremiumRequests] = useState([])
@@ -720,6 +716,26 @@ async function logout() {
   // DAILY ANALYSIS DATABASE
   // --------------------------------------------------
 
+  async function runDailyAnalysisSync() {
+    if (!isFullAdmin && !isDailyAdmin) {
+      setMessage('You do not have permission to run Daily Analysis synchronization.')
+      return
+    }
+    setSyncingDaily(true)
+    setMessage('')
+    try {
+      const { data, error } = await supabase.functions.invoke('daily-analysis-sync', { method: 'POST' })
+      if (error) throw error
+      if (!data?.success) throw new Error(data?.error || 'Daily Analysis synchronization did not complete.')
+      await loadPredictions()
+      setMessage(`API-Football sync complete: ${data.inserted} new picks, ${data.updated} fixture updates, ${data.settled} settlements. ${data.skipped} fixtures skipped.`)
+    } catch (error) {
+      setMessage('Daily Analysis sync failed: ' + (error?.message || 'Please check Supabase function logs.'))
+    } finally {
+      setSyncingDaily(false)
+    }
+  }
+
   async function loadPredictions() {
     const { data, error } = await supabase
       .from('daily_predictions')
@@ -834,8 +850,8 @@ async function sendNotification(e) {
       return
     }
 
-    if (![1, 2, 3].includes(matchNumber)) {
-      setMessage('Daily Analysis allows only Match 1, Match 2 and Match 3.')
+    if (![1, 2, 3, 4, 5].includes(matchNumber)) {
+      setMessage('Daily Analysis allows Match 1 to Match 5.')
       return
     }
 
@@ -893,7 +909,7 @@ async function sendNotification(e) {
     const { count, error: countError } = await supabase
       .from('daily_predictions')
       .select('id', { count: 'exact', head: true })
-      .eq('match_date', form.match_date)
+       .eq('match_date', form.match_date)
 
     if (countError) {
       setMessage('Could not verify the daily prediction limit: ' + countError.message)
@@ -901,8 +917,8 @@ async function sendNotification(e) {
       return
     }
 
-    if (count >= 3) {
-      setMessage('The three Daily Analysis predictions for this date have already been posted.')
+    if (count >= 5) {
+      setMessage('The five manual Daily Analysis slots for this date have already been used.')
       setBusy(false)
       return
     }
@@ -1444,9 +1460,30 @@ const isPremiumMember =
   new Date(profile.membership_started_at) <= new Date() &&
   new Date(profile.membership_expires_at) > new Date()
 
+const extractMarketOdds = analysis => {
+  const match = String(analysis || '').match(/market\\s*odds\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+  return match ? Number(match[1]).toFixed(2) : null
+}
+
 const visibleDailyPredictions = predictions.filter(
   match => match.match_date >= getSevenDaysAgo()
 )
+
+const tomorrow = () => {
+  const date = new Date(Date.now() + 86400000)
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  return `${values.year}-${values.month}-${values.day}`
+}
+
+const selectedDailyDate = dailyView === 'today' ? today() : tomorrow()
+const selectedDailyPredictions = visibleDailyPredictions.filter(match => match.match_date === selectedDailyDate)
+const previousDailyResults = visibleDailyPredictions
+  .filter(match => match.match_date < today() && settledStatuses.includes(match.status))
+  .sort((a, b) =>
+    b.match_date.localeCompare(a.match_date) ||
+    String(b.kickoff_time || '').localeCompare(String(a.kickoff_time || ''))
+  )
 
 const publicHistory = premiumPredictions.filter(
   match =>
@@ -1748,7 +1785,7 @@ const dismissNotification = () => {
       DASHBOARD
     </button>
 
-    {isDailyAdmin && (
+    {(isDailyAdmin || isFullAdmin) && (
       <button
         className={activePage === 'daily' ? 'active' : ''}
         onClick={() => openPage('daily')}
@@ -2155,9 +2192,21 @@ const dismissNotification = () => {
             <section className="panel">
               <h2>Daily Analysis Administration</h2>
               <p className="hint">
-                Publish a maximum of three Daily Analysis predictions per
-                date. Each prediction is initially saved as PENDING.
+                Manage up to five Daily Analysis predictions per date. API-Football
+                synchronization adds eligible fixtures and settles completed results
+                without replacing published selections.
               </p>
+              <div className="section-heading">
+                <p className="hint">API-Football fixture and results synchronization</p>
+                <button
+                  className="refresh"
+                  type="button"
+                  onClick={runDailyAnalysisSync}
+                  disabled={syncingDaily || busy}
+                >
+                  {syncingDaily ? 'SYNCING…' : 'SYNC API-FOOTBALL'}
+                </button>
+              </div>
 
               <form onSubmit={postPrediction} className="prediction-form">
                 <div className="form-grid">
@@ -2180,6 +2229,8 @@ const dismissNotification = () => {
                       <option value="1">Match 1</option>
                       <option value="2">Match 2</option>
                       <option value="3">Match 3</option>
+                      <option value="4">Match 4</option>
+                      <option value="5">Match 5</option>
                     </select>
                   </div>
 
@@ -2335,13 +2386,25 @@ const dismissNotification = () => {
           <section className="panel" id="daily-section">
             <h2>Daily Analysis</h2>
             <p className="hint">
-              Daily football predictions and match analysis. This is the
-              free-predictions section of AI SCORE VISTA.
+              Daily football predictions and in-depth match analysis.
             </p>
 
+            <div className="daily-view-tabs" role="group" aria-label="Choose prediction date">
+              <button type="button" aria-pressed={dailyView === 'today'} className={dailyView === 'today' ? 'active' : ''} onClick={() => setDailyView('today')}>
+                <span>TODAY</span><small>{today()}</small>
+              </button>
+              <button type="button" aria-pressed={dailyView === 'tomorrow'} className={dailyView === 'tomorrow' ? 'active' : ''} onClick={() => setDailyView('tomorrow')}>
+                <span>TOMORROW</span><small>{tomorrow()}</small>
+              </button>
+              <button type="button" aria-pressed={dailyView === 'results'} className={dailyView === 'results' ? 'active' : ''} onClick={() => setDailyView('results')}>
+                <span>DAILY RESULTS</span><small>Last 7 days</small>
+              </button>
+            </div>
+            {dailyView !== 'results' ? (
+            <>
             <div className="section-heading">
               <p className="hint">
-                Recent daily predictions and their current status.
+                {dailyView === 'today' ? "Today's" : "Tomorrow's"} predictions and their current status.
               </p>
 
               <button
@@ -2353,11 +2416,11 @@ const dismissNotification = () => {
               </button>
             </div>
 
-            {visibleDailyPredictions.length === 0 && (
-              <p>No Daily Analysis predictions are currently available.</p>
+            {selectedDailyPredictions.length === 0 && (
+              <p>No {dailyView === 'today' ? "today's" : "tomorrow's"} Daily Analysis predictions are currently available.</p>
             )}
 
-            {visibleDailyPredictions.map(match => (
+            {selectedDailyPredictions.map(match => (
               <article className="match-card" key={match.id}>
                 <div className="match-heading">
                   <span>{match.league}</span>
@@ -2381,29 +2444,23 @@ const dismissNotification = () => {
                     `${match.predicted_home_score} - ${match.predicted_away_score}`}
                 </p>
 
-                {match.analysis && <p>{match.analysis}</p>}
+                {match.source !== 'api_football' && match.analysis && <p>{match.analysis}</p>}
 
-                <div className="history-forms">
-                  <div>
-                    <small>{match.home_team}</small>
-                    <div className="result-row">
-                      {(match.home_form || []).map((result, index) => (
-                        <span className={'result ' + result} key={index}>
-                          {result}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <small>{match.away_team}</small>
-                    <div className="result-row">
-                      {(match.away_form || []).map((result, index) => (
-                        <span className={'result ' + result} key={index}>
-                          {result}
-                        </span>
-                      ))}
-                    </div>
+                <div className="daily-h2h-panel">
+                  <h4>Head-to-Head · Last 5 Meetings</h4>
+                  <div className="history-forms">
+                    {[{name: match.home_team, results: (match.home_form || []).slice(0, 5)}, {name: match.away_team, results: (match.away_form || []).slice(0, 5)}].map((team, teamIndex) => (
+                      <div key={teamIndex} className="daily-h2h-team">
+                        <strong>{team.name}</strong>
+                        <div className="result-row" aria-label={team.name + ' results in the last five head-to-head meetings'}>
+                          {team.results.map((result, index) => (
+                            <span className={'result ' + result} key={index} title={result === 'W' ? 'Won' : result === 'D' ? 'Draw' : 'Lost'} aria-label={result === 'W' ? 'Won' : result === 'D' ? 'Draw' : 'Lost'}>
+                              {result}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -2458,6 +2515,44 @@ const dismissNotification = () => {
                 )}
               </article>
             ))}
+
+            </>
+            ) : (
+            <>
+            <div className="section-heading daily-previous-heading">
+              <h3>Daily Results · Last 7 Days</h3>
+              <span className="hint">Older settled results are automatically removed after the seven-day window.</span>
+            </div>
+            {previousDailyResults.length === 0 ? (
+              <p>No previous Daily Analysis results are available within the last seven days.</p>
+            ) : (
+              <div className="daily-previous-results">
+                {previousDailyResults.map(match => (
+                  <article className="daily-previous-card" key={match.id}>
+                    <div className="match-heading">
+                      <span>{match.league || 'Competition not specified'}</span>
+                      <span>{match.match_date}</span>
+                    </div>
+                    <h4>{match.home_team} vs {match.away_team}</h4>
+                    <p className="score">
+                      Prediction market: <strong>{match.market_type || 'Prediction'}</strong>
+                    </p>
+                    <p className="score">
+                      Selected prediction: <strong>{match.prediction_selection || (match.predicted_home_score !== null && match.predicted_away_score !== null ? `${match.predicted_home_score} - ${match.predicted_away_score}` : 'Not recorded')}</strong>
+                    </p>
+                    <p className="score">
+                      Final score: {match.final_home_score ?? '—'} - {match.final_away_score ?? '—'}
+                    </p>
+                    <p className="status-line">
+                      Outcome:{' '}
+                      <strong className={'status ' + match.status}>{match.status}</strong>
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+            </>
+            )}
           </section>
         </>
       )}
@@ -3675,7 +3770,7 @@ const dismissNotification = () => {
               </button>
             </div>
 
-            {isDailyAdmin && (
+            {(isDailyAdmin || isFullAdmin) && (
               <button
                 type="button"
                 className="submit-button"
@@ -3683,6 +3778,24 @@ const dismissNotification = () => {
               >
                 MANAGE DAILY ANALYSIS
               </button>
+            )}
+
+            {(isDailyAdmin || isFullAdmin) && (
+              <section className="panel">
+                <h3>API-FOOTBALL AUTOMATION</h3>
+                <p className="hint">
+                  Fetch eligible fixtures for today and tomorrow, then synchronize
+                  completed match results without changing published selections.
+                </p>
+                <button
+                  type="button"
+                  className="submit-button"
+                  onClick={runDailyAnalysisSync}
+                  disabled={syncingDaily || busy}
+                >
+                  {syncingDaily ? 'SYNCHRONIZING API-FOOTBALL…' : 'SYNC API-FOOTBALL NOW'}
+                </button>
+              </section>
             )}
 
             {isFullAdmin && (

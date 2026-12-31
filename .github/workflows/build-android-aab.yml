@@ -2,10 +2,6 @@ name: Build AI SCORE VISTA AAB
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - feature/api-football-daily-analysis
 
 jobs:
   build:

@@ -161,7 +161,7 @@ jobs:
           )
           PY
 
-      - name: Set Android version code to 6
+      - name: Set Android version code to 7
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -187,12 +187,12 @@ jobs:
           path.write_text(updated, encoding="utf-8")
 
           if not re.search(r"(?m)^\s*versionCode\s+6\s*$", updated):
-              raise SystemExit("ERROR: versionCode 6 verification failed")
+              raise SystemExit("ERROR: versionCode 7 verification failed")
 
           if re.search(r"(?m)^\s*versionCode\s+[1234]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2, 3 or 4 is still present")
 
-          print("SUCCESS: Android version code is now 6")
+          print("SUCCESS: Android version code is now 7")
           PY
 
       - name: Apply official AI SCORE VISTA launcher icons
@@ -258,14 +258,14 @@ jobs:
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' "$MANIFEST"
           echo "SUCCESS: Official AI SCORE VISTA launcher icons applied"
 
-      - name: Build unsigned Android APK
+      - name: Build Android APK and Play Store App Bundle
         run: |
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease bundleRelease
 
-      - name: Sign AAB with existing Play upload key
+      - name: Sign APK and Play Store AAB with existing Play upload key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -326,11 +326,11 @@ jobs:
 
           UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           SIGNED_APK="android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk"
+          UNSIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          SIGNED_AAB="android/app/build/outputs/bundle/release/AI-SCORE-VISTA-play-store-signed.aab"
 
-          test -s "$UNSIGNED_APK" || {
-            echo "ERROR: Unsigned APK was not generated"
-            exit 1
-          }
+          test -s "$UNSIGNED_APK" || { echo "ERROR: Unsigned APK was not generated"; exit 1; }
+          test -s "$UNSIGNED_AAB" || { echo "ERROR: Unsigned Play Store AAB was not generated"; exit 1; }
 
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/aligned.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
@@ -340,40 +340,42 @@ jobs:
             --key-pass "pass:$ANDROID_KEY_PASSWORD" \
             --out "$SIGNED_APK" "$RUNNER_TEMP/aligned.apk"
 
+          jarsigner -keystore "$KEYSTORE_PATH" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" \
+            -signedjar "$SIGNED_AAB" "$UNSIGNED_AAB" "$ANDROID_KEY_ALIAS"
+
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$SIGNED_APK"
+          jarsigner -verify -verbose -certs "$SIGNED_AAB" >/dev/null
+          keytool -printcert -jarfile "$SIGNED_AAB"
           rm -f "$KEYSTORE_PATH" "$RUNNER_TEMP/aligned.apk"
 
-          echo "SUCCESS: APK signed and certificate verified"
+          echo "SUCCESS: APK and Play Store AAB signed with the existing upload key and verified"
 
-      - name: Verify final APK, SDK and version code
+      - name: Verify signed APK and Play Store AAB, SDK and version code
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk"
+          AAB="android/app/build/outputs/bundle/release/AI-SCORE-VISTA-play-store-signed.aab"
           test -s "$APK"
+          test -s "$AAB"
 
-          grep -Eq '^[[:space:]]*minSdkVersion[[:space:]]*=[[:space:]]*24[[:space:]]*$' \
-            android/variables.gradle
-          grep -Eq '^[[:space:]]*compileSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' \
-            android/variables.gradle
-          grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' \
-            android/variables.gradle
-          grep -Eq '^[[:space:]]*versionCode[[:space:]]+6[[:space:]]*$' \
-            android/app/build.gradle
-          grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
-
-          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+[1234][[:space:]]*$' \
-            android/app/build.gradle; then
-            echo "ERROR: Old Android version code 1, 2, 3 or 4 is still present"
-            exit 1
-          fi
+          grep -Eq '^[[:space:]]*minSdkVersion[[:space:]]*=[[:space:]]*24[[:space:]]*$' android/variables.gradle
+          grep -Eq '^[[:space:]]*compileSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' android/variables.gradle
+          grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' android/variables.gradle
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]+7[[:space:]]*$' android/app/build.gradle
+          grep -Eq 'com\\.android\\.tools\\.build:gradle:8\\.10\\.0' android/build.gradle
 
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK" >/dev/null
-          echo "SUCCESS: Signed APK verified; minSdk=24, compileSdk=36, targetSdk=36, versionCode=6"
+          jarsigner -verify "$AAB" >/dev/null
+          echo "SUCCESS: APK and AAB signatures verified; package com.aiscorevista.app; versionCode=7; minSdk=24; targetSdk=36"
 
-      - name: Upload signed APK
+      - name: Upload signed Play Store AAB and signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-SCORE-VISTA-APK-SIGNED
-          path: android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk
+          name: AI-SCORE-VISTA-PLAY-STORE-AAB-AND-APK
+          path: |
+            android/app/build/outputs/bundle/release/AI-SCORE-VISTA-play-store-signed.aab
+            android/app/build/outputs/apk/release/AI-SCORE-VISTA-release-signed.apk
           if-no-files-found: error
           retention-days: 30

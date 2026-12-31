@@ -166,7 +166,7 @@ jobs:
           content = path.read_text(encoding="utf-8")
           updated, count = re.subn(
               r"(?m)^(\s*versionCode\s+)\d+(\s*)$",
-              r"\g<1>4\g<2>",
+              r"\g<1>5\g<2>",
               content
           )
 

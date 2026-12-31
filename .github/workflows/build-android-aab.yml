@@ -177,7 +177,7 @@ jobs:
           if re.search(r"(?m)^\s*versionCode\s+[1234]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2, 3 or 4 is still present")
 
-          print("SUCCESS: Android version code is now 5")
+          print("SUCCESS: Android version code is now 6")
           PY
 
       - name: Apply official AI SCORE VISTA launcher icons
@@ -340,7 +340,7 @@ jobs:
             android/variables.gradle
           grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' \
             android/variables.gradle
-          grep -Eq '^[[:space:]]*versionCode[[:space:]]+5[[:space:]]*$' \
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]+6[[:space:]]*$' \
             android/app/build.gradle
           grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
 

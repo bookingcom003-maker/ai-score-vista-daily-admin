@@ -364,7 +364,7 @@ jobs:
           grep -Eq '^[[:space:]]*compileSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' android/variables.gradle
           grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' android/variables.gradle
           grep -Eq '^[[:space:]]*versionCode[[:space:]]+7[[:space:]]*$' android/app/build.gradle
-          grep -Eq 'com\\.android\\.tools\\.build:gradle:8\\.10\\.0' android/build.gradle
+          grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
 
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK" >/dev/null
           jarsigner -verify "$AAB" >/dev/null

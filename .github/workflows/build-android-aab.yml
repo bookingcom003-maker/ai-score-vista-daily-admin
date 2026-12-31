@@ -61,7 +61,13 @@ jobs:
           {
             "appId": "com.aiscorevista.app",
             "appName": "AI SCORE VISTA",
-            "webDir": "dist"
+            "webDir": "dist",
+            "plugins": {
+              "CapacitorUpdater": {
+                "autoUpdate": "atBackground",
+                "appId": "com.aiscorevista.app"
+              }
+            }
           }
           EOF
 
@@ -146,7 +152,7 @@ jobs:
           )
           PY
 
-      - name: Set Android version code to 4
+      - name: Set Android version code to 5
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -160,7 +166,7 @@ jobs:
           content = path.read_text(encoding="utf-8")
           updated, count = re.subn(
               r"(?m)^(\s*versionCode\s+)\d+(\s*)$",
-              r"\g<1>4\g<2>",
+              r"\g<1>5\g<2>",
               content
           )
 
@@ -171,13 +177,13 @@ jobs:
 
           path.write_text(updated, encoding="utf-8")
 
-          if not re.search(r"(?m)^\s*versionCode\s+4\s*$", updated):
-              raise SystemExit("ERROR: versionCode 4 verification failed")
+          if not re.search(r"(?m)^\s*versionCode\s+5\s*$", updated):
+              raise SystemExit("ERROR: versionCode 5 verification failed")
 
-          if re.search(r"(?m)^\s*versionCode\s+[123]\s*$", updated):
+          if re.search(r"(?m)^\s*versionCode\s+[1234]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2 or 3 is still present")
 
-          print("SUCCESS: Android version code is now 4")
+          print("SUCCESS: Android version code is now 5")
           PY
 
       - name: Apply official AI SCORE VISTA launcher icons
@@ -340,13 +346,13 @@ jobs:
             android/variables.gradle
           grep -Eq '^[[:space:]]*targetSdkVersion[[:space:]]*=[[:space:]]*36[[:space:]]*$' \
             android/variables.gradle
-          grep -Eq '^[[:space:]]*versionCode[[:space:]]+4[[:space:]]*$' \
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]+5[[:space:]]*$' \
             android/app/build.gradle
           grep -Eq 'com\.android\.tools\.build:gradle:8\.10\.0' android/build.gradle
 
-          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+[123][[:space:]]*$' \
+          if grep -Eq '^[[:space:]]*versionCode[[:space:]]+[1234][[:space:]]*$' \
             android/app/build.gradle; then
-            echo "ERROR: Old Android version code 1, 2 or 3 is still present"
+            echo "ERROR: Old Android version code 1, 2, 3 or 4 is still present"
             exit 1
           fi
 

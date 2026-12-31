@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { createClient } from '@supabase/supabase-js'
 import './style.css'
 
@@ -293,9 +294,13 @@ const [authMode, setAuthMode] = useState('login')
           )
         }
 
+        const platform = Capacitor.isNativePlatform()
+          ? Capacitor.getPlatform()
+          : 'web'
+
         const { error } = await supabase.rpc(
           'track_app_visit',
-          { p_visitor_id: visitorId }
+          { p_visitor_id: visitorId, p_platform: platform }
         )
 
         if (error) {
@@ -3868,37 +3873,45 @@ const dismissNotification = () => {
               <>
                 <h3>DAILY STATISTICS</h3>
 
-                <p>Total Visitors: {statistics.daily?.visitors ?? 0}</p>
-                <p>Registered Visitors: {statistics.daily?.registered_visitors ?? 0}</p>
+                <p>Active Users (unique devices): {statistics.daily?.visitors ?? 0}</p>
+                <p>Registered Active Users: {statistics.daily?.active_registered_users ?? 0}</p>
+                <p>Android Active Users: {statistics.daily?.android_active_users ?? 0}</p>
+                <p>iOS Active Users: {statistics.daily?.ios_active_users ?? 0}</p>
+                <p>Web Active Visitors: {statistics.daily?.web_active_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.daily?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.daily?.new_registrations ?? 0}</p>
 
                 <h3>WEEKLY STATISTICS</h3>
 
-                <p>Total Visitors: {statistics.weekly?.visitors ?? 0}</p>
-                <p>Registered Visitors: {statistics.weekly?.registered_visitors ?? 0}</p>
+                <p>Active Users (unique devices): {statistics.weekly?.visitors ?? 0}</p>
+                <p>Registered Active Users: {statistics.weekly?.active_registered_users ?? 0}</p>
+                <p>Android Active Users: {statistics.weekly?.android_active_users ?? 0}</p>
+                <p>iOS Active Users: {statistics.weekly?.ios_active_users ?? 0}</p>
+                <p>Web Active Visitors: {statistics.weekly?.web_active_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.weekly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.weekly?.new_registrations ?? 0}</p>
 
                 <h3>MONTHLY STATISTICS</h3>
 
-                <p>Total Visitors: {statistics.monthly?.visitors ?? 0}</p>
-                <p>Registered Visitors: {statistics.monthly?.registered_visitors ?? 0}</p>
+                <p>Active Users (unique devices): {statistics.monthly?.visitors ?? 0}</p>
+                <p>Registered Active Users: {statistics.monthly?.active_registered_users ?? 0}</p>
+                <p>Android Active Users: {statistics.monthly?.android_active_users ?? 0}</p>
+                <p>iOS Active Users: {statistics.monthly?.ios_active_users ?? 0}</p>
+                <p>Web Active Visitors: {statistics.monthly?.web_active_visitors ?? 0}</p>
                 <p>Guest Visitors: {statistics.monthly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.monthly?.new_registrations ?? 0}</p>
 
-                <h3>APP INSTALL STATISTICS</h3>
+                <h3>GOOGLE PLAY STORE INSTALL STATISTICS</h3>
 
-<p>Installs Today: 0</p>
-<p>Installs This Week: 0</p>
-<p>Installs This Month: 0</p>
-<p>Total App Installs: 0</p>
+<p className="hint">Google Play Console install reporting is not connected yet. These figures are not available from website visits or Supabase account registrations, so no estimated or fabricated install totals are shown here.</p>
 
 <h3>ALL-TIME STATISTICS</h3>
 
 <p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
 <p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
-<p>Unique Browsers: {statistics.all_time?.unique_browsers ?? 0}</p>
+<p>Unique Browsers / Devices Seen: {statistics.all_time?.unique_browsers ?? 0}</p>
+<p>Android Devices Seen Since Tracking Was Enabled: {statistics.all_time?.android_devices_seen ?? 0}</p>
+<p>iOS Devices Seen Since Tracking Was Enabled: {statistics.all_time?.ios_devices_seen ?? 0}</p>
 </>
             )}
 

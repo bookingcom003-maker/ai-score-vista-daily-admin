@@ -216,6 +216,12 @@ Deno.serve(async (req: Request) => {
       const home = fixture.score?.fulltime?.home;
       const away = fixture.score?.fulltime?.away;
       const patch: Record<string, any> = { api_fixture_status: short, last_synced_at: new Date().toISOString() };
+      // Refresh API-provided fixture labels for accurate public history display.
+      // This updates descriptive metadata only; published selections and settlements stay untouched.
+      const fullLeagueName = [fixture.league?.country, fixture.league?.name].filter(Boolean).join(" · ");
+      if (fullLeagueName) patch.league = fullLeagueName;
+      if (fixture.teams?.home?.name) patch.home_team = fixture.teams.home.name;
+      if (fixture.teams?.away?.name) patch.away_team = fixture.teams.away.name;
       if ((!Array.isArray(row.home_form) || row.home_form.length === 0 || !Array.isArray(row.away_form) || row.away_form.length === 0) && fixture.teams?.home?.id && fixture.teams?.away?.id) {
         const h2hForms = await getHeadToHeadForms(Number(fixture.teams.home.id), Number(fixture.teams.away.id));
         // Save one to five verified meetings when available. A short history must not abort the daily sync.

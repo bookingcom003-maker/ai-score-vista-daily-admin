@@ -61,7 +61,13 @@ jobs:
           {
             "appId": "com.aiscorevista.app",
             "appName": "AI SCORE VISTA",
-            "webDir": "dist"
+            "webDir": "dist",
+            "plugins": {
+              "CapacitorUpdater": {
+                "autoUpdate": "atBackground",
+                "appId": "com.aiscorevista.app"
+              }
+            }
           }
           EOF
 
@@ -146,7 +152,7 @@ jobs:
           )
           PY
 
-      - name: Set Android version code to 4
+      - name: Set Android version code to 5
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -172,7 +178,7 @@ jobs:
           path.write_text(updated, encoding="utf-8")
 
           if not re.search(r"(?m)^\s*versionCode\s+4\s*$", updated):
-              raise SystemExit("ERROR: versionCode 4 verification failed")
+              raise SystemExit("ERROR: versionCode 5 verification failed")
 
           if re.search(r"(?m)^\s*versionCode\s+[123]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2 or 3 is still present")

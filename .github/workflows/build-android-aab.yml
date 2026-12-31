@@ -187,8 +187,8 @@ jobs:
 
           path.write_text(updated, encoding="utf-8")
 
-          if not re.search(r"(?m)^\s*versionCode\s+5\s*$", updated):
-              raise SystemExit("ERROR: versionCode 5 verification failed")
+          if not re.search(r"(?m)^\s*versionCode\s+6\s*$", updated):
+              raise SystemExit("ERROR: versionCode 6 verification failed")
 
           if re.search(r"(?m)^\s*versionCode\s+[1234]\s*$", updated):
               raise SystemExit("ERROR: Old versionCode 1, 2, 3 or 4 is still present")

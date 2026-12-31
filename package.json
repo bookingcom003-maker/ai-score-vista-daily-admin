@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
-    "@capgo/capacitor-updater": "^7.51.21",
     "@supabase/supabase-js": "^2.57.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

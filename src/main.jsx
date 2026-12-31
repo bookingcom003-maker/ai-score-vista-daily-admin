@@ -1,12 +1,28 @@
 
 import React, { Component } from 'react'
 import ReactDOM from 'react-dom/client'
+import { Capacitor } from '@capacitor/core'
 import './style.css'
 
 class AppErrorBoundary extends Component {
   constructor(props) {
     super(props)
     this.state = { error: null }
+  }
+
+  componentDidMount() {
+    this.notifyNativeAppReady()
+  }
+
+  async notifyNativeAppReady() {
+    if (!Capacitor.isNativePlatform()) return
+    try {
+      const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
+      await CapacitorUpdater.notifyAppReady()
+      console.info('AI SCORE VISTA live-update runtime is ready')
+    } catch (error) {
+      console.warn('AI SCORE VISTA live-update readiness check failed:', error)
+    }
   }
 
   static getDerivedStateFromError(error) {

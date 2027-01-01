@@ -3941,7 +3941,10 @@ const dismissNotification = () => {
                 </div>
                 {playInstallStats?.configured ? (
                   <>
-                    <p><strong>Daily device installs:</strong> {playInstallStats.daily?.device_installs ?? 0}</p>
+                    <p><strong>Latest reported day ({playInstallStats.last_report_date || 'date pending'}) — device installs:</strong> {playInstallStats.latest_report?.device_installs ?? 0}</p>
+                    <p><strong>Latest reported day — user installs:</strong> {playInstallStats.latest_report?.user_installs ?? 0}</p>
+                    <p><strong>Latest reported day — uninstalls:</strong> {playInstallStats.latest_report?.uninstalls ?? 0}</p>
+                    <p><strong>Today — device installs:</strong> {playInstallStats.daily?.device_installs ?? 0}</p>
                     <p><strong>Daily user installs:</strong> {playInstallStats.daily?.user_installs ?? 0}</p>
                     <p><strong>Daily uninstalls:</strong> {playInstallStats.daily?.uninstalls ?? 0}</p>
                     <p><strong>Weekly device installs:</strong> {playInstallStats.weekly?.device_installs ?? 0}</p>
@@ -3952,11 +3955,12 @@ const dismissNotification = () => {
                     <p><strong>Monthly uninstalls:</strong> {playInstallStats.monthly?.uninstalls ?? 0}</p>
                     <p><strong>All-time current device installs:</strong> {playInstallStats.all_time?.current_device_installs ?? 0}</p>
                     <p><strong>All-time current user installs:</strong> {playInstallStats.all_time?.current_user_installs ?? 0}</p>
+                    <p><strong>All-time total user installs:</strong> {playInstallStats.all_time?.total_user_installs ?? 0}</p>
                     <p><strong>Lifetime user installs recorded:</strong> {playInstallStats.all_time?.lifetime_user_installs_recorded ?? 0}</p>
                     <p className="hint">Latest Google Play report date: {playInstallStats.last_report_date || 'Not available'}. Google export reports may be delayed by several days.</p>
                   </>
                 ) : (
-                  <p className="hint">Google Play reporting is prepared but credentials and the Play reports bucket still need to be securely configured. No install values are fabricated.</p>
+                  <p className="hint">No Google Play install report has been imported yet. Complete the service-account and reports-bucket setup, then run Sync Play Reports. Google publishes these CSV exports with a typical delay of 3–7 days; the latest reported day is shown separately from today's figures.</p>
                 )}
 
 <h3>ALL-TIME STATISTICS</h3>

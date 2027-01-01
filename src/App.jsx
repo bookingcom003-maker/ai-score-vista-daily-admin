@@ -1576,6 +1576,27 @@ const publicHistory = premiumPredictions.filter(
 )
 
 
+function openPremiumAnalysis() {
+  setMessage('')
+  setSidebarOpen(false)
+
+  if (isAdminRoute) {
+    setSelectedSection('premium')
+    setActivePage('admin')
+    if (isFullAdmin) {
+      loadPremiumPredictions(true)
+      loadPremiumSchedule()
+    }
+  } else {
+    setActivePage('premium')
+    if (isPremiumMember) {
+      loadPremiumMemberPredictions()
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 function openPage(page) {
   setMessage('')
 
@@ -1821,7 +1842,7 @@ const dismissNotification = () => {
 
     <button
       className={activePage === 'premium' ? 'active' : ''}
-      onClick={() => openPage('premium')}
+      onClick={openPremiumAnalysis}
     >
       PREMIUM ANALYSIS
     </button>

@@ -150,6 +150,20 @@ useEffect(() => {
   return () => clearTimeout(timer)
 }, [])
 
+// Public Premium Analysis is rendered conditionally; scroll only after React has mounted it.
+useEffect(() => {
+  if (isAdminRoute || activePage !== 'premium') return
+
+  const timer = window.setTimeout(() => {
+    document.getElementById('premium-section')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
+  }, 80)
+
+  return () => window.clearTimeout(timer)
+}, [activePage, isAdminRoute])
+
 const [message, setMessage] = useState('')
 const [authMode, setAuthMode] = useState('login')
   const [fullName, setFullName] = useState('')
@@ -1594,7 +1608,9 @@ function openPremiumAnalysis() {
     }
   }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (isAdminRoute) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 }
 
 function openPage(page) {

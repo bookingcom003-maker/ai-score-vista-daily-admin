@@ -185,6 +185,8 @@ const [authMode, setAuthMode] = useState('login')
   const [premiumPredictions, setPremiumPredictions] = useState([])
   const [premiumMemberPredictions, setPremiumMemberPredictions] = useState([])
   const [premiumRequests, setPremiumRequests] = useState([])
+  const [nextPremiumAnalysisDate, setNextPremiumAnalysisDate] = useState('2027-01-02')
+  const [savingPremiumSchedule, setSavingPremiumSchedule] = useState(false)
 
   const [form, setForm] = useState(emptyForm())
   const [premiumForm, setPremiumForm] = useState(emptyPremiumForm())
@@ -1086,6 +1088,22 @@ async function sendNotification(e) {
   // PREMIUM PREDICTIONS DATABASE
   // --------------------------------------------------
 
+  async function loadPremiumSchedule() {
+    if (!isFullAdmin) return
+    const { data, error } = await supabase.from('app_public_settings').select('setting_value').eq('setting_key', 'next_premium_analysis_date').maybeSingle()
+    if (error) { setMessage('Could not load the next Premium Analysis date: ' + error.message); return }
+    if (data?.setting_value) setNextPremiumAnalysisDate(data.setting_value)
+  }
+
+  async function savePremiumSchedule() {
+    if (!isFullAdmin || !nextPremiumAnalysisDate) return
+    setSavingPremiumSchedule(true)
+    setMessage('')
+    const { error } = await supabase.from('app_public_settings').upsert({ setting_key: 'next_premium_analysis_date', setting_value: nextPremiumAnalysisDate, updated_at: new Date().toISOString(), updated_by: session?.user?.id }, { onConflict: 'setting_key' })
+    if (error) setMessage('Could not save the Premium Analysis date: ' + error.message)
+    else setMessage('Next Premium Analysis date updated successfully.')
+    setSavingPremiumSchedule(false)
+  }
   async function loadPremiumPredictions(forAdmin = false) {
     let query = supabase
       .from('premium_predictions')
@@ -1594,6 +1612,7 @@ function openPage(page) {
   if (page === 'premium') {
     if (isFullAdmin) {
       loadPremiumPredictions(true)
+      loadPremiumSchedule()
     } else if (isPremiumMember) {
       loadPremiumMemberPredictions()
     }
@@ -2906,6 +2925,16 @@ const dismissNotification = () => {
  isFullAdmin && (
   <>
     <section className="panel">
+      <h2>Next Premium Analysis Schedule</h2>
+      <p className="hint">Set the date displayed publicly in the Premium History section. You can change and save it whenever the schedule changes.</p>
+      <label htmlFor="next-premium-analysis-date">Next Premium Analysis date</label>
+      <input id="next-premium-analysis-date" type="date" value={nextPremiumAnalysisDate} onChange={e => setNextPremiumAnalysisDate(e.target.value)} />
+      <button type="button" className="submit-button" onClick={savePremiumSchedule} disabled={savingPremiumSchedule || !nextPremiumAnalysisDate}>
+        {savingPremiumSchedule ? 'SAVING DATE…' : 'SAVE SCHEDULE DATE'}
+      </button>
+    </section>
+
+    <section className="panel">
       <h2>Premium Analysis Management</h2>
       <p className="hint">
                   Post Correct Score and Match Draw (X) predictions here.
@@ -3227,13 +3256,14 @@ const dismissNotification = () => {
           <h2>Premium History</h2>
 
           <p className="hint">
-            Previous settled Premium Correct Score and Match Draw (X)
-            predictions. Only completed records are displayed here.
+            Previous Settled Premium Correct Score And Draw (X) Predictions. Only Completed Records Are Displayed Here.
           </p>
 
           <div className="section-heading">
             <p className="hint">
-              Historical results are available publicly.
+              Our Next Premium Analysis Is Scheduled - Date: {nextPremiumAnalysisDate
+                ? new Date(nextPremiumAnalysisDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '/')
+                : 'To Be Announced'}
             </p>
 
             <button

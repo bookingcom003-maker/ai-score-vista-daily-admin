@@ -1404,16 +1404,23 @@ async function sendNotification(e) {
       // requests when the page has just finished signing in.
       const { data: pendingRequests, error: pendingError } = await supabase
         .from('premium_requests')
-        .select('id')
+        .select('id, membership_plan')
         .eq('user_id', session.user.id)
         .eq('status', 'pending')
         .limit(1)
 
       if (pendingError) throw pendingError
       if (pendingRequests?.length) {
-        setMessage('You already have a pending Premium membership application. Please contact support for its review.')
-        await loadProfile(session.user.id)
+        const existingPlan = pendingRequests[0].membership_plan || membershipPlan
+        setMembershipMessage(
+          'You already have a pending ' + existingPlan.toLowerCase() +
+          ' Premium membership request. Registered account: ' + session.user.email +
+          '. Plan: ' + existingPlan.toLowerCase() +
+          '. Your request is already saved in the Admin membership applications queue. Please message the administrator and include these details so the request can be reviewed. Do not submit another application while this one is pending.'
+        )
+        setMessage('')
         openPage('support')
+        await loadProfile(session.user.id)
         return
       }
 
@@ -1431,11 +1438,16 @@ async function sendNotification(e) {
       if (error) throw error
 
       setMembershipMessage(
-        `Your ${membershipPlan.toLowerCase()} Premium membership request has been submitted successfully. Registered account: ${session.user.email}. Selected plan: ${membershipPlan.toLowerCase()}. Please message the AI SCORE VISTA administrator on Telegram or email and include these details so your request can be reviewed and approved. Premium matches become visible only after approval.`
+        'Your ' + membershipPlan.toLowerCase() +
+        ' Premium membership request has been saved successfully in the Admin membership applications queue. Registered account: ' +
+        session.user.email + '. Selected plan: ' + membershipPlan.toLowerCase() +
+        '. Please message the AI SCORE VISTA administrator on Telegram or email and include these details so your request can be reviewed and approved. Premium matches become visible only after approval.'
       )
       setMessage('')
-      await loadProfile(session.user.id)
+      // Navigate as soon as the database confirms the request. Profile refresh
+      // continues after the support page has opened.
       openPage('support')
+      await loadProfile(session.user.id)
     } catch (error) {
       setMessage('Application submission failed: ' + (error?.message || 'Please try again or contact support.'))
     } finally {
@@ -2758,8 +2770,11 @@ const dismissNotification = () => {
           : 'Sign in with the email address and password linked to your verified AI SCORE VISTA account.'}
       </p>
 
-    <div className="result-editor">
+    <div className="result-editor premium-auth-tabs" role="tablist" aria-label="Premium account access">
       <button
+        type="button"
+        role="tab"
+        aria-selected={authMode === 'login'}
         className={authMode === 'login' ? 'submit-button' : 'refresh'}
         onClick={() => {
           setAuthMode('login')
@@ -2770,6 +2785,9 @@ const dismissNotification = () => {
       </button>
 
       <button
+        type="button"
+        role="tab"
+        aria-selected={authMode === 'register'}
         className={authMode === 'register' ? 'submit-button' : 'refresh'}
         onClick={() => {
           setAuthMode('register')

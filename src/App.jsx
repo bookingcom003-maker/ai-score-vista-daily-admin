@@ -790,7 +790,15 @@ async function syncPlayStoreReports() {
     const { data, error } = await supabase.functions.invoke('sync-play-store-installs', {
       method: 'POST'
     })
-    if (error) throw error
+    if (error) {
+      let detail = error.message
+      try {
+        const responseBody = await error.context.json()
+        detail = responseBody.message || responseBody.error || detail
+        if (responseBody.missing?.length) detail += ' Missing setup: ' + responseBody.missing.join(', ')
+      } catch {}
+      throw new Error(detail)
+    }
     if (!data?.success) {
       const missing = data?.missing?.length ? ' Missing setup: ' + data.missing.join(', ') : ''
       throw new Error((data?.message || data?.error || 'Google Play report synchronization failed.') + missing)
@@ -3960,7 +3968,7 @@ const dismissNotification = () => {
                     <p className="hint">Latest Google Play report date: {playInstallStats.last_report_date || 'Not available'}. Google export reports may be delayed by several days.</p>
                   </>
                 ) : (
-                  <p className="hint">No Google Play install report has been imported yet. Complete the service-account and reports-bucket setup, then run Sync Play Reports. Google publishes these CSV exports with a typical delay of 3–7 days; the latest reported day is shown separately from today's figures.</p>
+                  <p className="hint">No Google Play install report has been imported yet. Confirm the service-account and reports-bucket setup, then run Sync Play Reports. Google publishes these CSV exports with a typical delay of 3–7 days; the latest reported day is shown separately from today's figures.</p>
                 )}
 
 <h3>ALL-TIME STATISTICS</h3>

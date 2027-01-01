@@ -2857,60 +2857,68 @@ const dismissNotification = () => {
               </button>
 
               {premiumMemberPredictions.map(match => (
-                <article className="match-card" key={match.id}>
-                  <div className="match-heading">
-                    <span>{match.league}</span>
-                    <span>{match.match_date}</span>
+                <article className="premium-history-card premium-analysis-card" key={match.id}>
+                  <div className="premium-history-card-top">
+                    <span className="premium-history-league">{match.league}</span>
+                    <span className="premium-history-date">{match.match_date} · Match {match.match_number}</span>
                   </div>
 
-                  <h3>{match.home_team} vs {match.away_team}</h3>
-
-                  {match.kickoff_time && (
-                    <p className="hint">
-                      Kickoff: {String(match.kickoff_time).slice(0, 5)}
-                    </p>
-                  )}
-
-                  <p className="score">
-                    Prediction Type:{' '}
-                    {match.prediction_type === 'MATCH_DRAW'
-                      ? 'Match Draw (X)'
-                      : 'Correct Score'}
-                  </p>
-
-                  <p className="score">
-                    Prediction: <strong>{match.prediction_selection}</strong>
-                  </p>
-
-                  {match.analysis && <p>{match.analysis}</p>}
-
-                  <div className="history-forms">
-                    <div>
-                      <small>{match.home_team} – Previous H2H</small>
-                      <div className="result-row">
-                        {(match.home_form || []).map((result, index) => (
-                          <span className={'result ' + result} key={index}>
-                            {result}
-                          </span>
-                        ))}
-                      </div>
+                  <div className="premium-history-teams">
+                    <div className="premium-history-team">
+                      <span className="premium-team-label">HOME</span>
+                      <strong>{match.home_team}</strong>
                     </div>
-
-                    <div>
-                      <small>{match.away_team} – Previous H2H</small>
-                      <div className="result-row">
-                        {(match.away_form || []).map((result, index) => (
-                          <span className={'result ' + result} key={index}>
-                            {result}
-                          </span>
-                        ))}
-                      </div>
+                    <span className="premium-vs">VS</span>
+                    <div className="premium-history-team premium-away-team">
+                      <span className="premium-team-label">AWAY</span>
+                      <strong>{match.away_team}</strong>
                     </div>
                   </div>
 
-                  <p className="status-line">
-                    Status: <strong className="status PENDING">PENDING</strong>
-                  </p>
+                  <div className="premium-history-picks">
+                    <div className="premium-history-pick">
+                      <span>PREDICTION TYPE</span>
+                      <strong>{match.prediction_type === 'MATCH_DRAW' ? 'Match Draw (X)' : 'Correct Score'}</strong>
+                    </div>
+                    <div className="premium-history-pick premium-selection-pick">
+                      <span>OUR SELECTION</span>
+                      <strong>{match.prediction_selection}</strong>
+                    </div>
+                  </div>
+
+                  <div className="premium-analysis-kickoff">
+                    <span className="premium-team-label">KICKOFF</span>
+                    <strong>{match.kickoff_time ? String(match.kickoff_time).slice(0, 5) : 'Time to be confirmed'}</strong>
+                  </div>
+
+                  {match.analysis && <p className="premium-history-analysis">{match.analysis}</p>}
+
+                  <div className="premium-history-h2h">
+                    <span className="premium-history-h2h-heading">RECENT FORM & HEAD-TO-HEAD</span>
+                    <div className="history-forms">
+                      <div>
+                        <small>{match.home_team}</small>
+                        <div className="result-row">
+                          {(match.home_form || []).map((result, index) => (
+                            <span className={'result ' + result} key={index}>{result}</span>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <small>{match.away_team}</small>
+                        <div className="result-row">
+                          {(match.away_form || []).map((result, index) => (
+                            <span className={'result ' + result} key={index}>{result}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="premium-history-resultbar premium-analysis-statusbar">
+                    <span className="premium-history-settled">● CURRENT PREMIUM PICK</span>
+                    <span className="premium-history-kickoff">Status: Pending</span>
+                  </div>
                 </article>
               ))}
               {premiumMemberPredictions.length === 0 && (
@@ -3176,75 +3184,64 @@ const dismissNotification = () => {
                 )}
 
                 {premiumPredictions.map(match => (
-                  <article className="match-card" key={match.id}>
-                    <div className="match-heading">
-                      <span>{match.league}</span>
-                      <span>
-                        {match.match_date} · Match {match.match_number}
-                      </span>
+                  <article className="premium-history-card premium-analysis-card premium-admin-analysis-card" key={match.id}>
+                    <div className="premium-history-card-top">
+                      <span className="premium-history-league">{match.league}</span>
+                      <span className="premium-history-date">{match.match_date} · Match {match.match_number}</span>
                     </div>
 
-                    <h3>{match.home_team} vs {match.away_team}</h3>
+                    <div className="premium-history-teams">
+                      <div className="premium-history-team">
+                        <span className="premium-team-label">HOME</span>
+                        <strong>{match.home_team}</strong>
+                      </div>
+                      <span className="premium-vs">VS</span>
+                      <div className="premium-history-team premium-away-team">
+                        <span className="premium-team-label">AWAY</span>
+                        <strong>{match.away_team}</strong>
+                      </div>
+                    </div>
 
-                    <p className="score">
-                      Prediction Type:{' '}
-                      {match.prediction_type === 'MATCH_DRAW'
-                        ? 'Match Draw (X)'
-                        : 'Correct Score'}
-                    </p>
+                    <div className="premium-history-picks">
+                      <div className="premium-history-pick">
+                        <span>PREDICTION TYPE</span>
+                        <strong>{match.prediction_type === 'MATCH_DRAW' ? 'Match Draw (X)' : 'Correct Score'}</strong>
+                      </div>
+                      <div className="premium-history-pick premium-selection-pick">
+                        <span>OUR SELECTION</span>
+                        <strong>{match.prediction_selection}</strong>
+                      </div>
+                    </div>
 
-                    <p className="score">
-                      Prediction: <strong>{match.prediction_selection}</strong>
-                    </p>
+                    {match.kickoff_time && (
+                      <div className="premium-analysis-kickoff">
+                        <span className="premium-team-label">KICKOFF</span>
+                        <strong>{String(match.kickoff_time).slice(0, 5)}</strong>
+                      </div>
+                    )}
 
-                    {match.analysis && <p>{match.analysis}</p>}
+                    {match.analysis && <p className="premium-history-analysis">{match.analysis}</p>}
 
-                    <p className="status-line">
-                      Status:{' '}
-                      <strong className={'status ' + match.status}>
-                        {match.status}
-                      </strong>
+                    <div className="premium-history-resultbar premium-analysis-statusbar">
+                      <span className="premium-history-settled">● {match.status}</span>
+                      {match.final_home_score !== null && match.final_home_score !== undefined && (
+                        <span className="premium-history-final">FINAL SCORE <strong>{match.final_home_score} - {match.final_away_score}</strong></span>
+                      )}
+                    </div>
 
-                      {match.final_home_score !== null &&
-                        match.final_home_score !== undefined &&
-                        <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
-                    </p>
-
-                    <div className="result-editor">
-                      <input
-                        id={'premium-home-' + match.id}
-                        type="number"
-                        min="0"
-                        step="1"
-                        placeholder="Final home score"
-                        defaultValue={match.final_home_score ?? ''}
-                      />
-
-                      <input
-                        id={'premium-away-' + match.id}
-                        type="number"
-                        min="0"
-                        step="1"
-                        placeholder="Final away score"
-                        defaultValue={match.final_away_score ?? ''}
-                      />
-
-                      <select
-                        id={'premium-status-' + match.id}
-                        defaultValue={match.status}
-                      >
-                        <option value="PENDING">PENDING</option>
-                        <option value="WON">WON</option>
-                        <option value="LOST">LOST</option>
-                        <option value="VOID">VOID</option>
-                      </select>
-
-                      <button
-                        onClick={() => updatePremiumResult(match)}
-                        disabled={busy}
-                      >
-                        Update Premium Result
-                      </button>
+                    <div className="premium-admin-result-editor">
+                      <div className="premium-team-label">ADMIN SETTLEMENT CONTROLS</div>
+                      <div className="result-editor">
+                        <input id={'premium-home-' + match.id} type="number" min="0" step="1" placeholder="Final home score" defaultValue={match.final_home_score ?? ''} />
+                        <input id={'premium-away-' + match.id} type="number" min="0" step="1" placeholder="Final away score" defaultValue={match.final_away_score ?? ''} />
+                        <select id={'premium-status-' + match.id} defaultValue={match.status}>
+                          <option value="PENDING">PENDING</option>
+                          <option value="WON">WON</option>
+                          <option value="LOST">LOST</option>
+                          <option value="VOID">VOID</option>
+                        </select>
+                        <button onClick={() => updatePremiumResult(match)} disabled={busy}>Update Premium Result</button>
+                      </div>
                     </div>
                   </article>
                 ))}

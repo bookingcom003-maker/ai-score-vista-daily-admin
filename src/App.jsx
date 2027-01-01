@@ -330,7 +330,8 @@ await trackAppVisit()
 
 await Promise.all([
   loadPredictions(),
-  loadPremiumPredictions(false)
+  loadPremiumPredictions(false),
+  loadPremiumSchedule()
 ])
     if (currentSession?.user) {
       await Promise.all([
@@ -1089,7 +1090,6 @@ async function sendNotification(e) {
   // --------------------------------------------------
 
   async function loadPremiumSchedule() {
-    if (!isFullAdmin) return
     const { data, error } = await supabase.from('app_public_settings').select('setting_value').eq('setting_key', 'next_premium_analysis_date').maybeSingle()
     if (error) { setMessage('Could not load the next Premium Analysis date: ' + error.message); return }
     if (data?.setting_value) setNextPremiumAnalysisDate(data.setting_value)

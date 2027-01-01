@@ -3898,9 +3898,10 @@ const dismissNotification = () => {
 
             {statistics && (
               <>
-                <h3>DAILY STATISTICS</h3>
+                <h3>DAILY ACTIVE USERS</h3>
 
-                <p>Active Users (unique devices): {statistics.daily?.visitors ?? 0}</p>
+                <p>Daily Active Users: {statistics.daily?.active_users ?? 0}</p>
+                <p>Active Devices: {statistics.daily?.visitors ?? 0}</p>
                 <p>Registered Active Users: {statistics.daily?.active_registered_users ?? 0}</p>
                 <p>Android Active Users: {statistics.daily?.android_active_users ?? 0}</p>
                 <p>iOS Active Users: {statistics.daily?.ios_active_users ?? 0}</p>
@@ -3908,9 +3909,10 @@ const dismissNotification = () => {
                 <p>Guest Visitors: {statistics.daily?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.daily?.new_registrations ?? 0}</p>
 
-                <h3>WEEKLY STATISTICS</h3>
+                <h3>WEEKLY ACTIVE USERS</h3>
 
-                <p>Active Users (unique devices): {statistics.weekly?.visitors ?? 0}</p>
+                <p>Weekly Active Users: {statistics.weekly?.active_users ?? 0}</p>
+                <p>Active Devices: {statistics.weekly?.visitors ?? 0}</p>
                 <p>Registered Active Users: {statistics.weekly?.active_registered_users ?? 0}</p>
                 <p>Android Active Users: {statistics.weekly?.android_active_users ?? 0}</p>
                 <p>iOS Active Users: {statistics.weekly?.ios_active_users ?? 0}</p>
@@ -3918,9 +3920,10 @@ const dismissNotification = () => {
                 <p>Guest Visitors: {statistics.weekly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.weekly?.new_registrations ?? 0}</p>
 
-                <h3>MONTHLY STATISTICS</h3>
+                <h3>MONTHLY ACTIVE USERS</h3>
 
-                <p>Active Users (unique devices): {statistics.monthly?.visitors ?? 0}</p>
+                <p>Monthly Active Users: {statistics.monthly?.active_users ?? 0}</p>
+                <p>Active Devices: {statistics.monthly?.visitors ?? 0}</p>
                 <p>Registered Active Users: {statistics.monthly?.active_registered_users ?? 0}</p>
                 <p>Android Active Users: {statistics.monthly?.android_active_users ?? 0}</p>
                 <p>iOS Active Users: {statistics.monthly?.ios_active_users ?? 0}</p>
@@ -3938,10 +3941,13 @@ const dismissNotification = () => {
                   <>
                     <p><strong>Daily device installs:</strong> {playInstallStats.daily?.device_installs ?? 0}</p>
                     <p><strong>Daily user installs:</strong> {playInstallStats.daily?.user_installs ?? 0}</p>
+                    <p><strong>Daily uninstalls:</strong> {playInstallStats.daily?.uninstalls ?? 0}</p>
                     <p><strong>Weekly device installs:</strong> {playInstallStats.weekly?.device_installs ?? 0}</p>
                     <p><strong>Weekly user installs:</strong> {playInstallStats.weekly?.user_installs ?? 0}</p>
+                    <p><strong>Weekly uninstalls:</strong> {playInstallStats.weekly?.uninstalls ?? 0}</p>
                     <p><strong>Monthly device installs:</strong> {playInstallStats.monthly?.device_installs ?? 0}</p>
                     <p><strong>Monthly user installs:</strong> {playInstallStats.monthly?.user_installs ?? 0}</p>
+                    <p><strong>Monthly uninstalls:</strong> {playInstallStats.monthly?.uninstalls ?? 0}</p>
                     <p><strong>All-time current device installs:</strong> {playInstallStats.all_time?.current_device_installs ?? 0}</p>
                     <p><strong>All-time current user installs:</strong> {playInstallStats.all_time?.current_user_installs ?? 0}</p>
                     <p><strong>Lifetime user installs recorded:</strong> {playInstallStats.all_time?.lifetime_user_installs_recorded ?? 0}</p>
@@ -3954,6 +3960,7 @@ const dismissNotification = () => {
 <h3>ALL-TIME STATISTICS</h3>
 
 <p>Total Registered Accounts: {statistics.all_time?.registered_accounts ?? 0}</p>
+<p>All-Time Unique Active Users: {statistics.all_time?.unique_active_users ?? 0}</p>
 <p>Total Visit Records: {statistics.all_time?.total_visit_records ?? 0}</p>
 <p>Unique Browsers / Devices Seen: {statistics.all_time?.unique_browsers ?? 0}</p>
 <p>Android Devices Seen Since Tracking Was Enabled: {statistics.all_time?.android_devices_seen ?? 0}</p>

@@ -1,9 +1,14 @@
-
 {
   "rewrites": [
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/play-store-sync",
+      "schedule": "0 6 * * *"
     }
   ]
 }

@@ -124,14 +124,15 @@ const [notificationError, setNotificationError] = useState('')
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 
-const [activePage, setActivePage] = useState(() => {
-  const requestedPage = new URLSearchParams(window.location.search).get('page')
-  if (window.location.pathname === '/admin') return 'admin'
-  if (window.location.pathname === '/delete-account') return 'delete-account'
-  if (window.location.pathname === '/privacy-policy') return 'privacy-policy'
-  if (requestedPage === 'premium') return 'premium'
-  return 'home'
-})
+const [activePage, setActivePage] = useState(
+  window.location.pathname === '/admin'
+    ? 'admin'
+    : window.location.pathname === '/delete-account'
+    ? 'delete-account'
+    : window.location.pathname === '/privacy-policy'
+    ? 'privacy-policy'
+    : 'home'
+)
 
     const isAdminRoute = window.location.pathname === '/admin'
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -1887,18 +1888,12 @@ const dismissNotification = () => {
       DAILY ANALYSIS
     </button>
 
-    <a
+    <button
       className={activePage === 'premium' ? 'active' : ''}
-      href="/?page=premium#premium-section"
-      aria-current={activePage === 'premium' ? 'page' : undefined}
-      onClick={(event) => {
-        event.preventDefault()
-        openPremiumAnalysis()
-        window.history.pushState({}, '', '/?page=premium#premium-section')
-      }}
+      onClick={openPremiumAnalysis}
     >
       PREMIUM ANALYSIS
-    </a>
+    </button>
 
     <button
       className={activePage === 'history' ? 'active' : ''}

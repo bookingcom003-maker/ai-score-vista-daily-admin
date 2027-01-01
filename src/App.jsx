@@ -112,6 +112,7 @@ function App() {
 
   const [isFullAdmin, setIsFullAdmin] = useState(false)
   const [statistics, setStatistics] = useState(null)
+  const [playInstallStats, setPlayInstallStats] = useState(null)
 const [statisticsLoading, setStatisticsLoading] = useState(false)
 const [statisticsError, setStatisticsError] = useState('')
   const [showStatistics, setShowStatistics] = useState(false)
@@ -767,9 +768,37 @@ async function loadStatistics() {
     if (error) throw error
 
     setStatistics(data)
+    const { data: installData, error: installError } = await supabase.rpc('get_play_store_install_statistics')
+    if (installError) throw installError
+    setPlayInstallStats(installData)
   } catch (error) {
     console.error('Statistics loading error:', error)
     setStatisticsError(error.message)
+  } finally {
+    setStatisticsLoading(false)
+  }
+}
+
+async function syncPlayStoreReports() {
+  if (!isFullAdmin) {
+    setStatisticsError('Only the full administrator can synchronize Google Play reports.')
+    return
+  }
+  setStatisticsLoading(true)
+  setStatisticsError('')
+  try {
+    const { data, error } = await supabase.functions.invoke('sync-play-store-installs', {
+      method: 'POST'
+    })
+    if (error) throw error
+    if (!data?.success) {
+      const missing = data?.missing?.length ? ' Missing setup: ' + data.missing.join(', ') : ''
+      throw new Error((data?.message || data?.error || 'Google Play report synchronization failed.') + missing)
+    }
+    await loadStatistics()
+    setMessage(data.message || `Google Play reports synchronized: ${data.imported || 0} report days imported.`)
+  } catch (error) {
+    setStatisticsError(error?.message || 'Google Play report synchronization failed.')
   } finally {
     setStatisticsLoading(false)
   }
@@ -1397,6 +1426,27 @@ async function sendNotification(e) {
     setBusy(false)
   }
 
+  async function deletePremiumRequest(requestId) {
+    if (!isFullAdmin) {
+      setMessage('Only full administrators can delete membership requests.')
+      return
+    }
+    const confirmed = window.confirm('Delete this membership application? This removes the request only; it does not delete the applicant’s account.')
+    if (!confirmed) return
+    setBusy(true)
+    setMessage('')
+    const { error } = await supabase.rpc('delete_premium_request', {
+      p_request_id: requestId
+    })
+    if (error) {
+      setMessage('Could not delete membership request: ' + error.message)
+    } else {
+      setPremiumRequests(current => current.filter(item => item.id !== requestId))
+      setMessage('Membership application deleted. The user account remains intact.')
+    }
+    setBusy(false)
+  }
+
   async function adminDeleteUserAccount(request) {
     if (!isFullAdmin) {
       setMessage('Only full administrators can delete user accounts.')
@@ -1514,7 +1564,7 @@ function openPage(page) {
       return
     }
 
-    if (['daily', 'premium', 'notifications', 'statistics'].includes(page)) {
+    if (['daily', 'premium', 'membership', 'notifications', 'statistics'].includes(page)) {
       setSelectedSection(page)
       setActivePage('admin')
     } else {
@@ -1535,10 +1585,13 @@ function openPage(page) {
   if (page === 'premium') {
     if (isFullAdmin) {
       loadPremiumPredictions(true)
-      loadPremiumRequests(true)
     } else if (isPremiumMember) {
       loadPremiumMemberPredictions()
     }
+  }
+
+  if (page === 'membership' && isFullAdmin) {
+    loadPremiumRequests(true)
   }
 
   if (page === 'notifications') {
@@ -1804,7 +1857,16 @@ const dismissNotification = () => {
         className={activePage === 'premium' ? 'active' : ''}
         onClick={() => openPage('premium')}
       >
-        PREMIUM & MEMBERSHIPS
+        PREMIUM ANALYSIS
+      </button>
+    )}
+
+    {isFullAdmin && (
+      <button
+        className={activePage === 'membership' ? 'active' : ''}
+        onClick={() => openPage('membership')}
+      >
+        MEMBERSHIP
       </button>
     )}
 
@@ -3146,87 +3208,6 @@ const dismissNotification = () => {
                 ))}
               </section>
 
-              {/* MEMBERSHIP APPLICATION REVIEW */}
-
-              <section className="panel">
-                <div className="section-heading">
-                  <div>
-                    <h2>Premium Membership Applications</h2>
-                    <p className="hint">
-                      Review applications and approve or reject membership.
-                    </p>
-                  </div>
-
-                  <button
-                    className="refresh"
-                    onClick={() => loadPremiumRequests(true)}
-                  >
-                    Refresh
-                  </button>
-                </div>
-
-                {premiumRequests.length === 0 && (
-                  <p>No membership applications found.</p>
-                )}
-
-                {premiumRequests.map(request => (
-                  <article className="match-card" key={request.id}>
-                    <h3>{request.full_name || 'Applicant'}</h3>
-
-                    <p>
-                      Plan: <strong>{request.membership_plan}</strong>
-                    </p>
-
-                    <p>
-                      Application date:{' '}
-                      {new Date(request.created_at).toLocaleString()}
-                    </p>
-
-                    <p>
-                      Status:{' '}
-                      <strong>{request.status?.toUpperCase()}</strong>
-                    </p>
-
-                    {request.message && <p>{request.message}</p>}
-
-                    {request.admin_note && (
-                      <p>Admin note: {request.admin_note}</p>
-                    )}
-                    <div className="result-editor">
-                      <button
-                        className="refresh"
-                        onClick={() => adminDeleteUserAccount(request)}
-                        disabled={busy || !request.user_id}
-                      >
-                        DELETE USER ACCOUNT
-                      </button>
-                    </div>
-                    {request.status === 'pending' && (
-                      <div className="result-editor">
-                        <button
-                          className="submit-button"
-                          onClick={() =>
-                            reviewPremiumRequest(request.id, 'approved')
-                          }
-                          disabled={busy}
-                        >
-                          APPROVE APPLICATION
-                        </button>
-
-                        <button
-                          className="refresh"
-                          onClick={() =>
-                            reviewPremiumRequest(request.id, 'rejected')
-                          }
-                          disabled={busy}
-                        >
-                          REJECT APPLICATION
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </section>
         </>
       )}
 
@@ -3809,7 +3790,17 @@ const dismissNotification = () => {
                 className="submit-button"
                 onClick={() => openPage('premium')}
               >
-                MANAGE PREMIUM ANALYSIS AND MEMBERSHIPS
+                MANAGE PREMIUM ANALYSIS
+              </button>
+            )}
+
+            {isFullAdmin && (
+              <button
+                type="button"
+                className="submit-button"
+                onClick={() => openPage('membership')}
+              >
+                MANAGE MEMBERSHIP APPLICATIONS
               </button>
             )}
 
@@ -3833,6 +3824,42 @@ const dismissNotification = () => {
               </button>
             )}
           </>
+        )}
+
+        {/* SEPARATE MEMBERSHIP MANAGEMENT */}
+
+        {isFullAdmin && selectedSection === 'membership' && (
+          <section className="panel" id="membership-management">
+            <div className="section-heading">
+              <div>
+                <h2>MEMBERSHIP APPLICATIONS</h2>
+                <p className="hint">Review Premium access requests separately from Premium Analysis. Approvals activate the selected membership plan.</p>
+              </div>
+              <button type="button" className="refresh" onClick={() => loadPremiumRequests(true)} disabled={busy}>REFRESH</button>
+            </div>
+            <button type="button" className="secondary-button" onClick={() => setSelectedSection('home')}>BACK TO ADMIN DASHBOARD</button>
+            <p><strong>Total requests:</strong> {premiumRequests.length} · <strong>Pending:</strong> {premiumRequests.filter(item => item.status === 'pending').length} · <strong>Approved:</strong> {premiumRequests.filter(item => item.status === 'approved').length}</p>
+            {premiumRequests.length === 0 && <p>No membership applications found.</p>}
+            {premiumRequests.map(request => (
+              <article className="match-card" key={request.id}>
+                <h3>{request.full_name || 'Applicant'}</h3>
+                <p><strong>Plan:</strong> {request.membership_plan}</p>
+                <p><strong>Application date:</strong> {new Date(request.created_at).toLocaleString()}</p>
+                <p><strong>Status:</strong> {request.status?.toUpperCase()}</p>
+                {request.message && <p>{request.message}</p>}
+                {request.admin_note && <p>Admin note: {request.admin_note}</p>}
+                <div className="result-editor">
+                  {request.status === 'pending' && (
+                    <button className="submit-button" onClick={() => reviewPremiumRequest(request.id, 'approved')} disabled={busy}>APPROVE ACCESS</button>
+                  )}
+                  {request.status === 'pending' && (
+                    <button className="refresh" onClick={() => reviewPremiumRequest(request.id, 'rejected')} disabled={busy}>REJECT REQUEST</button>
+                  )}
+                  <button className="refresh" onClick={() => deletePremiumRequest(request.id)} disabled={busy}>DELETE REQUEST</button>
+                </div>
+              </article>
+            ))}
+          </section>
         )}
 
         {/* ADMIN STATISTICS */}
@@ -3901,9 +3928,28 @@ const dismissNotification = () => {
                 <p>Guest Visitors: {statistics.monthly?.guest_visitors ?? 0}</p>
                 <p>New Registrations: {statistics.monthly?.new_registrations ?? 0}</p>
 
-                <h3>GOOGLE PLAY STORE INSTALL STATISTICS</h3>
-
-<p className="hint">Google Play Console install reporting is not connected yet. These figures are not available from website visits or Supabase account registrations, so no estimated or fabricated install totals are shown here.</p>
+                <div className="section-heading">
+                  <h3>GOOGLE PLAY STORE INSTALLS</h3>
+                  <button type="button" className="refresh" onClick={syncPlayStoreReports} disabled={statisticsLoading}>
+                    {statisticsLoading ? 'SYNCING…' : 'SYNC PLAY REPORTS'}
+                  </button>
+                </div>
+                {playInstallStats?.configured ? (
+                  <>
+                    <p><strong>Daily device installs:</strong> {playInstallStats.daily?.device_installs ?? 0}</p>
+                    <p><strong>Daily user installs:</strong> {playInstallStats.daily?.user_installs ?? 0}</p>
+                    <p><strong>Weekly device installs:</strong> {playInstallStats.weekly?.device_installs ?? 0}</p>
+                    <p><strong>Weekly user installs:</strong> {playInstallStats.weekly?.user_installs ?? 0}</p>
+                    <p><strong>Monthly device installs:</strong> {playInstallStats.monthly?.device_installs ?? 0}</p>
+                    <p><strong>Monthly user installs:</strong> {playInstallStats.monthly?.user_installs ?? 0}</p>
+                    <p><strong>All-time current device installs:</strong> {playInstallStats.all_time?.current_device_installs ?? 0}</p>
+                    <p><strong>All-time current user installs:</strong> {playInstallStats.all_time?.current_user_installs ?? 0}</p>
+                    <p><strong>Lifetime user installs recorded:</strong> {playInstallStats.all_time?.lifetime_user_installs_recorded ?? 0}</p>
+                    <p className="hint">Latest Google Play report date: {playInstallStats.last_report_date || 'Not available'}. Google export reports may be delayed by several days.</p>
+                  </>
+                ) : (
+                  <p className="hint">Google Play reporting is prepared but credentials and the Play reports bucket still need to be securely configured. No install values are fabricated.</p>
+                )}
 
 <h3>ALL-TIME STATISTICS</h3>
 

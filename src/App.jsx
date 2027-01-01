@@ -1838,7 +1838,7 @@ const dismissNotification = () => {
 {isAdminRoute && session && (isFullAdmin || isDailyAdmin) && (
   <nav className="admin-navigation">
     <button
-      className={activePage === 'admin' ? 'active' : ''}
+      className={selectedSection === 'home' ? 'active' : ''}
       onClick={() => openPage('admin')}
     >
       DASHBOARD
@@ -1846,7 +1846,7 @@ const dismissNotification = () => {
 
     {(isDailyAdmin || isFullAdmin) && (
       <button
-        className={activePage === 'daily' ? 'active' : ''}
+        className={selectedSection === 'daily' ? 'active' : ''}
         onClick={() => openPage('daily')}
       >
         DAILY ANALYSIS
@@ -1855,7 +1855,7 @@ const dismissNotification = () => {
 
     {isFullAdmin && (
       <button
-        className={activePage === 'premium' ? 'active' : ''}
+        className={selectedSection === 'premium' ? 'active' : ''}
         onClick={() => openPage('premium')}
       >
         PREMIUM ANALYSIS
@@ -1864,7 +1864,7 @@ const dismissNotification = () => {
 
     {isFullAdmin && (
       <button
-        className={activePage === 'membership' ? 'active' : ''}
+        className={selectedSection === 'membership' ? 'active' : ''}
         onClick={() => openPage('membership')}
       >
         MEMBERSHIP
@@ -1873,7 +1873,7 @@ const dismissNotification = () => {
 
     {isFullAdmin && (
       <button
-        className={activePage === 'notifications' ? 'active' : ''}
+        className={selectedSection === 'notifications' ? 'active' : ''}
         onClick={() => openPage('notifications')}
       >
         NOTIFICATIONS

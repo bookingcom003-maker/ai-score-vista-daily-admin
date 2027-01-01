@@ -1352,6 +1352,7 @@ async function sendNotification(e) {
       .insert({
         user_id: session.user.id,
         full_name: profile.full_name,
+        email: session.user.email,
         membership_plan: membershipPlan,
         status: 'pending',
         message: `Application for ${membershipPlan} Premium membership`
@@ -3843,6 +3844,7 @@ const dismissNotification = () => {
             {premiumRequests.map(request => (
               <article className="match-card" key={request.id}>
                 <h3>{request.full_name || 'Applicant'}</h3>
+                <p><strong>Email:</strong> {request.email || 'Not available'}</p>
                 <p><strong>Plan:</strong> {request.membership_plan}</p>
                 <p><strong>Application date:</strong> {new Date(request.created_at).toLocaleString()}</p>
                 <p><strong>Status:</strong> {request.status?.toUpperCase()}</p>

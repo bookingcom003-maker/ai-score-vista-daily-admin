@@ -162,19 +162,15 @@ body {
   padding: 12px;
 }
 
-.public-navigation button,
-.public-navigation a {
+.public-navigation button {
   background: #123b2b !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
 }
-.public-navigation a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; font: 400 13.3333px Arial, sans-serif; }
 
 .public-navigation button:hover,
-.public-navigation button.active,
-.public-navigation a:hover,
-.public-navigation a.active {
+.public-navigation button.active {
   background: linear-gradient(135deg, #d5ad55, #a77b31) !important;
   color: #07130f !important;
   border-color: #f0d28a;

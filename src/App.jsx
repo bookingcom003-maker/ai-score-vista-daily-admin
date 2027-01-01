@@ -3256,20 +3256,24 @@ const dismissNotification = () => {
       {/* PUBLIC PREMIUM HISTORY */}
 
       {activePage === 'history' && (
-        <section className="panel" id="history-section">
-          <h2>Premium History</h2>
-
-          <p className="hint">
-            Previous Settled Premium Correct Score And Draw (X) Predictions. Only Completed Records Are Displayed Here.
-          </p>
-
-          <div className="section-heading">
+        <section className="panel premium-history-panel" id="history-section">
+          <div className="premium-history-title">
+            <span className="premium-history-kicker">AI SCORE VISTA · VERIFIED ARCHIVE</span>
+            <h2>Premium History</h2>
             <p className="hint">
-              Our Next Premium Analysis Is Scheduled - Date: {nextPremiumAnalysisDate
-                ? new Date(nextPremiumAnalysisDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '/')
-                : 'To Be Announced'}
+              Previous Settled Premium Correct Score And Draw (X) Predictions. Only Completed Records Are Displayed Here.
             </p>
+          </div>
 
+          <div className="premium-schedule-banner">
+            <div className="premium-schedule-icon" aria-hidden="true">✦</div>
+            <div className="premium-schedule-copy">
+              <span className="premium-schedule-label">NEXT PREMIUM RELEASE</span>
+              <strong>Our Next Premium Analysis Is Scheduled</strong>
+              <span className="premium-schedule-date">{nextPremiumAnalysisDate
+                ? new Date(nextPremiumAnalysisDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '/')
+                : 'To Be Announced'}</span>
+            </div>
             <button
               className="refresh"
               onClick={() => loadPremiumPredictions(false)}
@@ -3283,35 +3287,47 @@ const dismissNotification = () => {
           )}
 
           {publicHistory.map(match => (
-            <article className="match-card" key={match.id}>
-              <div className="match-heading">
-                <span>{match.league}</span>
-                <span>
-                  {match.match_date} · Match {match.match_number}
-                </span>
+            <article className="premium-history-card" key={match.id}>
+              <div className="premium-history-card-top">
+                <span className="premium-history-league">{match.league}</span>
+                <span className="premium-history-date">{match.match_date} · Match {match.match_number}</span>
               </div>
 
-              <h3>{match.home_team} vs {match.away_team}</h3>
+              <div className="premium-history-teams">
+                <div className="premium-history-team">
+                  <span className="premium-team-label">HOME</span>
+                  <strong>{match.home_team}</strong>
+                </div>
+                <span className="premium-vs">VS</span>
+                <div className="premium-history-team premium-away-team">
+                  <span className="premium-team-label">AWAY</span>
+                  <strong>{match.away_team}</strong>
+                </div>
+              </div>
 
-              <p className="score">
-                Prediction Type:{' '}
-                {match.prediction_type === 'MATCH_DRAW'
-                  ? 'Match Draw (X)'
-                  : 'Correct Score'}
-              </p>
+              <div className="premium-history-picks">
+                <div className="premium-history-pick">
+                  <span>PREDICTION TYPE</span>
+                  <strong>{match.prediction_type === 'MATCH_DRAW' ? 'Match Draw (X)' : 'Correct Score'}</strong>
+                </div>
+                <div className="premium-history-pick premium-selection-pick">
+                  <span>OUR SELECTION</span>
+                  <strong>{match.prediction_selection}</strong>
+                </div>
+              </div>
 
-              <p className="score">
-                Prediction: <strong>{match.prediction_selection}</strong>
-              </p>
+              <div className="premium-history-resultbar">
+                <span className="premium-history-settled">✓ SETTLED RECORD</span>
+                <span className="premium-history-final">
+                  FINAL SCORE <strong>{match.final_home_score ?? '—'} - {match.final_away_score ?? '—'}</strong>
+                </span>
+                {match.kickoff_time && <span className="premium-history-kickoff">Kickoff {String(match.kickoff_time).slice(0, 5)}</span>}
+              </div>
 
-              {match.kickoff_time && (
-                <p className="hint">
-                  Kickoff: {String(match.kickoff_time).slice(0, 5)}
-                </p>
-              )}
+              {match.analysis && <p className="premium-history-analysis">{match.analysis}</p>}
 
-              {match.analysis && <p>{match.analysis}</p>}
-
+              <div className="premium-history-h2h">
+                <div className="premium-history-h2h-heading">PREVIOUS HEAD-TO-HEAD FORM</div>
               <div className="history-forms">
                 <div>
                   <small>{match.home_team} – Previous H2H</small>
@@ -3336,16 +3352,11 @@ const dismissNotification = () => {
                 </div>
               </div>
 
-              <p className="status-line">
-                Status:{' '}
-                <strong className={'status ' + match.status}>
-                  {match.status}
-                </strong>
-
-                {match.final_home_score !== null &&
-                  match.final_home_score !== undefined &&
-                  <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
-              </p>
+              </div>
+              <div className="premium-history-bottom">
+                <span className={'premium-history-outcome ' + String(match.status || '').toLowerCase()}>{match.status || 'COMPLETED'}</span>
+                <span>Verified premium archive</span>
+              </div>
             </article>
           ))}
         </section>

@@ -2831,6 +2831,10 @@ const dismissNotification = () => {
                 current Correct Score and Match Draw (X) analysis.
               </p>
 
+              <p className="hint">
+                Contact Support For VIP Membership Premium Enquiry &amp; Access
+              </p>
+
               <p>
                 Membership plan: <strong>{profile?.membership_plan}</strong>
               </p>

@@ -1129,7 +1129,8 @@ async function sendNotification(e) {
 
   // Approved members need a separate query for current pending predictions.
   async function loadPremiumMemberPredictions() {
-    if (!session?.user || !isPremiumMember) {
+    // Active members and the full administrator can view current Premium picks.
+    if (!session?.user || (!isPremiumMember && !isFullAdmin)) {
       setPremiumMemberPredictions([])
       return
     }
@@ -1589,7 +1590,7 @@ function openPremiumAnalysis() {
     }
   } else {
     setActivePage('premium')
-    if (isPremiumMember) {
+    if (isPremiumMember || isFullAdmin) {
       loadPremiumMemberPredictions()
     }
   }
@@ -2858,7 +2859,7 @@ const dismissNotification = () => {
             </section>
           )}
 
-          {session && isPremiumMember && !isFullAdmin && (
+          {session && (isPremiumMember || isFullAdmin) && (
             <section className="panel">
               <h2>Welcome to Premium Analysis</h2>
               <p>

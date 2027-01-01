@@ -2803,20 +2803,6 @@ const dismissNotification = () => {
     </section>
   </div>
 )}
-          {session && isFullAdmin && (
-            <section className="panel premium-application-panel">
-              <span className="premium-auth-kicker">ADMINISTRATOR ACCESS</span>
-              <h2>Premium Analysis Administration</h2>
-              <p>Your administrator account is signed in. Open the secure Admin panel to publish Premium Analysis, manage the schedule and review premium records.</p>
-              <button
-                type="button"
-                className="submit-button"
-                onClick={() => window.location.assign('/admin')}
-              >
-                OPEN PREMIUM ADMINISTRATION
-              </button>
-            </section>
-          )}
           {session && !isPremiumMember && !isFullAdmin && (
             <section className="panel premium-application-panel">
               <span className="premium-auth-kicker">MEMBERSHIP APPLICATION</span>

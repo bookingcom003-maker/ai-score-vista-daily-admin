@@ -2570,7 +2570,7 @@ const dismissNotification = () => {
                     <> · Final score: {match.final_home_score} - {match.final_away_score}</>}
                 </p>
 
-                {(isFullAdmin || isDailyAdmin) && (
+                {isAdminRoute && activePage === 'admin' && (isFullAdmin || isDailyAdmin) && (
                   <div className="result-editor">
                     <input
                       id={'home-' + match.id}

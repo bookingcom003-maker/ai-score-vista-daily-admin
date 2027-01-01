@@ -1373,43 +1373,75 @@ async function sendNotification(e) {
       return
     }
 
-    if (!profile?.full_name) {
-      setMessage(
-        'Your profile name is missing. Please contact support before applying.'
-      )
-      return
-    }
-
-    if (premiumRequest?.status === 'pending') {
-      setMessage('You already have a pending Premium membership application.')
+    if (!['WEEKLY', 'MONTHLY'].includes(membershipPlan)) {
+      setMessage('Please select a valid weekly or monthly membership plan.')
       return
     }
 
     setBusy(true)
 
-    const { error } = await supabase
-      .from('premium_requests')
-      .insert({
-        user_id: session.user.id,
-        full_name: profile.full_name,
-        email: session.user.email,
-        membership_plan: membershipPlan,
-        status: 'pending',
-        message: `Application for ${membershipPlan} Premium membership`
-      })
+    try {
+      // Auth state can update before the profile request finishes. Fetch the
+      // profile here as well so a fast submit cannot fail on a state race.
+      let applicantProfile = profile
+      if (!applicantProfile?.full_name) {
+        const { data, error: profileError } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('user_id', session.user.id)
+          .maybeSingle()
 
-    if (error) {
-      setMessage('Application submission failed: ' + error.message)
-    } else {
+        if (profileError) throw profileError
+        applicantProfile = data
+        if (data) setProfile(current => ({ ...(current || {}), ...data }))
+      }
+
+      if (!applicantProfile?.full_name) {
+        setMessage('Your account profile name is missing. Please update your account details before applying.')
+        return
+      }
+
+      // Check the database before inserting to prevent duplicate pending
+      // requests when the page has just finished signing in.
+      const { data: pendingRequests, error: pendingError } = await supabase
+        .from('premium_requests')
+        .select('id')
+        .eq('user_id', session.user.id)
+        .eq('status', 'pending')
+        .limit(1)
+
+      if (pendingError) throw pendingError
+      if (pendingRequests?.length) {
+        setMessage('You already have a pending Premium membership application. Please contact support for its review.')
+        await loadProfile(session.user.id)
+        openPage('support')
+        return
+      }
+
+      const { error } = await supabase
+        .from('premium_requests')
+        .insert({
+          user_id: session.user.id,
+          full_name: applicantProfile.full_name,
+          email: session.user.email,
+          membership_plan: membershipPlan,
+          status: 'pending',
+          message: `Application for ${membershipPlan} Premium membership`
+        })
+
+      if (error) throw error
+
       setMembershipMessage(
-        `Your ${membershipPlan.toLowerCase()} Premium membership request has been received. Please contact the AI SCORE VISTA administrator on Telegram or email and provide your registered account email so your request can be reviewed and approved. Premium matches become visible only after approval.`
+        `Your ${membershipPlan.toLowerCase()} Premium membership request has been submitted successfully. Registered account: ${session.user.email}. Selected plan: ${membershipPlan.toLowerCase()}. Please message the AI SCORE VISTA administrator on Telegram or email and include these details so your request can be reviewed and approved. Premium matches become visible only after approval.`
       )
       setMessage('')
       await loadProfile(session.user.id)
       openPage('support')
+    } catch (error) {
+      setMessage('Application submission failed: ' + (error?.message || 'Please try again or contact support.'))
+    } finally {
+      setBusy(false)
     }
-
-    setBusy(false)
   }
 
   async function loadPremiumRequests(authorizedAdmin = false) {

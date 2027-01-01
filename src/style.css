@@ -1583,3 +1583,184 @@ body {
   .premium-admin-result-editor .result-editor { grid-template-columns: 1fr; }
   .premium-admin-result-editor button { grid-column: auto; }
 }
+
+
+/* PREMIUM MEMBERSHIP GATEWAY — complete sign-in and registration experience */
+.premium-gateway-shell {
+  width: min(100% - 24px, 760px);
+  margin: 26px auto 42px;
+  display: grid;
+  gap: 16px;
+}
+.premium-gateway-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px,5vw,38px);
+  border: 1px solid rgba(90,205,151,.28);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 90% 8%,rgba(46,184,119,.22),transparent 38%),
+    linear-gradient(145deg,#103d2b 0%,#071c15 75%);
+  box-shadow: 0 18px 48px rgba(0,0,0,.22);
+}
+.premium-gateway-eyebrow,
+.premium-auth-kicker {
+  display: inline-flex;
+  align-items: center;
+  color: #9be7bf;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 1.6px;
+}
+.premium-gateway-hero h2 {
+  max-width: 580px;
+  margin: 13px 0 10px;
+  color: #f3f8f4;
+  font-size: clamp(27px,5vw,39px);
+  line-height: 1.12;
+  font-weight: 950;
+}
+.premium-gateway-hero > p {
+  max-width: 620px;
+  color: #d1e3d8;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.premium-gateway-steps {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 9px;
+  margin-top: 24px;
+}
+.premium-gateway-steps > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(190,235,207,.16);
+  border-radius: 12px;
+  background: rgba(0,0,0,.19);
+}
+.premium-gateway-steps strong {
+  color: #f2d78d;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.premium-gateway-steps span {
+  color: #edf6f0;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 750;
+}
+.premium-auth-panel {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(20px,4vw,32px);
+  border: 1px solid rgba(99,207,157,.22);
+  border-radius: 20px;
+  background: linear-gradient(155deg,rgba(13,47,34,.98),rgba(5,24,17,.98));
+  box-shadow: 0 16px 40px rgba(0,0,0,.2);
+}
+.premium-auth-panel .premium-auth-kicker { margin-bottom: 8px; }
+.premium-auth-panel h2 {
+  margin: 4px 0 10px;
+  text-align: left;
+  color: #f2d78d;
+  font-size: clamp(24px,4vw,30px);
+}
+.premium-auth-panel > p {
+  color: #c9dcd0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.premium-auth-panel .result-editor {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.premium-auth-panel .result-editor button {
+  min-width: 0;
+  border-radius: 11px;
+}
+.premium-auth-panel .prediction-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+.premium-auth-panel .prediction-form label {
+  margin: 7px 0 0;
+  color: #eaf4ed;
+  font-size: 13px;
+}
+.premium-auth-panel .prediction-form input {
+  min-height: 52px;
+  border: 1px solid rgba(150,210,175,.28);
+  border-radius: 11px;
+  background: #f5faf6;
+  color: #13271d;
+}
+.premium-auth-panel .submit-button,
+.premium-auth-panel .secondary-button {
+  border-radius: 11px;
+}
+.premium-application-panel {
+  border: 1px solid rgba(102,207,158,.24);
+  border-radius: 18px;
+  background: linear-gradient(150deg,#103b2b,#081d15);
+}
+.premium-application-panel h2 {
+  margin-top: 9px;
+  color: #f2d78d;
+}
+.premium-application-panel > p {
+  color: #d0e1d6;
+  line-height: 1.7;
+}
+.premium-application-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 11px;
+  background: rgba(0,0,0,.2);
+}
+.premium-application-status span {
+  color: #a9c5b4;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.premium-application-status strong {
+  color: #f2d78d;
+  text-transform: uppercase;
+}
+.membership-support-notice {
+  margin: 18px 0;
+  padding: 17px;
+  border: 1px solid rgba(235,204,128,.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg,rgba(104,79,25,.22),rgba(0,0,0,.18));
+  text-align: left;
+}
+.membership-support-notice h4 {
+  margin: 9px 0;
+  color: #f4d991;
+  font-size: 17px;
+}
+.membership-support-notice p {
+  color: #e0e9e2;
+  font-size: 14px;
+  line-height: 1.65;
+}
+@media (max-width: 560px) {
+  .premium-gateway-shell { width: min(100% - 16px,760px); margin-top: 14px; }
+  .premium-gateway-hero { padding: 21px 17px; border-radius: 17px; }
+  .premium-gateway-steps { grid-template-columns: 1fr; gap: 7px; margin-top: 18px; }
+  .premium-gateway-steps > div { grid-template-columns: 34px 1fr; align-items: center; padding: 10px 12px; }
+  .premium-auth-panel { padding: 20px 16px; border-radius: 16px; }
+  .premium-auth-panel .result-editor { grid-template-columns: 1fr 1fr; }
+}

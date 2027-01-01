@@ -1510,3 +1510,76 @@ body {
   .premium-history-card { transition: none; }
   .premium-history-card:hover { transform: none; }
 }
+
+/* PREMIUM ANALYSIS — shared signature card system */
+.premium-analysis-card { gap: 15px; }
+.premium-analysis-kickoff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px;
+  background: rgba(0,0,0,.17);
+}
+.premium-analysis-kickoff strong {
+  color: #e7eee9;
+  font-size: 13px;
+  font-weight: 850;
+}
+.premium-analysis-card .premium-history-h2h {
+  margin-top: 0;
+}
+.premium-analysis-card .premium-history-h2h .result-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.premium-analysis-card .premium-history-h2h .result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 950;
+}
+.premium-analysis-statusbar {
+  border-color: rgba(225,190,111,.2);
+  background: rgba(0,0,0,.16);
+}
+.premium-analysis-statusbar .premium-history-settled {
+  color: #f0d28a;
+}
+.premium-admin-result-editor {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 13px;
+  background: rgba(0,0,0,.16);
+}
+.premium-admin-result-editor .result-editor {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+.premium-admin-result-editor input,
+.premium-admin-result-editor select {
+  min-width: 0;
+  width: 100%;
+}
+.premium-admin-result-editor button {
+  grid-column: 1 / -1;
+}
+@media (max-width: 640px) {
+  .premium-analysis-card { gap: 12px; }
+  .premium-analysis-card .premium-history-teams { gap: 7px; }
+  .premium-analysis-card .premium-history-picks { grid-template-columns: 1fr; }
+  .premium-admin-result-editor .result-editor { grid-template-columns: 1fr; }
+  .premium-admin-result-editor button { grid-column: auto; }
+}

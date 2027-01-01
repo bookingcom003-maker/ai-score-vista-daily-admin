@@ -1842,7 +1842,7 @@ const dismissNotification = () => {
 
     <button
       className={activePage === 'premium' ? 'active' : ''}
-      onClick={() => openPage('premium')}
+      onClick={openPremiumAnalysis}
     >
       PREMIUM ANALYSIS
     </button>
@@ -1986,7 +1986,7 @@ const dismissNotification = () => {
 
       <button
         className="home-premium-button"
-        onClick={() => openPage('premium')}
+        onClick={openPremiumAnalysis}
       >
         VIEW PREMIUM ANALYSIS
       </button>

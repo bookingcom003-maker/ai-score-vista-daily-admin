@@ -1387,11 +1387,12 @@ async function sendNotification(e) {
     if (error) {
       setMessage('Application submission failed: ' + error.message)
     } else {
-      setMembershipMessage('Your application has been submitted.')
-      setMessage(
-        'Your Premium membership application has been submitted successfully. Please wait for administrator approval.'
+      setMembershipMessage(
+        `Your ${membershipPlan.toLowerCase()} Premium membership request has been received. Please contact the AI SCORE VISTA administrator on Telegram or email and provide your registered account email so your request can be reviewed and approved. Premium matches become visible only after approval.`
       )
+      setMessage('')
       await loadProfile(session.user.id)
+      openPage('support')
     }
 
     setBusy(false)
@@ -2658,18 +2659,30 @@ const dismissNotification = () => {
   <div id="premium-section">
           
 {!session && (
-  <section className="panel premium-auth-panel">
-    <h2>
-      {authMode === 'register'
-        ? 'Create Your Account'
-        : 'Premium Member Sign In'}
-    </h2>
+  <div className="premium-gateway-shell">
+    <section className="premium-gateway-hero">
+      <span className="premium-gateway-eyebrow">AI SCORE VISTA · MEMBERS AREA</span>
+      <h2>Unlock Premium Football Analysis</h2>
+      <p>Sign in to your account or create one to request weekly or monthly membership. Your premium match analysis becomes available after an administrator reviews and approves your request.</p>
+      <div className="premium-gateway-steps">
+        <div><strong>01</strong><span>Create your account</span></div>
+        <div><strong>02</strong><span>Choose weekly or monthly</span></div>
+        <div><strong>03</strong><span>Contact support for approval</span></div>
+      </div>
+    </section>
+    <section className="panel premium-auth-panel">
+      <span className="premium-auth-kicker">SECURE MEMBER ACCESS</span>
+      <h2>
+        {authMode === 'register'
+          ? 'Create Your Account'
+          : 'Welcome Back'}
+      </h2>
 
-    <p>
-      Sign in or create an account to apply for Premium
-      membership. Access is granted only after email
-      verification and administrator approval.
-    </p>
+      <p>
+        {authMode === 'register'
+          ? 'Register with your real name and email. Verify your email before applying for membership.'
+          : 'Sign in with the email address and password linked to your verified AI SCORE VISTA account.'}
+      </p>
 
     <div className="result-editor">
       <button
@@ -2766,21 +2779,22 @@ const dismissNotification = () => {
     )}
 
     {message && <p className="hint">{message}</p>}
-  </section>
+    </section>
+  </div>
 )}
           {session && !isPremiumMember && !isFullAdmin && (
-            <section className="panel">
-              <h2>Premium Membership Application</h2>
+            <section className="panel premium-application-panel">
+              <span className="premium-auth-kicker">MEMBERSHIP APPLICATION</span>
+              <h2>Choose Your Premium Access</h2>
 
               <p>
-                Your email must be verified before you can apply. Premium
-                access is granted only after administrator approval.
+                Your email must be verified before applying. Select the membership period that suits you. Your request will be sent to the Admin panel for review; access is activated only after approval.
               </p>
 
-              <p>
-                Current account status:{' '}
+              <div className="premium-application-status">
+                <span>ACCOUNT STATUS</span>
                 <strong>{profile?.access_status || 'Pending'}</strong>
-              </p>
+              </div>
 
               {premiumRequest?.status === 'pending' ? (
                 <p className="message">
@@ -3475,6 +3489,15 @@ const dismissNotification = () => {
       <p className="support-description">
         Contact Support For Enquiry About AI Score Vista Premium Analysis.
       </p>
+
+      {membershipMessage && (
+        <div className="membership-support-notice">
+          <span className="premium-auth-kicker">REQUEST RECEIVED</span>
+          <h4>Your membership request is in the Admin review queue.</h4>
+          <p>{membershipMessage}</p>
+          <p><strong>Next step:</strong> Message the administrator and include your registered email address and selected membership plan. Approval is required before Premium matches are unlocked.</p>
+        </div>
+      )}
 
       <a
         href="https://t.me/aiscore01"

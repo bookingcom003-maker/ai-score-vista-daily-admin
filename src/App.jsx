@@ -3748,6 +3748,15 @@ const dismissNotification = () => {
       )}
 
       <a
+        href="https://wa.me/3197010279713?text=Hello%20AI%20SCORE%20VISTA%20Support%2C%20I%20need%20assistance."
+        className="support-button whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Contact on WhatsApp
+      </a>
+
+      <a
         href="https://t.me/aiscore01"
         className="support-button telegram"
         target="_blank"

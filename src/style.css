@@ -2288,3 +2288,43 @@ body {
   letter-spacing: normal;
   line-height: 1.7;
 }
+
+.about-container .about-welcome-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid rgba(33, 200, 117, .28);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(16, 48, 34, .92), rgba(11, 18, 32, .96));
+  text-align: left;
+}
+.about-container .about-welcome-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.about-container .about-welcome-box p {
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  .about-container .about-welcome-box {
+    gap: 12px;
+    padding: 14px;
+  }
+  .about-container .about-welcome-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .about-container .about-welcome-box p {
+    font-size: 14px;
+  }
+}

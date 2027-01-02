@@ -169,9 +169,8 @@ const [authMode, setAuthMode] = useState('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [otp, setOtp] = useState('')
-  const [otpEmail, setOtpEmail] = useState('')
-  const [otpMode, setOtpMode] = useState(false)
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [confirmationMode, setConfirmationMode] = useState(false)
 
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [newPassword, setNewPassword] = useState('')
@@ -458,7 +457,7 @@ useEffect(() => {
 }, [])
 
   // --------------------------------------------------
-  // REGISTRATION WITH EMAIL OTP
+  // REGISTRATION WITH EMAIL CONFIRMATION LINK
   // --------------------------------------------------
 
   async function register(e) {
@@ -477,82 +476,56 @@ useEffect(() => {
 
     setBusy(true)
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
-      password,
-      options: {
-        data: {
-          full_name: fullName.trim()
+    try {
+      const normalizedEmail = email.trim().toLowerCase()
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            full_name: fullName.trim()
+          }
         }
-      }
-    })
+      })
 
-    if (error) {
-      setMessage('Registration failed: ' + error.message)
-    } else {
-      setOtpEmail(email.trim().toLowerCase())
-      setOtpMode(true)
-      setMessage(
-        'A verification code has been sent to your email. Enter the code to verify your account.'
-      )
+      if (error) throw error
 
-      if (data.session) {
-        setMessage(
-          'Your account was created. If email confirmation is enabled, enter the verification code sent to your email.'
-        )
-      }
-    }
-
-    setBusy(false)
-  }
-
-  async function verifyEmailOtp(e) {
-    e.preventDefault()
-    setMessage('')
-
-    if (!otp.trim()) {
-      setMessage('Enter the verification code sent to your email.')
-      return
-    }
-
-    setBusy(true)
-
-    const { error } = await supabase.auth.verifyOtp({
-      email: otpEmail,
-      token: otp.trim(),
-      type: 'signup'
-    })
-
-    if (error) {
-      setMessage('Email verification failed: ' + error.message)
-    } else {
-      setOtpMode(false)
-      setOtp('')
       setPassword('')
-      setMessage(
-        'Email verified successfully. You can now sign in and apply for Premium membership.'
-      )
-      setAuthMode('login')
+      if (data?.session) {
+        setConfirmationMode(false)
+        setAuthMode('login')
+        setMessage('Your account has been created. You can now sign in.')
+      } else {
+        setConfirmationEmail(normalizedEmail)
+        setConfirmationMode(true)
+        setMessage('')
+      }
+    } catch (error) {
+      setMessage('Registration failed: ' + (error?.message || 'Please try again.'))
+    } finally {
+      setBusy(false)
     }
-
-    setBusy(false)
   }
 
-  async function resendOtp() {
-    setMessage('')
+  async function resendConfirmationEmail() {
+    if (!confirmationEmail) return
     setBusy(true)
+    setMessage('')
 
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: otpEmail
+      email: confirmationEmail,
+      options: {
+        emailRedirectTo: window.location.origin
+      }
     })
 
     setMessage(
       error
-        ? 'Could not resend verification code: ' + error.message
-        : 'A new verification code has been sent to your email.'
+        ? 'We could not resend the confirmation email. Please try again shortly.'
+        : 'A new AI SCORE VISTA confirmation email has been sent. Check your inbox and spam folder.'
     )
-
     setBusy(false)
   }
 
@@ -1768,49 +1741,54 @@ const dismissNotification = () => {
   }
 
   // --------------------------------------------------
-  // EMAIL OTP VERIFICATION SCREEN
+  // EMAIL CONFIRMATION INSTRUCTIONS
   // --------------------------------------------------
 
-  if (otpMode) {
+  if (confirmationMode) {
     return (
-      <main className="login-page">
-        <div className="login-card">
-          <img className="brand-icon" src="/ai-score-vista-icon.png" alt="AI SCORE VISTA" />
-          <h1>AI SCORE VISTA</h1>
-          <p>VERIFY YOUR EMAIL ADDRESS</p>
-
-          <p>
-            Enter the verification code sent to:
-            <strong> {otpEmail}</strong>
+      <main className="email-confirmation-page">
+        <section className="email-confirmation-card">
+          <img
+            className="email-confirmation-logo"
+            src="/ai-score-vista-icon.png"
+            alt="AI SCORE VISTA"
+          />
+          <span className="email-confirmation-kicker">ACCOUNT REGISTRATION</span>
+          <h1>Confirm your email address</h1>
+          <p className="email-confirmation-lead">
+            Your AI SCORE VISTA account is almost ready.
           </p>
-
-          <form onSubmit={verifyEmailOtp}>
-            <label>Email verification code</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={otp}
-              onChange={e => setOtp(e.target.value)}
-              placeholder="Enter verification code"
-              required
-            />
-
-            <button disabled={busy}>
-              {busy ? 'Verifying...' : 'VERIFY EMAIL'}
-            </button>
-          </form>
-
+          <div className="email-confirmation-address">{confirmationEmail}</div>
+          <p>
+            We have sent a confirmation link to this email address. Open the
+            message and select <strong>Confirm your email</strong> to activate
+            your account.
+          </p>
+          <p className="email-confirmation-note">
+            If you cannot find the message, check your spam or junk folder.
+            You do not need to enter a verification code on this page.
+          </p>
           <button
             type="button"
-            className="secondary-button"
-            onClick={resendOtp}
+            className="email-confirmation-primary"
+            onClick={resendConfirmationEmail}
             disabled={busy}
           >
-            Resend verification code
+            {busy ? 'Sending confirmation email…' : 'RESEND CONFIRMATION EMAIL'}
           </button>
-
-          {message && <p className="message">{message}</p>}
-        </div>
+          <button
+            type="button"
+            className="email-confirmation-secondary"
+            onClick={() => {
+              setConfirmationMode(false)
+              setAuthMode('login')
+              setMessage('After confirming your email, sign in to continue.')
+            }}
+          >
+            RETURN TO SIGN IN
+          </button>
+          {message && <p className="email-confirmation-message">{message}</p>}
+        </section>
       </main>
     )
   }

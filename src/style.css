@@ -2275,3 +2275,16 @@ body {
   opacity: .55;
   cursor: not-allowed;
 }
+
+
+/* Keep homepage explanatory copy in one consistent, readable type style. */
+.home-dashboard .home-hero-lead,
+.home-dashboard .home-hero-description,
+.home-dashboard .home-feature-card p {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.7;
+}

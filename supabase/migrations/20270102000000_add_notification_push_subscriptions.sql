@@ -26,7 +26,7 @@ declare
   private_key text;
   public_key text;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
     raise exception 'Not authorized';
   end if;
   select decrypted_secret into private_key from vault.decrypted_secrets where name = 'AISV_VAPID_PRIVATE_KEY' limit 1;

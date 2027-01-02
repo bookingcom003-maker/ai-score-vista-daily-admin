@@ -2111,68 +2111,92 @@ const dismissNotification = () => {
 {/* HOME */}
 
 {activePage === 'home' && (
-  <div className="home-page">
+  <div className="home-page home-dashboard">
 
-    <section className="panel">
-      <h2>Welcome to AI SCORE VISTA</h2>
-      <p>
-        Your destination for football match analysis, daily insights,
-        Correct Score analysis and Match Draw (X) predictions.
-      </p>
-      <p>
-        Explore Daily Analysis, review settled Premium History records,
-        or apply for Premium membership to access current Premium
-        Analysis.
-      </p>
-
-      <button
-        className="home-daily-button"
-        onClick={() => openPage('daily')}
-      >
-        VIEW DAILY ANALYSIS
-      </button>
-    </section>
-
-    <section className="panel">
-      <h2>Premium Membership</h2>
-
-      {isPremiumMember ? (
-        <p>
-          Your Premium membership is currently active. Visit Premium
-          Analysis to view available premium predictions.
+    <section className="panel home-hero">
+      <div className="home-hero-copy">
+        <span className="home-eyebrow"><span className="home-live-dot" /> FOOTBALL INTELLIGENCE HUB</span>
+        <h2>Welcome to <span>AI SCORE VISTA</span></h2>
+        <p className="home-hero-lead">
+          Your destination for football match analysis, daily insights,
+          Correct Score analysis and Match Draw (X) predictions.
         </p>
-      ) : (
-        <p>
-          Create an account, verify your email address and submit a
-          membership application to request Premium access.
+        <p className="home-hero-description">
+          Explore Daily Analysis, review settled Premium History records,
+          or apply for Premium membership to access current Premium
+          Analysis.
         </p>
-      )}
-
-      <button
-        className="home-premium-button"
-        onClick={openPremiumAnalysis}
-      >
-        VIEW PREMIUM ANALYSIS
-      </button>
-    </section>
-
-    {session && (
-      <section className="panel">
-        <h2>Delete Account</h2>
-        <p>
-          You can permanently delete your AI SCORE VISTA account
-          and associated account information.
-        </p>
-
         <button
-          className="refresh"
-          onClick={deleteAccount}
-          disabled={busy}
+          className="home-daily-button"
+          onClick={() => openPage('daily')}
         >
-          {busy ? 'PROCESSING...' : 'DELETE MY ACCOUNT'}
+          VIEW DAILY ANALYSIS
         </button>
+      </div>
+      <div className="home-hero-art" aria-hidden="true">
+        <div className="home-orbit home-orbit-one" />
+        <div className="home-orbit home-orbit-two" />
+        <div className="home-ball">⚽</div>
+        <span className="home-art-label home-art-label-top">MATCHDAY</span>
+        <span className="home-art-label home-art-label-bottom">INSIGHT · ANALYSIS · RESULTS</span>
+      </div>
+      <div className="home-hero-index">01 <span>/ YOUR FOOTBALL CENTRE</span></div>
+    </section>
+
+    <div className="home-feature-grid">
+      <section className="panel home-feature-card home-premium-card">
+        <div className="home-card-topline">
+          <span className="home-card-icon" aria-hidden="true">✦</span>
+          <span className="home-card-number">02 / PREMIUM</span>
+        </div>
+        <h2>Premium Membership</h2>
+        {isPremiumMember ? (
+          <p>
+            Your Premium membership is currently active. Visit Premium
+            Analysis to view available premium predictions.
+          </p>
+        ) : (
+          <p>
+            Create an account, verify your email address and submit a
+            membership application to request Premium access.
+          </p>
+        )}
+        <button
+          className="home-premium-button"
+          onClick={openPremiumAnalysis}
+        >
+          VIEW PREMIUM ANALYSIS
+        </button>
+        <div className="home-card-decoration" aria-hidden="true">PREMIUM</div>
       </section>
-    )}
+
+      {session && (
+        <section className="panel home-feature-card home-account-card">
+          <div className="home-card-topline">
+            <span className="home-card-icon home-account-icon" aria-hidden="true">⌁</span>
+            <span className="home-card-number">03 / ACCOUNT</span>
+          </div>
+          <h2>Delete Account</h2>
+          <p>
+            You can permanently delete your AI SCORE VISTA account
+            and associated account information.
+          </p>
+          <button
+            className="refresh"
+            onClick={deleteAccount}
+            disabled={busy}
+          >
+            {busy ? 'PROCESSING...' : 'DELETE MY ACCOUNT'}
+          </button>
+          <div className="home-card-decoration" aria-hidden="true">ACCOUNT</div>
+        </section>
+      )}
+    </div>
+
+    <div className="home-dashboard-signature">
+      <span>AI SCORE VISTA</span>
+      <span>FOOTBALL ANALYSIS AND INSIGHTS</span>
+    </div>
 
   </div>
 )}

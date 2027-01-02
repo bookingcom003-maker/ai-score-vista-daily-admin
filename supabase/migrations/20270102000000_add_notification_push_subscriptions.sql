@@ -9,17 +9,11 @@ create table if not exists public.notification_push_subscriptions (
 
 alter table public.notification_push_subscriptions enable row level security;
 revoke all on public.notification_push_subscriptions from anon, authenticated;
-grant insert, update on public.notification_push_subscriptions to anon, authenticated;
+grant insert on public.notification_push_subscriptions to anon, authenticated;
 
 drop policy if exists "Devices can register their own push subscription" on public.notification_push_subscriptions;
 create policy "Devices can register their own push subscription"
 on public.notification_push_subscriptions for insert to anon, authenticated
-with check (user_id is null or user_id = (select auth.uid()));
-
-drop policy if exists "Devices can refresh their own push subscription" on public.notification_push_subscriptions;
-create policy "Devices can refresh their own push subscription"
-on public.notification_push_subscriptions for update to anon, authenticated
-using (user_id is null or user_id = (select auth.uid()))
 with check (user_id is null or user_id = (select auth.uid()));
 
 create or replace function public.get_notification_vapid_config()

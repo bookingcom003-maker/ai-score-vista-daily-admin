@@ -1885,3 +1885,16 @@ body {
   .email-confirmation-card { padding: 22px 17px; border-radius: 16px; }
   .email-confirmation-logo { width: 64px !important; height: 64px !important; max-width: 64px !important; }
 }
+
+/* Keep the public app name in the top header compact and balanced. */
+.topbar .brand-area h1 {
+  font-size: clamp(16px, 2.2vw, 20px);
+  line-height: 1.2;
+  letter-spacing: 1.2px;
+}
+@media (max-width: 600px) {
+  .topbar .brand-area h1 {
+    font-size: 16px;
+    letter-spacing: 0.8px;
+  }
+}

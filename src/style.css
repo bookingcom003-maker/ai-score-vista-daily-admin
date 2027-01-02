@@ -2328,3 +2328,11 @@ body {
     font-size: 14px;
   }
 }
+
+
+/* Bold all three explanatory paragraphs on the homepage dashboard. */
+.home-dashboard .home-hero-lead,
+.home-dashboard .home-hero-description,
+.home-dashboard .home-feature-card p {
+  font-weight: 700;
+}

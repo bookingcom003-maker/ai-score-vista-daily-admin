@@ -3777,9 +3777,14 @@ const dismissNotification = () => {
   <div className="about-container" id="about-section">
     <h1>ABOUT AI SCORE VISTA</h1>
 
-    <p className="welcome">
-      Welcome to AI SCORE VISTA – Smarter Football Insights Through Technology.
-    </p>
+    <div className="welcome about-welcome-box">
+      <img
+        src="/ai-score-vista-logo.jpg"
+        alt="AI SCORE VISTA app logo"
+        className="about-welcome-logo"
+      />
+      <p>Welcome to AI SCORE VISTA – Smarter Football Insights Through Technology.</p>
+    </div>
 
     <p>
       AI SCORE VISTA is a football analysis platform designed to help football enthusiasts explore matches through data-driven insights, statistical research and artificial intelligence.

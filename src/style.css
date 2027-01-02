@@ -1988,6 +1988,7 @@ body {
 
 /* AI SCORE VISTA — refreshed public homepage dashboard */
 .home-dashboard {
+  font-family: Arial, Helvetica, sans-serif;
   display: grid;
   gap: 20px;
   width: 100%;

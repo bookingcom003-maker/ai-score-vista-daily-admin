@@ -2137,17 +2137,14 @@ const dismissNotification = () => {
         <div className="home-orbit home-orbit-one" />
         <div className="home-orbit home-orbit-two" />
         <div className="home-ball">⚽</div>
-        <span className="home-art-label home-art-label-top">MATCHDAY</span>
         <span className="home-art-label home-art-label-bottom">INSIGHT · ANALYSIS · RESULTS</span>
       </div>
-      <div className="home-hero-index">01 <span>/ YOUR FOOTBALL CENTRE</span></div>
     </section>
 
     <div className="home-feature-grid">
       <section className="panel home-feature-card home-premium-card">
         <div className="home-card-topline">
           <span className="home-card-icon" aria-hidden="true">✦</span>
-          <span className="home-card-number">02 / PREMIUM</span>
         </div>
         <h2>Premium Membership</h2>
         {isPremiumMember ? (
@@ -2174,7 +2171,6 @@ const dismissNotification = () => {
         <section className="panel home-feature-card home-account-card">
           <div className="home-card-topline">
             <span className="home-card-icon home-account-icon" aria-hidden="true">⌁</span>
-            <span className="home-card-number">03 / ACCOUNT</span>
           </div>
           <h2>Delete Account</h2>
           <p>

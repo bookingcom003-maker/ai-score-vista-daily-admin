@@ -106,6 +106,15 @@ const oppositeResult = {
 
 const settledStatuses = ['WON', 'LOST', 'VOID']
 
+const NOTIFICATION_VAPID_PUBLIC_KEY = 'BByK3_igWDRIsDM80doSi-TtNhUTiFfcnvG39anqbgWBbHP6-epoLDeEGtCskzVpvR11_UXHVrkoGqHl59VojvI'
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const raw = window.atob(base64)
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)))
+}
+
 function App() {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -121,6 +130,8 @@ const [notificationTitle, setNotificationTitle] = useState('')
 const [notificationMessage, setNotificationMessage] = useState('')
 const [notificationAlert, setNotificationAlert] = useState(null)
 const [notificationError, setNotificationError] = useState('')
+const [notificationAlertsEnabled, setNotificationAlertsEnabled] = useState(() => localStorage.getItem('aisv_notification_alerts') === 'enabled')
+const [notificationPermission, setNotificationPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'))
   const [isDailyAdmin, setIsDailyAdmin] = useState(false)
   const [adminMode, setAdminMode] = useState(false)
 
@@ -404,13 +415,107 @@ trackAppVisit()
     }
   }, [])
 
+function playNotificationSound() {
+  if (!notificationAlertsEnabled) return
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!AudioContextClass) return
+    const audio = new AudioContextClass()
+    const oscillator = audio.createOscillator()
+    const gain = audio.createGain()
+    oscillator.type = 'sine'
+    oscillator.frequency.setValueAtTime(880, audio.currentTime)
+    oscillator.frequency.setValueAtTime(660, audio.currentTime + 0.14)
+    gain.gain.setValueAtTime(0.0001, audio.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.16, audio.currentTime + 0.025)
+    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.34)
+    oscillator.connect(gain)
+    gain.connect(audio.destination)
+    oscillator.start()
+    oscillator.stop(audio.currentTime + 0.36)
+    oscillator.onended = () => audio.close()
+  } catch (error) {
+    console.warn('Notification sound could not play:', error)
+  }
+}
+
+async function enableNotificationAlerts() {
+  setNotificationError('')
+  if (!('Notification' in window)) {
+    setNotificationError('This browser does not support desktop notifications.')
+    return
+  }
+  try {
+    const permission = Notification.permission === 'default'
+      ? await Notification.requestPermission()
+      : Notification.permission
+    setNotificationPermission(permission)
+    if (permission !== 'granted') {
+      setNotificationError('Please allow notifications for AI SCORE VISTA in your browser settings.')
+      return
+    }
+    localStorage.setItem('aisv_notification_alerts', 'enabled')
+    setNotificationAlertsEnabled(true)
+
+    let pushReady = false
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js')
+        const existing = await registration.pushManager.getSubscription()
+        const subscription = existing || await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(NOTIFICATION_VAPID_PUBLIC_KEY)
+        })
+        const subscriptionJson = subscription.toJSON()
+        const { error: saveError } = await supabase
+          .from('notification_push_subscriptions')
+          .insert({
+            endpoint: subscription.endpoint,
+            p256dh: subscriptionJson.keys?.p256dh,
+            auth: subscriptionJson.keys?.auth,
+            user_id: session?.user?.id || null
+          })
+        if (saveError && saveError.code !== '23505') throw saveError
+        pushReady = true
+      } catch (pushError) {
+        console.error('Background push registration failed:', pushError)
+        setNotificationError('Sound alerts are enabled, but background delivery could not be registered on this device. Check browser notification and site permissions.')
+      }
+    }
+
+    // A short preview unlocks audio playback following this user gesture.
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (AudioContextClass) {
+      const audio = new AudioContextClass()
+      const oscillator = audio.createOscillator()
+      const gain = audio.createGain()
+      oscillator.frequency.value = 660
+      gain.gain.value = 0.08
+      oscillator.connect(gain)
+      gain.connect(audio.destination)
+      oscillator.start()
+      oscillator.stop(audio.currentTime + 0.12)
+      oscillator.onended = () => audio.close()
+    }
+    if (pushReady) {
+      setNotificationError('Sound and background push notifications are enabled on this device.')
+    } else if (!('PushManager' in window)) {
+      setNotificationError('Sound alerts are enabled. This browser does not support background push notifications.')
+    }
+  } catch (error) {
+    setNotificationError(error?.message || 'Could not enable notification alerts.')
+  }
+}
+
 useEffect(() => {
   let mounted = true
 
   async function loadNotifications() {
+    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()
     const { data, error } = await supabase
       .from('notifications')
       .select('id, title, message, created_at')
+      .gte('created_at', cutoff)
       .order('created_at', { ascending: false })
       .limit(50)
 
@@ -436,25 +541,50 @@ useEffect(() => {
         schema: 'public',
         table: 'notifications'
       },
-      (payload) => {
+      async (payload) => {
         if (!mounted) return
-
         const newNotification = payload.new
+        if (new Date(newNotification.created_at).getTime() < Date.now() - 48 * 60 * 60 * 1000) return
 
         setNotifications((current) =>
-          [newNotification, ...current].slice(0, 50)
+          [newNotification, ...current.filter(item => item.id !== newNotification.id)].slice(0, 50)
         )
-
         setNotificationAlert(newNotification)
+        playNotificationSound()
+
+        if (document.visibilityState !== 'visible' && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            const registration = await navigator.serviceWorker?.ready
+            if (registration) {
+              await registration.showNotification(newNotification.title || 'AI SCORE VISTA', {
+                body: newNotification.message,
+                icon: '/icon-192.png',
+                badge: '/icon-192.png',
+                tag: `aisv-${newNotification.id}`,
+                renotify: true,
+                data: { url: '/?page=notifications' }
+              })
+            } else {
+              new Notification(newNotification.title || 'AI SCORE VISTA', { body: newNotification.message })
+            }
+          } catch (error) {
+            console.warn('Browser notification could not be displayed:', error)
+          }
+        }
       }
     )
-    .subscribe()
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('Notification realtime subscription status:', status)
+      }
+    })
 
   return () => {
     mounted = false
     supabase.removeChannel(channel)
   }
-}, [])
+}, [notificationAlertsEnabled])
+
 
   // --------------------------------------------------
   // REGISTRATION WITH EMAIL CONFIRMATION LINK
@@ -825,7 +955,8 @@ async function sendNotification(e) {
       .from('notifications')
       .insert({
         title: notificationTitle.trim(),
-        message: notificationMessage.trim()
+        message: notificationMessage.trim(),
+        created_by: session?.user?.id || null
       })
       .select()
       .single()
@@ -836,6 +967,14 @@ async function sendNotification(e) {
       data,
       ...current.filter(item => item.id !== data.id)
     ])
+
+    const { error: pushError } = await supabase.functions.invoke('send-notification-push', {
+      body: { notification_id: data.id }
+    })
+    if (pushError) {
+      console.error('Background push delivery error:', pushError)
+      setNotificationError('The announcement was saved and sent to online users, but background push delivery could not be confirmed.')
+    }
 
     setNotificationTitle('')
     setNotificationMessage('')
@@ -1800,13 +1939,12 @@ const dismissNotification = () => {
   return (
     <main className="dashboard">
 {notificationAlert && (
-  <div className="notification-popup">
+  <div className="notification-popup" role="alert" aria-live="assertive">
     <div className="notification-popup-content">
+      <span className="notification-popup-label">NEW AI SCORE VISTA ANNOUNCEMENT</span>
       <h3>{notificationAlert.title}</h3>
       <p>{notificationAlert.message}</p>
-      <button onClick={dismissNotification}>
-        Dismiss
-      </button>
+      <button type="button" onClick={dismissNotification}>DISMISS</button>
     </div>
   </div>
 )}
@@ -3505,6 +3643,16 @@ const dismissNotification = () => {
       </button>
     )}
 
+    <div className="notification-preferences">
+      <div>
+        <strong>Notification alerts</strong>
+        <p>Enable a sound and browser alert when a new announcement arrives while this app is open.</p>
+        <span>{notificationAlertsEnabled && notificationPermission === 'granted' ? 'Alerts enabled on this device' : 'Alerts not enabled on this device'}</span>
+      </div>
+      <button type="button" className="secondary-button" onClick={enableNotificationAlerts}>
+        {notificationAlertsEnabled && notificationPermission === 'granted' ? 'REFRESH ALERT PERMISSION' : 'ENABLE SOUND & ALERTS'}
+      </button>
+    </div>
     <h3>Latest Announcements</h3>
 
     {notifications.length === 0 ? (

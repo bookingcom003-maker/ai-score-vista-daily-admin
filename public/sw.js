@@ -20,7 +20,10 @@ self.addEventListener('push', (event) => {
     },
     vibrate: [200, 100, 200],
     tag: data.tag || 'ai-score-vista-announcement',
-    renotify: true
+    renotify: true,
+    silent: false,
+    requireInteraction: true,
+    timestamp: Date.now()
   }
 
   event.waitUntil(

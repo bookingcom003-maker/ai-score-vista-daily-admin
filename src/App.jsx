@@ -150,6 +150,7 @@ const [activePage, setActivePage] = useState(
   const [selectedSection, setSelectedSection] = useState('home')
 const [loading, setLoading] = useState(true)
 const [busy, setBusy] = useState(false)
+const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false)
 
 const [showSplash, setShowSplash] = useState(true)
 
@@ -742,13 +743,12 @@ useEffect(() => {
   }
   
 
-async function deleteAccount() {
-  const confirmed = window.confirm(
-    'Are you sure you want to permanently delete your AI SCORE VISTA account? This cannot be undone.'
-  )
+function deleteAccount() {
+  setShowDeleteAccountConfirm(true)
+}
 
-  if (!confirmed) return
-
+async function confirmDeleteAccount() {
+  setShowDeleteAccountConfirm(false)
   setBusy(true)
   setMessage('')
 
@@ -1938,6 +1938,39 @@ const dismissNotification = () => {
 
   return (
     <main className="dashboard">
+    {showDeleteAccountConfirm && (
+      <div className="account-delete-modal-backdrop">
+        <section
+          className="account-delete-modal"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="account-delete-confirmation-message"
+        >
+          <p id="account-delete-confirmation-message">
+            Are you sure you want to permanently delete your AI SCORE VISTA account? This cannot be undone.
+          </p>
+          <div className="account-delete-modal-actions">
+            <button
+              type="button"
+              className="account-delete-cancel"
+              onClick={() => setShowDeleteAccountConfirm(false)}
+              disabled={busy}
+            >
+              CANCEL
+            </button>
+            <button
+              type="button"
+              className="account-delete-confirm"
+              onClick={confirmDeleteAccount}
+              disabled={busy}
+            >
+              YES, DELETE
+            </button>
+          </div>
+        </section>
+      </div>
+    )}
+
 {notificationAlert && (
   <div className="notification-popup" role="alert" aria-live="assertive">
     <div className="notification-popup-content">

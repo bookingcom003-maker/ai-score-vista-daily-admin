@@ -2215,3 +2215,63 @@ body {
   .home-hero-description { font-size: 13px; }
   .home-dashboard-signature { flex-direction: column; gap: 5px; }
 }
+
+
+/* Branded account deletion confirmation — no browser/domain alert chrome */
+.account-delete-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 8, 5, .78);
+  backdrop-filter: blur(5px);
+}
+.account-delete-modal {
+  width: min(100%, 520px);
+  padding: 28px;
+  border: 1px solid rgba(125, 191, 145, .38);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #10291d, #071810);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+  color: #edf5ee;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.account-delete-modal p {
+  margin: 0;
+  color: #f0f5f0;
+  font-size: clamp(16px, 3.5vw, 19px);
+  line-height: 1.65;
+  font-weight: 600;
+}
+.account-delete-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.account-delete-modal-actions button {
+  min-height: 44px;
+  padding: 11px 17px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.account-delete-cancel {
+  border: 1px solid rgba(169, 201, 178, .35);
+  background: transparent;
+  color: #d9e8dc;
+}
+.account-delete-confirm {
+  border: 1px solid #bd7770;
+  background: #7b302c;
+  color: #fff4f1;
+}
+.account-delete-modal-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

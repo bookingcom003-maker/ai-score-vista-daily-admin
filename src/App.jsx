@@ -3757,6 +3757,15 @@ const dismissNotification = () => {
       </a>
 
       <a
+        href="https://wa.me/3197010279713"
+        className="support-button whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Contact on WhatsApp
+      </a>
+
+      <a
         href="mailto:aiscorevista@gmail.com"
         className="support-button email"
       >

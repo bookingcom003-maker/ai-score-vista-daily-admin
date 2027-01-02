@@ -106,6 +106,15 @@ const oppositeResult = {
 
 const settledStatuses = ['WON', 'LOST', 'VOID']
 
+const NOTIFICATION_VAPID_PUBLIC_KEY = 'BByK3_igWDRIsDM80doSi-TtNhUTiFfcnvG39anqbgWBbHP6-epoLDeEGtCskzVpvR11_UXHVrkoGqHl59VojvI'
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const raw = window.atob(base64)
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)))
+}
+
 function App() {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -447,6 +456,33 @@ async function enableNotificationAlerts() {
     }
     localStorage.setItem('aisv_notification_alerts', 'enabled')
     setNotificationAlertsEnabled(true)
+
+    let pushReady = false
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js')
+        const existing = await registration.pushManager.getSubscription()
+        const subscription = existing || await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(NOTIFICATION_VAPID_PUBLIC_KEY)
+        })
+        const subscriptionJson = subscription.toJSON()
+        const { error: saveError } = await supabase
+          .from('notification_push_subscriptions')
+          .insert({
+            endpoint: subscription.endpoint,
+            p256dh: subscriptionJson.keys?.p256dh,
+            auth: subscriptionJson.keys?.auth,
+            user_id: session?.user?.id || null
+          })
+        if (saveError && saveError.code !== '23505') throw saveError
+        pushReady = true
+      } catch (pushError) {
+        console.error('Background push registration failed:', pushError)
+        setNotificationError('Sound alerts are enabled, but background delivery could not be registered on this device. Check browser notification and site permissions.')
+      }
+    }
+
     // A short preview unlocks audio playback following this user gesture.
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
     if (AudioContextClass) {
@@ -461,7 +497,11 @@ async function enableNotificationAlerts() {
       oscillator.stop(audio.currentTime + 0.12)
       oscillator.onended = () => audio.close()
     }
-    setNotificationError('Notification alerts and sound are enabled on this device.')
+    if (pushReady) {
+      setNotificationError('Sound and background push notifications are enabled on this device.')
+    } else if (!('PushManager' in window)) {
+      setNotificationError('Sound alerts are enabled. This browser does not support background push notifications.')
+    }
   } catch (error) {
     setNotificationError(error?.message || 'Could not enable notification alerts.')
   }
@@ -927,6 +967,14 @@ async function sendNotification(e) {
       data,
       ...current.filter(item => item.id !== data.id)
     ])
+
+    const { error: pushError } = await supabase.functions.invoke('send-notification-push', {
+      body: { notification_id: data.id }
+    })
+    if (pushError) {
+      console.error('Background push delivery error:', pushError)
+      setNotificationError('The announcement was saved and sent to online users, but background push delivery could not be confirmed.')
+    }
 
     setNotificationTitle('')
     setNotificationMessage('')

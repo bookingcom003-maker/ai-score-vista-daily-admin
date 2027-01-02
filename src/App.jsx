@@ -150,6 +150,7 @@ const [activePage, setActivePage] = useState(
   const [selectedSection, setSelectedSection] = useState('home')
 const [loading, setLoading] = useState(true)
 const [busy, setBusy] = useState(false)
+const [refreshingSection, setRefreshingSection] = useState('')
 const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false)
 
 const [showSplash, setShowSplash] = useState(true)
@@ -871,11 +872,26 @@ async function logout() {
 
     if (error) {
       setMessage('Could not load Daily Analysis: ' + error.message)
-      return
+      return false
     }
 
     setPredictions(data || [])
+    return true
   }
+
+async function refreshSection(sectionKey, loaders, successMessage) {
+  if (refreshingSection) return
+  setRefreshingSection(sectionKey)
+  setMessage('')
+  try {
+    const results = await Promise.all(loaders.map(loader => loader()))
+    if (results.every(result => result !== false)) setMessage(successMessage)
+  } catch (error) {
+    setMessage('Refresh failed: ' + (error?.message || 'Please try again.'))
+  } finally {
+    setRefreshingSection('')
+  }
+}
 async function loadStatistics() {
   setStatisticsLoading(true)
   setStatisticsError('')
@@ -891,9 +907,11 @@ async function loadStatistics() {
     const { data: installData, error: installError } = await supabase.rpc('get_play_store_install_statistics')
     if (installError) throw installError
     setPlayInstallStats(installData)
+    return true
   } catch (error) {
     console.error('Statistics loading error:', error)
     setStatisticsError(error.message)
+    return false
   } finally {
     setStatisticsLoading(false)
   }
@@ -1217,8 +1235,9 @@ async function sendNotification(e) {
 
   async function loadPremiumSchedule() {
     const { data, error } = await supabase.from('app_public_settings').select('setting_value').eq('setting_key', 'next_premium_analysis_date').maybeSingle()
-    if (error) { setMessage('Could not load the next Premium Analysis date: ' + error.message); return }
+    if (error) { setMessage('Could not load the next Premium Analysis date: ' + error.message); return false }
     if (data?.setting_value) setNextPremiumAnalysisDate(data.setting_value)
+    return true
   }
 
   async function savePremiumSchedule() {
@@ -1247,10 +1266,11 @@ async function sendNotification(e) {
 
     if (error) {
       setMessage('Could not load Premium predictions: ' + error.message)
-      return
+      return false
     }
 
     setPremiumPredictions(data || [])
+    return true
   }
 
   // Approved members need a separate query for current pending predictions.
@@ -1270,10 +1290,11 @@ async function sendNotification(e) {
 
     if (error) {
       setMessage('Could not load current Premium Analysis: ' + error.message)
-      return
+      return false
     }
 
     setPremiumMemberPredictions(data || [])
+    return true
   }
 
   function changePremiumField(field, value) {
@@ -1559,7 +1580,7 @@ async function sendNotification(e) {
   async function loadPremiumRequests(authorizedAdmin = false) {
     // The explicit argument handles the initial admin login before React
     // has finished updating isFullAdmin state.
-    if (!authorizedAdmin && !isFullAdmin) return
+    if (!authorizedAdmin && !isFullAdmin) return false
 
     const { data, error } = await supabase
       .from('premium_requests')
@@ -1568,10 +1589,11 @@ async function sendNotification(e) {
 
     if (error) {
       setMessage('Could not load membership applications: ' + error.message)
-      return
+      return false
     }
 
     setPremiumRequests(data || [])
+    return true
   }
 
   async function reviewPremiumRequest(requestId, decision) {
@@ -2742,11 +2764,12 @@ const dismissNotification = () => {
               </p>
 
               <button
+                type="button"
                 className="refresh"
-                onClick={loadPredictions}
-                disabled={busy}
+                onClick={() => refreshSection('daily', [loadPredictions], 'Daily Analysis refreshed successfully.')}
+                disabled={busy || refreshingSection === 'daily'}
               >
-                Refresh
+                {refreshingSection === 'daily' ? 'REFRESHING…' : 'REFRESH'}
               </button>
             </div>
 
@@ -3101,11 +3124,12 @@ const dismissNotification = () => {
               </p>
 
               <button
+                type="button"
                 className="refresh"
-                onClick={loadPremiumMemberPredictions}
-                disabled={busy}
+                onClick={() => refreshSection('premium-member', [loadPremiumMemberPredictions], 'Premium Analysis refreshed successfully.')}
+                disabled={busy || refreshingSection === 'premium-member'}
               >
-                Refresh Premium Analysis
+                {refreshingSection === 'premium-member' ? 'REFRESHING…' : 'REFRESH PREMIUM ANALYSIS'}
               </button>
 
               {premiumMemberPredictions.map(match => (
@@ -3424,10 +3448,12 @@ const dismissNotification = () => {
                   </div>
 
                   <button
+                    type="button"
                     className="refresh"
-                    onClick={() => loadPremiumPredictions(true)}
+                    onClick={() => refreshSection('premium-admin', [() => loadPremiumPredictions(true)], 'Premium Analysis refreshed successfully.')}
+                    disabled={refreshingSection === 'premium-admin'}
                   >
-                    Refresh
+                    {refreshingSection === 'premium-admin' ? 'REFRESHING…' : 'REFRESH'}
                   </button>
                 </div>
 
@@ -3524,10 +3550,12 @@ const dismissNotification = () => {
                 : 'To Be Announced'}</span>
             </div>
             <button
+              type="button"
               className="refresh"
-              onClick={() => loadPremiumPredictions(false)}
+              onClick={() => refreshSection('history', [() => loadPremiumPredictions(false), loadPremiumSchedule], 'Premium History refreshed successfully.')}
+              disabled={refreshingSection === 'history'}
             >
-              Refresh
+              {refreshingSection === 'history' ? 'REFRESHING…' : 'REFRESH'}
             </button>
           </div>
 
@@ -4171,7 +4199,7 @@ const dismissNotification = () => {
                 <h2>MEMBERSHIP APPLICATIONS</h2>
                 <p className="hint">Review Premium access requests separately from Premium Analysis. Approvals activate the selected membership plan.</p>
               </div>
-              <button type="button" className="refresh" onClick={() => loadPremiumRequests(true)} disabled={busy}>REFRESH</button>
+              <button type="button" className="refresh" onClick={() => refreshSection('membership', [() => loadPremiumRequests(true)], 'Membership applications refreshed successfully.')} disabled={busy || refreshingSection === 'membership'}>{refreshingSection === 'membership' ? 'REFRESHING…' : 'REFRESH'}</button>
             </div>
             <button type="button" className="secondary-button" onClick={() => setSelectedSection('home')}>BACK TO ADMIN DASHBOARD</button>
             <p><strong>Total requests:</strong> {premiumRequests.length} · <strong>Pending:</strong> {premiumRequests.filter(item => item.status === 'pending').length} · <strong>Approved:</strong> {premiumRequests.filter(item => item.status === 'approved').length}</p>
@@ -4210,10 +4238,10 @@ const dismissNotification = () => {
               <button
                 type="button"
                 className="refresh"
-                onClick={loadStatistics}
-                disabled={statisticsLoading}
+                onClick={() => refreshSection('statistics', [loadStatistics], 'App statistics refreshed successfully.')}
+                disabled={statisticsLoading || refreshingSection === 'statistics'}
               >
-                {statisticsLoading ? 'Loading...' : 'REFRESH'}
+                {statisticsLoading || refreshingSection === 'statistics' ? 'REFRESHING…' : 'REFRESH'}
               </button>
             </div>
 

@@ -85,6 +85,30 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Verify remote interface configuration was embedded in Android project
+        run: |
+          set -euo pipefail
+          EXPECTED_URL="https://ai-score-vista-daily-admin.vercel.app"
+          CONFIG="android/app/src/main/assets/capacitor.config.json"
+          test -s "$CONFIG" || {
+            echo "ERROR: Capacitor config was not copied into Android assets"
+            exit 1
+          }
+          python3 - "$CONFIG" "$EXPECTED_URL" <<'PY'
+          import json, sys
+          from pathlib import Path
+          config = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          actual = config.get("server", {}).get("url", "").rstrip("/")
+          expected = sys.argv[2].rstrip("/")
+          if actual != expected:
+              raise SystemExit(f"ERROR: Expected remote URL {expected}; found {actual!r}")
+          if config.get("server", {}).get("cleartext") is not False:
+              raise SystemExit("ERROR: Remote WebView must require HTTPS")
+          print(f"SUCCESS: Android project is configured for {actual} over HTTPS")
+          PY
+          grep -q '"appId"[[:space:]]*:[[:space:]]*"com.aiscorevista.app"' "$CONFIG"
+          echo "SUCCESS: Android package configuration verified"
+
       - name: Set Android SDK levels and compatible Gradle plugin
         run: |
           set -euo pipefail
